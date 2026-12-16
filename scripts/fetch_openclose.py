@@ -1,0 +1,145 @@
+"""전국 식당·카페·제과점·급식소 개업/폐업을 행안부 인허가 API에서 받아 저장합니다.
+
+비밀값: DATA_GO_KR_KEY (공공데이터포털 일반 인증키, Decoding 값)
+결과:  data/latest.json, data/history/YYYY-MM-DD.json, data/raw-sample.json
+"""
+import datetime as dt
+import json
+import os
+import pathlib
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+BASE = "https://apis.data.go.kr/1741000/"
+KINDS = {
+    "general_restaurants": "일반음식점",
+    "rest_cafes": "휴게음식점(카페)",
+    "bakeries": "제과점",
+    "group_meal_facilities": "집단급식소",
+}
+KST = dt.timezone(dt.timedelta(hours=9))
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+DAYS = int(os.environ.get("LOOKBACK_DAYS", "7"))
+
+
+def call(kind, params, key):
+    q = {"serviceKey": key, "returnType": "json", "numOfRows": "100", **params}
+    url = BASE + kind + "?" + urllib.parse.urlencode(q)
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception as e:  # 일시 오류는 다시 시도
+            err = e
+            time.sleep(3 * (attempt + 1))
+    raise err
+
+
+def items_of(doc):
+    """응답 모양이 정확히 알려지지 않아, 목록(list of dict)을 찾아 돌려줍니다."""
+    def walk(x):
+        if isinstance(x, list) and x and isinstance(x[0], dict):
+            return x
+        if isinstance(x, dict):
+            for k in ("items", "item", "body", "response", "data", "list"):
+                if k in x:
+                    got = walk(x[k])
+                    if got is not None:
+                        return got
+            for v in x.values():
+                got = walk(v)
+                if got is not None:
+                    return got
+        return None
+    found = walk(doc)
+    if isinstance(found, dict):
+        found = [found]
+    return found or []
+
+
+def fetch_all(kind, params, key, cap=200):
+    rows = []
+    for page in range(1, cap + 1):
+        doc = call(kind, {**params, "pageNo": str(page)}, key)
+        got = items_of(doc)
+        if page == 1 and not rows:
+            yield_sample[kind] = doc
+        rows += got
+        if len(got) < 100:
+            break
+    return rows
+
+
+yield_sample = {}
+
+
+def pick(d, *cands):
+    for c in cands:
+        for k, v in d.items():
+            if k.upper() == c and v not in (None, ""):
+                return str(v).strip()
+    return ""
+
+
+def slim(d, kind):
+    addr = pick(d, "ROAD_NM_ADDR", "RDNWHLADDR", "LOTNO_ADDR", "SITEWHLADDR")
+    return {
+        "kind": KINDS[kind],
+        "name": pick(d, "BPLC_NM", "BPLCNM"),
+        "type": pick(d, "BZSTAT_SE_NM", "UPTAENM", "INDUTY_TY_NM"),
+        "addr": addr,
+        "sido": addr.split(" ")[0] if addr else "",
+        "sigungu": " ".join(addr.split(" ")[:2]) if addr else "",
+        "tel": pick(d, "TELNO", "SITETEL", "LOCPLC_TELNO"),
+        "open": pick(d, "LCPMT_YMD", "APVPERMYMD"),
+        "close": pick(d, "CLSBIZ_YMD", "DCBYMD"),
+        "status": pick(d, "SALS_STTS_NM", "DTL_SALS_STTS_NM", "TRDSTATENM"),
+        "x": pick(d, "CRD_INFO_X", "X"),
+        "y": pick(d, "CRD_INFO_Y", "Y"),
+        "area": pick(d, "LCTN_AREA", "SITEAREA"),
+    }
+
+
+def main():
+    key = os.environ.get("DATA_GO_KR_KEY", "").strip()
+    if not key:
+        print("공공데이터포털 인증키(DATA_GO_KR_KEY)가 아직 등록되지 않았습니다.")
+        return 1
+    DATA.mkdir(exist_ok=True)
+    (DATA / "history").mkdir(exist_ok=True)
+    today = dt.datetime.now(KST).date()
+    since = today - dt.timedelta(days=DAYS)
+
+    opened, closed = [], []
+    for kind in KINDS:
+        rows = fetch_all(kind, {"cond[LCPMT_YMD::GTE]": since.strftime("%Y%m%d")}, key)
+        opened += [slim(r, kind) for r in rows]
+        upd = fetch_all(kind, {"cond[DAT_UPDT_PNT::GTE]": since.strftime("%Y%m%d") + "000000"}, key)
+        for r in upd:
+            s = slim(r, kind)
+            if "폐업" in s["status"] and (not s["close"] or s["close"] >= since.strftime("%Y%m%d")):
+                closed.append(s)
+        print(f"{KINDS[kind]}: 개업 {len(rows)} / 갱신 {len(upd)}")
+
+    (DATA / "raw-sample.json").write_text(
+        json.dumps(yield_sample, ensure_ascii=False, indent=1)[:200000], encoding="utf-8")
+
+    doc = {
+        "source": "행정안전부 인허가 오픈API(공공데이터포털)",
+        "since": since.isoformat(),
+        "fetchedAt": dt.datetime.now(KST).isoformat(timespec="seconds"),
+        "opened": sorted(opened, key=lambda x: x["open"], reverse=True),
+        "closed": sorted(closed, key=lambda x: x["close"], reverse=True),
+    }
+    text = json.dumps(doc, ensure_ascii=False)
+    (DATA / "latest.json").write_text(text, encoding="utf-8")
+    (DATA / "history" / f"{today.isoformat()}.json").write_text(text, encoding="utf-8")
+    print(f"저장: 개업 {len(opened)}곳, 폐업 {len(closed)}곳 ({since} 이후)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
