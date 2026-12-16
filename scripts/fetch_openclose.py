@@ -26,20 +26,26 @@ DATA = ROOT / "data"
 DAYS = int(os.environ.get("LOOKBACK_DAYS", "7"))
 
 
+_PREF = [1]
+
+
 def call(kind, params, key):
     q = {"serviceKey": key, "returnType": "json", "numOfRows": "100", **params}
     qs = urllib.parse.urlencode(q)
     err = None
     for attempt in range(6):
-        url = BASES[attempt % 2] + kind + "/info?" + qs
+        idx = (_PREF[0] + attempt) % 2  # 마지막으로 성공한 주소부터
+        url = BASES[idx] + kind + "/info?" + qs
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=40) as r:
-                return json.loads(r.read().decode("utf-8"))
+                doc = json.loads(r.read().decode("utf-8"))
+            _PREF[0] = idx
+            return doc
         except Exception as e:  # 일시 오류는 간격을 늘려 다시 시도
             err = e
             print(f"  다시 시도 {attempt + 1}: {type(e).__name__}", flush=True)
-            time.sleep(min(60, 5 * 2 ** attempt))
+            time.sleep(2 if attempt == 0 else min(60, 5 * 2 ** attempt))
     raise err
 
 
