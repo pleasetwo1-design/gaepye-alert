@@ -1,7 +1,8 @@
 """전국 식당·카페·제과점·급식소 개업/폐업을 행안부 인허가 API에서 받아 저장합니다.
 
 비밀값: DATA_GO_KR_KEY (공공데이터포털 일반 인증키, Decoding 값)
-결과:  data/latest.json, data/history/YYYY-MM-DD.json, data/raw-sample.json
+결과:  data/latest.json(최근 7일 전국), data/sido/<시도>.json(60일 누적),
+       data/stats.json(일별 건수), data/history/YYYY-MM-DD.json(14일), data/raw-sample.json
 """
 import datetime as dt
 import json
@@ -110,6 +111,14 @@ def lonlat(x, y):
     return None, None
 
 
+def area_of(v):
+    try:
+        f = float(v)
+        return "" if f <= 0 else (str(int(f)) if f == int(f) else f"{f:.1f}")
+    except Exception:
+        return ""
+
+
 def slim(d, kind):
     addr = pick(d, "ROAD_NM_ADDR", "LOTNO_ADDR")
     lo, la = lonlat(pick(d, "CRD_INFO_X"), pick(d, "CRD_INFO_Y"))
@@ -126,9 +135,86 @@ def slim(d, kind):
         "status": pick(d, "DTL_SALS_STTS_NM", "SALS_STTS_NM"),
         "lon": lo,
         "lat": la,
-        "area": pick(d, "LCTN_AREA", "FCLT_TOTAL_SCL"),
+        "area": area_of(pick(d, "LCTN_AREA", "FCLT_TOTAL_SCL")),
         "id": pick(d, "MNG_NO"),
     }
+
+
+KEEP_DAYS = 60
+
+
+def rec_key(r, ev):
+    return ev + "|" + (r.get("id") or (r.get("name", "") + "|" + r.get("addr", "")))
+
+
+def load_store():
+    store = {}
+    for f in sorted((DATA / "sido").glob("*.json")):
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        for ev in ("opened", "closed"):
+            for r in d.get(ev, []):
+                store[rec_key(r, ev)] = (ev, r)
+    return store
+
+
+def ev_date(ev, r):
+    return r.get("open" if ev == "opened" else "close") or ""
+
+
+def write_outputs(store, today, failed, fetched_at):
+    t = today.strftime("%Y%m%d")
+    keep_from = (today - dt.timedelta(days=KEEP_DAYS)).strftime("%Y%m%d")
+    week_from = (today - dt.timedelta(days=DAYS + 2)).strftime("%Y%m%d")
+    # 오래된 것 정리
+    for k in [k for k, (ev, r) in store.items() if ev_date(ev, r) < keep_from]:
+        del store[k]
+    by_sido = {}
+    latest = {"opened": [], "closed": []}
+    days = [(today - dt.timedelta(days=i)).strftime("%Y%m%d") for i in range(KEEP_DAYS, -1, -1)]
+    idx = {d: i for i, d in enumerate(days)}
+    stats = {"_전국": {"o": [0] * len(days), "c": [0] * len(days)}}
+    for ev, r in store.values():
+        sd = r.get("sido") or "기타"
+        by_sido.setdefault(sd, {"opened": [], "closed": []})[ev].append(r)
+        d = ev_date(ev, r)
+        if d >= week_from:
+            latest[ev].append(r)
+        if d in idx:
+            for scope in ("_전국", sd, r.get("sigungu") or ""):
+                if not scope:
+                    continue
+                s = stats.setdefault(scope, {"o": [0] * len(days), "c": [0] * len(days)})
+                s["o" if ev == "opened" else "c"][idx[d]] += 1
+    srt = lambda ev: (lambda x: (ev_date(ev, x), x.get("seen", "")))
+    meta = {
+        "source": "행정안전부 인허가 오픈API(공공데이터포털)",
+        "failed": failed,
+        "fetchedAt": fetched_at,
+        "today": t,
+    }
+    (DATA / "sido").mkdir(exist_ok=True)
+    for sd, d in by_sido.items():
+        out = {**meta, "sido": sd, "since": keep_from,
+               "opened": sorted(d["opened"], key=srt("opened"), reverse=True),
+               "closed": sorted(d["closed"], key=srt("closed"), reverse=True)}
+        (DATA / "sido" / f"{sd}.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    doc = {**meta, "since": week_from,
+           "sidoFiles": sorted(by_sido),
+           "opened": sorted(latest["opened"], key=srt("opened"), reverse=True),
+           "closed": sorted(latest["closed"], key=srt("closed"), reverse=True)}
+    text = json.dumps(doc, ensure_ascii=False)
+    (DATA / "latest.json").write_text(text, encoding="utf-8")
+    (DATA / "history" / f"{today.isoformat()}.json").write_text(text, encoding="utf-8")
+    (DATA / "stats.json").write_text(json.dumps({**meta, "days": days, "scopes": stats}, ensure_ascii=False),
+                                     encoding="utf-8")
+    # history는 최근 14일만 남김
+    hist = sorted((DATA / "history").glob("*.json"))
+    for f in hist[:-14]:
+        f.unlink()
+    return len(latest["opened"]), len(latest["closed"]), len(store)
 
 
 def main():
@@ -140,38 +226,46 @@ def main():
     (DATA / "history").mkdir(exist_ok=True)
     today = dt.datetime.now(KST).date()
     since = today - dt.timedelta(days=DAYS)
+    seen = today.strftime("%Y%m%d")
+    store = load_store()
+    if not store and (DATA / "latest.json").exists():  # 1판 자료 이어받기
+        try:
+            old = json.loads((DATA / "latest.json").read_text(encoding="utf-8"))
+            for ev in ("opened", "closed"):
+                for r in old.get(ev, []):
+                    r.setdefault("seen", ymd(old.get("fetchedAt", "")) or seen)
+                    r["area"] = area_of(r.get("area"))
+                    store[rec_key(r, ev)] = (ev, r)
+        except Exception:
+            pass
+    before = set(store)
 
-    opened, closed, failed = [], [], []
+    failed = []
     for kind in KINDS:
-      try:
-        rows = fetch_all(kind, {"cond[LCPMT_YMD::GTE]": since.strftime("%Y%m%d")}, key)
-        opened += [slim(r, kind) for r in rows]
-        upd = fetch_all(kind, {"cond[DAT_UPDT_PNT::GTE]": since.strftime("%Y%m%d") + "000000",
-                               "cond[SALS_STTS_CD::EQ]": "03"}, key)
-        for r in upd:
-            s = slim(r, kind)
-            if s["close"] and s["close"] >= since.strftime("%Y%m%d"):
-                closed.append(s)
+        try:
+            rows = fetch_all(kind, {"cond[LCPMT_YMD::GTE]": since.strftime("%Y%m%d")}, key)
+            upd = fetch_all(kind, {"cond[DAT_UPDT_PNT::GTE]": since.strftime("%Y%m%d") + "000000",
+                                   "cond[SALS_STTS_CD::EQ]": "03"}, key)
+        except Exception as e:
+            failed.append(KINDS[kind])
+            print(f"{KINDS[kind]} 실패: {type(e).__name__} {e}", flush=True)
+            continue
+        for ev, src in (("opened", rows), ("closed", upd)):
+            for raw in src:
+                r = slim(raw, kind)
+                if ev == "closed" and not (r["close"] and r["close"] >= since.strftime("%Y%m%d")):
+                    continue
+                k = rec_key(r, ev)
+                r["seen"] = store[k][1].get("seen", seen) if k in store else seen
+                store[k] = (ev, r)
         print(f"{KINDS[kind]}: 개업 {len(rows)} / 폐업 처리 {len(upd)}", flush=True)
-      except Exception as e:
-        failed.append(KINDS[kind])
-        print(f"{KINDS[kind]} 실패: {type(e).__name__} {e}", flush=True)
 
     (DATA / "raw-sample.json").write_text(
         json.dumps(yield_sample, ensure_ascii=False, indent=1)[:200000], encoding="utf-8")
-
-    doc = {
-        "source": "행정안전부 인허가 오픈API(공공데이터포털)",
-        "since": since.isoformat(),
-        "failed": failed,
-        "fetchedAt": dt.datetime.now(KST).isoformat(timespec="seconds"),
-        "opened": sorted(opened, key=lambda x: x["open"], reverse=True),
-        "closed": sorted(closed, key=lambda x: x["close"], reverse=True),
-    }
-    text = json.dumps(doc, ensure_ascii=False)
-    (DATA / "latest.json").write_text(text, encoding="utf-8")
-    (DATA / "history" / f"{today.isoformat()}.json").write_text(text, encoding="utf-8")
-    print(f"저장: 개업 {len(opened)}곳, 폐업 {len(closed)}곳 ({since} 이후), 실패 업종 {failed}", flush=True)
+    fetched_at = dt.datetime.now(KST).isoformat(timespec="seconds")
+    no, nc, total = write_outputs(store, today, failed, fetched_at)
+    print(f"저장: 최근 개업 {no}곳, 폐업 {nc}곳, 새로 들어온 {len(set(store) - before)}건, "
+          f"60일 누적 {total}건, 실패 업종 {failed}", flush=True)
     return 1 if len(failed) == len(KINDS) else 0
 
 
