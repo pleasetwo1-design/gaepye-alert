@@ -1,0 +1,16 @@
+{
+  "name": "개업·폐업 알림",
+  "short_name": "개폐업",
+  "description": "전국 식당·카페·제과점·급식소 새 개업과 폐업을 매일 아침 지역별로",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f4",
+  "theme_color": "#0f6b5c",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
