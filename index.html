@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>개업·폐업 알림 (시범판)</title>
+<meta name="claude:search" content="전국 식당·카페·제과점·급식소의 최근 개업과 폐업 가게를 지역과 업종으로 골라 보는 영업용 목록 앱입니다. 개업·폐업 탭, 시도·시군구 선택, 전화번호 있는 곳만 보기, 지도와 상호 검색 링크, 엑셀 받기가 있습니다. 녹색 개업, 붉은 폐업 표시의 카드 목록 화면입니다.">
+<meta name="theme-color" content="#0f6b5c">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f5,#121715);--card:light-dark(#fff,#1b2220);--ink:light-dark(#16201d,#e8eeeb);--sub:light-dark(#5d6b66,#9fb0aa);--line:light-dark(#e3e7e4,#2c3532);--open:light-dark(#0f6b5c,#3fb79f);--openbg:light-dark(#e3f3ef,#173a33);--close:light-dark(#b4442f,#e2725c);--closebg:light-dark(#fbebe7,#3d211b);--accent:light-dark(#0f6b5c,#3fb79f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;font-size:15px;line-height:1.45}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 8px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+h1{font-size:19px;margin:0;letter-spacing:-.3px}
+#stamp{font-size:12px;color:var(--sub)}
+.tabs{display:flex;gap:6px;margin-top:10px}
+.tab{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 4px;font-size:15px;font-weight:600;color:var(--sub);cursor:pointer}
+.tab b{font-variant-numeric:tabular-nums}
+.tab.on.open{background:var(--open);color:#fff;border-color:var(--open)}
+.tab.on.close{background:var(--close);color:#fff;border-color:var(--close)}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+select,input[type=search]{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+.row2{display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 11px;font-size:13px;cursor:pointer;color:var(--sub)}
+.chip.on{border-color:var(--accent);color:var(--accent);background:var(--openbg);font-weight:600}
+main{padding:10px 16px 90px;max-width:760px;margin:0 auto}
+.sum{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);margin:4px 2px 8px}
+.btn{border:1px solid var(--accent);color:var(--accent);background:var(--card);border-radius:9px;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin-bottom:8px}
+.c1{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.name{font-weight:700;font-size:16px;word-break:keep-all}
+.badge{font-size:11.5px;font-weight:700;padding:3px 7px;border-radius:6px;white-space:nowrap}
+.badge.open{background:var(--openbg);color:var(--open)}.badge.close{background:var(--closebg);color:var(--close)}
+.meta{font-size:13px;color:var(--sub);margin-top:3px}
+.addr{font-size:14px;margin-top:6px;word-break:keep-all}
+.acts{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.acts a{font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--card)}
+.acts a.tel{border-color:var(--accent);color:var(--accent);font-weight:600}
+.empty{text-align:center;color:var(--sub);padding:40px 10px}
+.notice{font-size:12px;color:var(--sub);background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:14px}
+.sample{background:#fff7e0;border:1px solid #f0d78a;color:#6b5200;font-size:12.5px;border-radius:9px;padding:7px 10px;margin:8px 0 0}
+.more{display:block;width:100%;margin-top:6px}
+.stat{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:6px 0 12px}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--sub);cursor:pointer}
+.stat div b{display:block;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>개업·폐업 알림</h1><span id="stamp"></span></div>
+  <div class="tabs">
+    <button class="tab open on" data-t="opened">개업 <b id="nO">0</b></button>
+    <button class="tab close" data-t="closed">폐업 <b id="nC">0</b></button>
+  </div>
+  <div class="filters">
+    <select id="sido"><option value="">전국 (시도 전체)</option></select>
+    <select id="sgg"><option value="">시군구 전체</option></select>
+    <select id="kind"><option value="">업종 전체</option></select>
+    <input id="q" type="search" placeholder="상호·주소·업태 검색">
+  </div>
+  <div class="row2">
+    <span class="chip on" data-d="7">7일</span><span class="chip" data-d="3">3일</span><span class="chip" data-d="1">1일</span>
+    <span class="chip" id="telOnly">전화번호 있는 곳만</span>
+    <span class="chip" id="saveArea">☆ 내 지역으로 저장</span>
+  </div>
+  <div id="sampleNote" class="sample" hidden>지금 보이는 가게는 화면 확인용 <b>예시 자료</b>입니다. 실제 자료가 연결되면 매일 아침 자동으로 바뀝니다.</div>
+</header>
+<main>
+  <div class="stat" id="stat"></div>
+  <div class="sum"><span id="cnt"></span><a class="btn" id="csv">엑셀(CSV) 받기</a></div>
+  <div id="list"></div>
+  <button class="btn more" id="more" hidden>더 보기</button>
+  <div class="notice">
+    출처: 행정안전부 인허가 정보(공공데이터포털). 인허가 기준이라 실제 개업·폐업일과 다를 수 있고, 약 2일 늦게 반영됩니다.<br>
+    수신 동의 없는 광고성 문자·전화는 법으로 제한됩니다. 방문 영업·우편 안내용으로 써 주세요.
+  </div>
+</main>
+<script>
+const KEY='gaepye.v1';
+let st={tab:'opened',days:7,sido:'',sgg:'',kind:'',q:'',tel:false,shown:50};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}').area||{})}catch(e){}
+let DATA=null;
+
+// ---- 예시 자료 (실제 자료가 없을 때만 사용) ----
+function sampleData(){
+  const today=new Date();const ymd=d=>{const t=new Date(today);t.setDate(t.getDate()-d);return t.toISOString().slice(0,10).replace(/-/g,'')};
+  const S=[["서울특별시","서울특별시 마포구","일반음식점","한식"],["서울특별시","서울특별시 강남구","휴게음식점(카페)","커피숍"],["경기도","경기도 수원시","일반음식점","분식"],["경기도","경기도 성남시","제과점",""],["충청남도","충청남도 천안시","일반음식점","한식"],["충청남도","충청남도 아산시","집단급식소","산업체"],["부산광역시","부산광역시 해운대구","일반음식점","횟집"],["대전광역시","대전광역시 유성구","휴게음식점(카페)","커피숍"],["인천광역시","인천광역시 연수구","일반음식점","중국식"],["대구광역시","대구광역시 수성구","일반음식점","경양식"],["광주광역시","광주광역시 서구","집단급식소","학교"],["경상남도","경상남도 창원시","일반음식점","호프/통닭"]];
+  const mk=(n,open)=>Array.from({length:n},(_,i)=>{const s=S[i%S.length];const d=ymd(1+(i%7));return{kind:s[2],name:`예시${open?'개업':'폐업'}가게 ${i+1}`,type:s[3],addr:`${s[1]} 예시로 ${10+i}`,sido:s[0],sigungu:s[1],tel:i%3?'':`0${(i%9)+2}-000-${String(1000+i).slice(-4)}`,open:open?d:'2019'+d.slice(4),close:open?'':d,status:open?'영업/정상':'폐업'}});
+  return{sample:true,since:'',fetchedAt:new Date().toISOString(),opened:mk(36,true),closed:mk(24,false)};
+}
+
+async function load(){
+  try{const r=await fetch('data/latest.json',{cache:'no-store'});if(r.ok){DATA=await r.json();}}catch(e){}
+  if(!DATA||!DATA.opened){DATA=sampleData();}
+  document.getElementById('sampleNote').hidden=!DATA.sample;
+  const f=DATA.fetchedAt?new Date(DATA.fetchedAt):null;
+  document.getElementById('stamp').textContent=DATA.sample?'예시 자료':(f?`${f.getMonth()+1}/${f.getDate()} 아침 갱신`:'');
+  fillSelects();bind();render();
+}
+const ymdNum=s=>(s||'').replace(/\D/g,'').slice(0,8);
+function inRange(r){const d=ymdNum(st.tab==='opened'?r.open:r.close);if(!d)return true;const t=new Date();t.setDate(t.getDate()-st.days-2);return d>=t.toISOString().slice(0,10).replace(/-/g,'')}
+function base(){return (DATA[st.tab]||[])}
+function rows(){const q=st.q.trim();return base().filter(r=>(!st.sido||r.sido===st.sido)&&(!st.sgg||r.sigungu===st.sgg)&&(!st.kind||r.kind===st.kind)&&(!st.tel||r.tel)&&inRange(r)&&(!q||(r.name+r.addr+r.type).includes(q)))}
+function uniq(a){return [...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y,'ko'))}
+function fillSelects(){
+  const all=[...DATA.opened,...DATA.closed];
+  const sd=document.getElementById('sido');uniq(all.map(r=>r.sido)).forEach(v=>sd.add(new Option(v,v)));sd.value=st.sido;
+  const kd=document.getElementById('kind');uniq(all.map(r=>r.kind)).forEach(v=>kd.add(new Option(v,v)));kd.value=st.kind;
+  fillSgg();
+}
+function fillSgg(){const all=[...DATA.opened,...DATA.closed];const s=document.getElementById('sgg');s.length=1;uniq(all.filter(r=>!st.sido||r.sido===st.sido).map(r=>r.sigungu)).forEach(v=>s.add(new Option(v.replace(st.sido+' ',''),v)));if(![...s.options].some(o=>o.value===st.sgg))st.sgg='';s.value=st.sgg}
+function bind(){
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;st.shown=50;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));render()});
+  document.querySelectorAll('[data-d]').forEach(c=>{c.classList.toggle('on',+c.dataset.d===st.days);c.onclick=()=>{st.days=+c.dataset.d;document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('on',x===c));render()}});
+  sido.onchange=()=>{st.sido=sido.value;fillSgg();render()};sgg.onchange=()=>{st.sgg=sgg.value;render()};kind.onchange=()=>{st.kind=kind.value;render()};
+  q.oninput=()=>{st.q=q.value;st.shown=50;render()};
+  const t=document.getElementById('telOnly');t.classList.toggle('on',st.tel);t.onclick=()=>{st.tel=!st.tel;t.classList.toggle('on',st.tel);render()};
+  document.getElementById('saveArea').onclick=e=>{try{localStorage.setItem(KEY,JSON.stringify({area:{sido:st.sido,sgg:st.sgg,kind:st.kind}}))}catch(_){};e.target.textContent='★ 저장됨';setTimeout(()=>e.target.textContent='☆ 내 지역으로 저장',1500)};
+  document.getElementById('more').onclick=()=>{st.shown+=50;render()};
+  document.getElementById('csv').onclick=downloadCsv;
+}
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=d=>{d=ymdNum(d);return d.length===8?`${+d.slice(4,6)}/${+d.slice(6)}`:''};
+function render(){
+  const o=DATA.opened.filter(r=>(!st.sido||r.sido===st.sido)),c=DATA.closed.filter(r=>(!st.sido||r.sido===st.sido));
+  const save=st.tab;st.tab='opened';const no=rows().length;st.tab='closed';const nc=rows().length;st.tab=save;
+  nO.textContent=no;nC.textContent=nc;
+  const list=rows();
+  // 시도/시군구별 요약
+  const key=st.sido?'sigungu':'sido';const g={};list.forEach(r=>{const k=r[key]||'기타';g[k]=(g[k]||0)+1});
+  document.getElementById('stat').innerHTML=Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>`<div data-k="${esc(k)}">${esc(st.sido?k.replace(st.sido+' ',''):k)}<b>${v}</b></div>`).join('');
+  document.querySelectorAll('#stat div').forEach(d=>d.onclick=()=>{if(!st.sido){st.sido=d.dataset.k;sido.value=st.sido;fillSgg()}else{st.sgg=d.dataset.k;sgg.value=st.sgg}render()});
+  const telN=list.filter(r=>r.tel).length;
+  document.getElementById('cnt').textContent=`${list.length.toLocaleString()}곳 · 전화번호 ${list.length?Math.round(telN/list.length*100):0}%`;
+  const isO=st.tab==='opened';
+  document.getElementById('list').innerHTML=list.length?list.slice(0,st.shown).map(r=>`
+   <div class="card"><div class="c1"><div><div class="name">${esc(r.name)}</div><div class="meta">${esc(r.kind)}${r.type?' · '+esc(r.type):''}${r.area?' · '+esc(r.area)+'㎡':''}</div></div>
+   <span class="badge ${isO?'open':'close'}">${isO?'개업':'폐업'} ${fmt(isO?r.open:r.close)}</span></div>
+   <div class="addr">${esc(r.addr)}</div>
+   <div class="acts">${r.tel?`<a class="tel" href="tel:${esc(r.tel)}">📞 ${esc(r.tel)}</a>`:''}
+   <a href="https://map.naver.com/p/search/${encodeURIComponent(r.addr)}" target="_blank" rel="noopener">지도</a>
+   <a href="https://search.naver.com/search.naver?query=${encodeURIComponent(r.name+' '+(r.sigungu||''))}" target="_blank" rel="noopener">상호 검색</a></div></div>`).join(''):`<div class="empty">조건에 맞는 ${isO?'개업':'폐업'} 가게가 없습니다.</div>`;
+  document.getElementById('more').hidden=list.length<=st.shown;
+}
+function downloadCsv(){
+  const L=rows();const h=['구분','상호','업종','업태','주소','전화','인허가일','폐업일'];
+  const q=v=>'"'+String(v||'').replace(/"/g,'""')+'"';
+  const csv='﻿'+[h.join(','),...L.map(r=>[st.tab==='opened'?'개업':'폐업',r.name,r.kind,r.type,r.addr,r.tel,r.open,r.close].map(q).join(','))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`${st.tab==='opened'?'개업':'폐업'}_${st.sido||'전국'}.csv`;try{a.click()}catch(e){}
+  try{navigator.clipboard.writeText(csv.slice(1)).then(()=>{const b=document.getElementById('csv');b.textContent='목록 복사됨';setTimeout(()=>b.textContent='엑셀(CSV) 받기',1500)}).catch(()=>{})}catch(e){}
+}
+load();
+</script>
+</body>
+</html>
