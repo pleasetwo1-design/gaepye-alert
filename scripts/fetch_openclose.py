@@ -27,7 +27,7 @@ DAYS = int(os.environ.get("LOOKBACK_DAYS", "7"))
 
 def call(kind, params, key):
     q = {"serviceKey": key, "returnType": "json", "numOfRows": "100", **params}
-    url = BASE + kind + "?" + urllib.parse.urlencode(q)
+    url = BASE + kind + "/info?" + urllib.parse.urlencode(q)
     for attempt in range(3):
         try:
             with urllib.request.urlopen(url, timeout=60) as r:
@@ -84,8 +84,30 @@ def pick(d, *cands):
     return ""
 
 
+def ymd(v):
+    return "".join(ch for ch in str(v or "") if ch.isdigit())[:8]
+
+
+try:
+    from pyproj import Transformer
+    _tf = Transformer.from_crs("EPSG:5174", "EPSG:4326", always_xy=True)
+except Exception:
+    _tf = None
+
+
+def lonlat(x, y):
+    try:
+        if _tf and x and y:
+            lo, la = _tf.transform(float(x), float(y))
+            return round(lo, 6), round(la, 6)
+    except Exception:
+        pass
+    return None, None
+
+
 def slim(d, kind):
-    addr = pick(d, "ROAD_NM_ADDR", "RDNWHLADDR", "LOTNO_ADDR", "SITEWHLADDR")
+    addr = pick(d, "ROAD_NM_ADDR", "LOTNO_ADDR")
+    lo, la = lonlat(pick(d, "CRD_INFO_X"), pick(d, "CRD_INFO_Y"))
     return {
         "kind": KINDS[kind],
         "name": pick(d, "BPLC_NM", "BPLCNM"),
@@ -94,12 +116,13 @@ def slim(d, kind):
         "sido": addr.split(" ")[0] if addr else "",
         "sigungu": " ".join(addr.split(" ")[:2]) if addr else "",
         "tel": pick(d, "TELNO", "SITETEL", "LOCPLC_TELNO"),
-        "open": pick(d, "LCPMT_YMD", "APVPERMYMD"),
-        "close": pick(d, "CLSBIZ_YMD", "DCBYMD"),
-        "status": pick(d, "SALS_STTS_NM", "DTL_SALS_STTS_NM", "TRDSTATENM"),
-        "x": pick(d, "CRD_INFO_X", "X"),
-        "y": pick(d, "CRD_INFO_Y", "Y"),
-        "area": pick(d, "LCTN_AREA", "SITEAREA"),
+        "open": ymd(pick(d, "LCPMT_YMD")),
+        "close": ymd(pick(d, "CLSBIZ_YMD")),
+        "status": pick(d, "DTL_SALS_STTS_NM", "SALS_STTS_NM"),
+        "lon": lo,
+        "lat": la,
+        "area": pick(d, "LCTN_AREA", "FCLT_TOTAL_SCL"),
+        "id": pick(d, "MNG_NO"),
     }
 
 
@@ -117,12 +140,13 @@ def main():
     for kind in KINDS:
         rows = fetch_all(kind, {"cond[LCPMT_YMD::GTE]": since.strftime("%Y%m%d")}, key)
         opened += [slim(r, kind) for r in rows]
-        upd = fetch_all(kind, {"cond[DAT_UPDT_PNT::GTE]": since.strftime("%Y%m%d") + "000000"}, key)
+        upd = fetch_all(kind, {"cond[DAT_UPDT_PNT::GTE]": since.strftime("%Y%m%d") + "000000",
+                               "cond[SALS_STTS_CD::EQ]": "03"}, key)
         for r in upd:
             s = slim(r, kind)
-            if "폐업" in s["status"] and (not s["close"] or s["close"] >= since.strftime("%Y%m%d")):
+            if s["close"] and s["close"] >= since.strftime("%Y%m%d"):
                 closed.append(s)
-        print(f"{KINDS[kind]}: 개업 {len(rows)} / 갱신 {len(upd)}")
+        print(f"{KINDS[kind]}: 개업 {len(rows)} / 폐업 처리 {len(upd)}")
 
     (DATA / "raw-sample.json").write_text(
         json.dumps(yield_sample, ensure_ascii=False, indent=1)[:200000], encoding="utf-8")
