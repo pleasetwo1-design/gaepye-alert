@@ -147,6 +147,7 @@ def slim(d, kind):
 
 
 KEEP_DAYS = 60
+LATEST_DAYS = 7
 
 
 def rec_key(r, ev):
@@ -173,7 +174,7 @@ def ev_date(ev, r):
 def write_outputs(store, today, failed, fetched_at):
     t = today.strftime("%Y%m%d")
     keep_from = (today - dt.timedelta(days=KEEP_DAYS)).strftime("%Y%m%d")
-    week_from = (today - dt.timedelta(days=DAYS + 2)).strftime("%Y%m%d")
+    week_from = (today - dt.timedelta(days=LATEST_DAYS + 2)).strftime("%Y%m%d")  # 첫 화면은 항상 최근 7일
     # 오래된 것 정리
     for k in [k for k, (ev, r) in store.items() if ev_date(ev, r) < keep_from]:
         del store[k]
