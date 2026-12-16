@@ -3,28 +3,42 @@ name: 매일 전국 개업·폐업 받기
 on:
   schedule:
     - cron: "10 22 * * *"   # 한국 시간 매일 오전 7시 10분
-  workflow_dispatch: {}     # 수동 실행 버튼
+  workflow_dispatch:        # 수동 실행 버튼
+    inputs:
+      lookback_days:
+        description: "며칠 전부터 받을지 (평소 7, 처음 채울 때 30)"
+        default: "7"
 
 permissions:
   contents: write
 
+concurrency:
+  group: gaepye-fetch
+  cancel-in-progress: false
+
 jobs:
   fetch:
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pyproj
+      - run: pip install pyproj pillow
+      - name: 아이콘 만들기(없을 때만)
+        run: python scripts/make_icons.py
       - name: 전국 개업·폐업 받기
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          LOOKBACK_DAYS: ${{ github.event.inputs.lookback_days || '7' }}
         run: python scripts/fetch_openclose.py
       - name: 바뀐 자료 저장
+        if: always()
         run: |
           git config user.name "gaepye-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data || true
+          git add data icons || true
           git diff --cached --quiet || git commit -m "개업·폐업 갱신 $(TZ=Asia/Seoul date +%F)"
+          git pull --rebase || true
           git push
