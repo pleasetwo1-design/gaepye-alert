@@ -117,6 +117,16 @@ def lonlat(x, y):
     return None, None
 
 
+def sgg_of(addr):
+    """시군구: 세종처럼 시군구가 없는 곳은 시도 이름 그대로."""
+    if not addr:
+        return ""
+    parts = addr.split(" ")
+    if parts[0].startswith("세종"):
+        return parts[0]
+    return " ".join(parts[:2])
+
+
 def area_of(v):
     try:
         f = float(v)
@@ -134,7 +144,7 @@ def slim(d, kind):
         "type": pick(d, "BZSTAT_SE_NM", "UPTAENM", "INDUTY_TY_NM"),
         "addr": addr,
         "sido": addr.split(" ")[0] if addr else "",
-        "sigungu": " ".join(addr.split(" ")[:2]) if addr else "",
+        "sigungu": sgg_of(addr),
         "tel": pick(d, "TELNO", "SITETEL", "LOCPLC_TELNO"),
         "open": ymd(pick(d, "LCPMT_YMD")),
         "close": ymd(pick(d, "CLSBIZ_YMD")),
@@ -163,6 +173,8 @@ def load_store():
             continue
         for ev in ("opened", "closed"):
             for r in d.get(ev, []):
+                if (r.get("sido") or "").startswith("세종"):
+                    r["sigungu"] = r["sido"]
                 store[rec_key(r, ev)] = (ev, r)
     return store
 
