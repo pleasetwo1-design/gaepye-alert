@@ -1,4 +1,4 @@
-"""전국 식당·카페·제과점·급식소 개업/폐업을 행안부 인허가 API에서 받아 저장합니다.
+"""전국 업종별 개업/폐업을 행안부 인허가 API에서 받아 저장합니다.
 
 비밀값: DATA_GO_KR_KEY (공공데이터포털 일반 인증키, Decoding 값)
 결과:  data/latest.json(최근 7일 전국), data/sido/<시도>.json(60일 누적),
@@ -10,15 +10,49 @@ import os
 import pathlib
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
 BASES = ["http://apis.data.go.kr/1741000/", "https://apis.data.go.kr/1741000/"]
 KINDS = {
+    # 음식·식품
     "general_restaurants": "일반음식점",
     "rest_cafes": "휴게음식점(카페)",
     "bakeries": "제과점",
     "group_meal_facilities": "집단급식소",
+    "contract_catering": "위탁급식영업",
+    "group_meal_food_retailers": "집단급식소식품판매업",
+    "instant_food_processors": "즉석판매제조가공업",
+    "tourist_restaurants": "관광식당",
+    "singing_bars": "단란주점",
+    "entertainment_bars": "유흥주점",
+    "food_manufacturing_processors": "식품제조가공업",
+    "health_functional_food_general_retailers": "건강기능식품판매업",
+    # 생활·뷰티·건강
+    "beauty_salons": "미용업",
+    "barber_shops": "이용업",
+    "laundries": "세탁업",
+    "public_baths": "목욕장업",
+    "optical_shops": "안경업",
+    "animal_hospitals": "동물병원",
+    "pet_grooming": "동물미용업",
+    "postpartum_care": "산후조리업",
+    # 운동·여가
+    "fitness_centers": "체력단련장(헬스)",
+    "comprehensive_sports_facilities": "종합체육시설",
+    "martial_arts_dojo": "체육도장",
+    "golf_practice_ranges": "골프연습장",
+    "swimming_pools": "수영장",
+    "karaoke_rooms": "노래연습장",
+    "pc_bangs": "PC방",
+    "youth_game_providers": "청소년게임제공업",
+    # 숙박
+    "lodgings": "숙박업",
+    "tourist_accommodations": "관광숙박업",
+    "rural_homestays": "농어촌민박업",
+    "foreigner_city_homestays": "외국인관광도시민박업",
+    "tourist_pensions": "관광펜션업",
 }
 KST = dt.timezone(dt.timedelta(hours=9))
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -42,6 +76,12 @@ def call(kind, params, key):
                 doc = json.loads(r.read().decode("utf-8"))
             _PREF[0] = idx
             return doc
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403, 404):  # 활용신청 전이거나 주소가 틀림: 다시 해 봐야 소용없음
+                raise
+            err = e
+            print(f"  다시 시도 {attempt + 1}: HTTP {e.code}", flush=True)
+            time.sleep(2 if attempt == 0 else min(60, 5 * 2 ** attempt))
         except Exception as e:  # 일시 오류는 간격을 늘려 다시 시도
             err = e
             print(f"  다시 시도 {attempt + 1}: {type(e).__name__}", flush=True)
@@ -161,7 +201,7 @@ LATEST_DAYS = 7
 
 
 def rec_key(r, ev):
-    return ev + "|" + (r.get("id") or (r.get("name", "") + "|" + r.get("addr", "")))
+    return ev + "|" + r.get("kind", "") + "|" + (r.get("id") or (r.get("name", "") + "|" + r.get("addr", "")))
 
 
 def load_store():
@@ -258,6 +298,7 @@ def main():
         except Exception:
             pass
     before = set(store)
+    known = {r.get("kind") for _, r in store.values()}
 
     failed = []
     for kind in KINDS:
@@ -275,7 +316,12 @@ def main():
                 if ev == "closed" and not (r["close"] and r["close"] >= since.strftime("%Y%m%d")):
                     continue
                 k = rec_key(r, ev)
-                r["seen"] = store[k][1].get("seen", seen) if k in store else seen
+                if k in store:
+                    r["seen"] = store[k][1].get("seen", seen)
+                elif KINDS[kind] not in known:  # 처음 수집하는 업종은 NEW로 쏟아내지 않음
+                    r["seen"] = (r["open"] if ev == "opened" else r["close"]) or seen
+                else:
+                    r["seen"] = seen
                 store[k] = (ev, r)
         print(f"{KINDS[kind]}: 개업 {len(rows)} / 폐업 처리 {len(upd)}", flush=True)
 
