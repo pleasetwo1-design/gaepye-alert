@@ -164,9 +164,9 @@ let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 const st=Object.assign({tab:'opened',days:7,sido:'',sgg:'',kind:'',type:'',q:'',tel:false,near:false,onlyNew:false,soon:false,temp:false,view:'list',shown:40},saved.cond||{});
 st.shown=40;st.view='list';st.q='';
 let visits=saved.visits||{};             // id -> {r, memo, done, at}
-let lastSeen=saved.lastSeen||'',seenPrev=saved.seenPrev||'';  // 마지막으로 본 자료의 수집일, 그 전 수집일
+let iosHint=saved.iosHint||0,lastSeen=saved.lastSeen||'',seenPrev=saved.seenPrev||'';  // 마지막으로 본 자료의 수집일, 그 전 수집일
 let DATA=null,STATS=null,SIDO={},here=null,map=null,layer=null,today='';
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({cond:{tab:st.tab==='visit'?'opened':st.tab,days:st.days,sido:st.sido,sgg:st.sgg,kind:st.kind,type:st.type,tel:st.tel,temp:st.temp},visits,lastSeen,seenPrev}))}catch(e){}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({cond:{tab:st.tab==='visit'?'opened':st.tab,days:st.days,sido:st.sido,sgg:st.sgg,kind:st.kind,type:st.type,tel:st.tel,temp:st.temp},visits,lastSeen,seenPrev,iosHint}))}catch(e){}}
 function toast(m,undo){const t=$('toast');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent='되돌리기';b.onclick=()=>{undo();t.classList.remove('show')};t.appendChild(b)}t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),undo?8000:1800)}
 function ask(msg,yes,no){const w=document.createElement('div');w.id='sheet';w.innerHTML=`<div role="dialog" aria-modal="true"><p>${msg}</p><div class="row"><button class="btn" data-k="n">${no}</button><button class="btn solid" data-k="y">${yes}</button></div></div>`;document.body.appendChild(w);return new Promise(ok=>{w.onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k||e.target===w){w.remove();ok(k==='y')}}})}
 const isTemp=r=>/한시적|임시/.test(r.name||'');
@@ -268,8 +268,8 @@ function bind(){
   tg('telC','tel');tg('newC','onlyNew');tg('soonC','soon');tg('tempC','temp');
   $('foldB').onclick=()=>{const open=$('foldBox').hidden;$('foldBox').hidden=!open;$('foldB').setAttribute('aria-expanded',open);$('foldS').textContent=open?'접기 ▴':'펼치기 ▾';renderTrend()};
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-  $('ios').hidden=!(ios&&!standalone)||!!saved.iosHint;
-  $('ios').onclick=()=>{$('ios').hidden=true;saved.iosHint=1};
+  $('ios').hidden=!(ios&&!standalone)||!!iosHint;
+  $('ios').onclick=()=>{$('ios').hidden=true;iosHint=1;persist()};
   $('nearC').onclick=locate;
   $('more').onclick=()=>{st.shown+=40;render()};
   $('csv').onclick=exportCsv;
