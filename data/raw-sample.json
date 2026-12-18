@@ -2501,7 +2501,7 @@
        "SALS_STTS_CD": "03",
        "SALS_STTS_NM": "폐업",
        "SNTTN_BZSTAT_NM": "한식",
-       "TELNO": "063-432-8259",
+       "TELNO": "",
        "TRDTN_BSNSSP_DSGN_NO": "",
        "TRDTN_BSNSSP_PRINC_FD": "",
        "WTRSPPL_FCLT_SE_NM": ""
@@ -3075,7 +3075,7 @@
        "SALS_STTS_CD": "03",
        "SALS_STTS_NM": "폐업",
        "SNTTN_BZSTAT_NM": "기타",
-       "TELNO": "070-5097-3777",
+       "TELNO": "",
        "TRDTN_BSNSSP_DSGN_NO": "",
        "TRDTN_BSNSSP_PRINC_FD": "",
        "WTRSPPL_FCLT_SE_NM": ""
@@ -3567,7 +3567,7 @@
        "SALS_STTS_CD": "03",
        "SALS_STTS_NM": "폐업",
        "SNTTN_BZSTAT_NM": "한식",
-       "TELNO": "02-6052-5882",
+       "TELNO": "",
        "TRDTN_BSNSSP_DSGN_NO": "",
        "TRDTN_BSNSSP_PRINC_FD": "",
        "WTRSPPL_FCLT_SE_NM": ""
@@ -4528,7 +4528,7 @@
        "SALS_STTS_CD": "03",
        "SALS_STTS_NM": "폐업",
        "SNTTN_BZSTAT_NM": "기타 휴게음식점",
-       "TELNO": "063-538-8883",
+       "TELNO": "",
        "TRDTN_BSNSSP_DSGN_NO": "",
        "TRDTN_BSNSSP_PRINC_FD": "",
        "WTRSPPL_FCLT_SE_NM": ""

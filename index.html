@@ -125,7 +125,7 @@ body.mapv #banner,body.mapv #ios,body.mapv #foldB,body.mapv #foldBox,body.mapv #
     <button class="chip" data-d="1">1일</button><button class="chip" data-d="3">3일</button><button class="chip on" data-d="7">7일</button><button class="chip" data-d="30" title="시도를 고르면 볼 수 있어요">30일</button>
     <button class="chip" id="nearC">📍 내 주변 순</button>
     <button class="chip" id="newC">NEW만</button>
-    <button class="chip" id="telC">전화 있는 곳</button>
+    <button class="chip" id="telC" hidden>전화 있는 곳</button>
     <button class="chip" id="soonC" hidden>폐업 예정</button>
     <button class="chip" id="tempC">임시영업 포함</button>
   </div>
@@ -184,7 +184,8 @@ function sampleData(){
   return{sample:true,today:ymd(0),fetchedAt:new Date().toISOString(),opened:mk(30,true),closed:mk(18,false)};
 }
 
-async function getJSON(u){try{const r=await fetch(u,{cache:'no-cache'});if(r.ok)return await r.json()}catch(e){}return null}
+const SHOW_TEL=false;   // 전화번호 공개 스위치. 기본 숨김(법무 검토 전). 다시 켜려면 true
+async function getJSON(u){try{const r=await fetch(u,{cache:'no-cache'});if(r.ok){const j=await r.json();if(!SHOW_TEL&&j){for(const k of['opened','closed'])if(Array.isArray(j[k]))j[k].forEach(x=>{x.tel=''})}return j}}catch(e){}return null}
 async function load(){
   DATA=await getJSON('data/latest.json');
   if(!DATA||!DATA.opened)DATA=sampleData();
@@ -299,7 +300,7 @@ function render(){
   renderBanner(isV);renderRange();
   renderStat(isV?[]:list);
   const telN=list.filter(r=>r.tel).length;
-  $('cnt').textContent=loading?'30일 자료 불러오는 중…':isV?`담은 곳 ${list.length}곳 · 방문 완료 ${Object.values(visits).filter(v=>v.done).length}곳`:`${list.length.toLocaleString()}곳${list.length?` · 전화 ${Math.round(telN/list.length*100)}%`:''}`;
+  $('cnt').textContent=loading?'30일 자료 불러오는 중…':isV?`담은 곳 ${list.length}곳 · 방문 완료 ${Object.values(visits).filter(v=>v.done).length}곳`:`${list.length.toLocaleString()}곳${SHOW_TEL&&list.length?` · 전화 ${Math.round(telN/list.length*100)}%`:''}`;
   $('q').hidden=isV;
   const showMap=st.view==='map';
   document.body.classList.toggle('mapv',showMap);

@@ -58,6 +58,9 @@ KST = dt.timezone(dt.timedelta(hours=9))
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 DAYS = int(os.environ.get("LOOKBACK_DAYS", "7"))
+# 전화번호 공개 여부. 기본은 숨김(12/18 사장님 결정, 법무 검토 전). 다시 켜려면 환경변수 SHOW_TEL=1
+SHOW_TEL = os.environ.get("SHOW_TEL", "0") == "1"
+TEL_KEYS = ("TELNO", "SITETEL", "LOCPLC_TELNO")
 
 
 _PREF = [1]
@@ -185,7 +188,7 @@ def slim(d, kind):
         "addr": addr,
         "sido": addr.split(" ")[0] if addr else "",
         "sigungu": sgg_of(addr),
-        "tel": pick(d, "TELNO", "SITETEL", "LOCPLC_TELNO"),
+        "tel": pick(d, *TEL_KEYS) if SHOW_TEL else "",
         "open": ymd(pick(d, "LCPMT_YMD")),
         "close": ymd(pick(d, "CLSBIZ_YMD")),
         "status": pick(d, "DTL_SALS_STTS_NM", "SALS_STTS_NM"),
@@ -224,6 +227,9 @@ def ev_date(ev, r):
 
 
 def write_outputs(store, today, failed, fetched_at):
+    if not SHOW_TEL:  # 이전에 저장된 번호도 지움
+        for _ev, _r in store.values():
+            _r["tel"] = ""
     t = today.strftime("%Y%m%d")
     keep_from = (today - dt.timedelta(days=KEEP_DAYS)).strftime("%Y%m%d")
     week_from = (today - dt.timedelta(days=LATEST_DAYS + 2)).strftime("%Y%m%d")  # 첫 화면은 항상 최근 7일
@@ -325,8 +331,11 @@ def main():
                 store[k] = (ev, r)
         print(f"{KINDS[kind]}: 개업 {len(rows)} / 폐업 처리 {len(upd)}", flush=True)
 
-    (DATA / "raw-sample.json").write_text(
-        json.dumps(yield_sample, ensure_ascii=False, indent=1)[:200000], encoding="utf-8")
+    _raw = json.dumps(yield_sample, ensure_ascii=False, indent=1)
+    if not SHOW_TEL:  # 원본 표본에서도 번호 칸을 비움
+        import re
+        _raw = re.sub(r'("(?:TELNO|SITETEL|LOCPLC_TELNO)":\s*)"[^"]*"', r'\1""', _raw)
+    (DATA / "raw-sample.json").write_text(_raw[:200000], encoding="utf-8")
     fetched_at = dt.datetime.now(KST).isoformat(timespec="seconds")
     no, nc, total = write_outputs(store, today, failed, fetched_at)
     print(f"저장: 최근 개업 {no}곳, 폐업 {nc}곳, 새로 들어온 {len(set(store) - before)}건, "
