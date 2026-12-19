@@ -1,0 +1,37 @@
+/* 곳간링크 공통 웰컴 화면 v1 (디자인 팀장, 12/19)
+   사용법: <head> 맨 위에 한 줄 넣기
+   <script src="/welcome.js" data-name="입찰AI" data-line="나라장터 입찰 공고를 한곳에서" data-icon="/icon-192.png" data-color="#1f2d6b"></script>
+   - 아이콘이 이미 네모 타일 모양이면 data-tile="1" 추가(테두리 없이 꽉 차게)
+   - 앱을 처음 연 순간(브라우저 탭/앱 실행 1번)에만 보이고, 같은 세션 안 페이지 이동 때는 안 보임
+   - 약 0.9초 보인 뒤 0.45초 동안 사라짐(페이드 아웃). 화면을 누르면 바로 넘어감
+   - 움직임 줄이기 설정이면 짧게 보이고 바로 사라짐
+   - 주소에 ?nowelcome 붙이면 끔(검수용) */
+(function(){
+  var s=document.currentScript; if(!s) return;
+  var key='gg-welcome-'+(s.dataset.name||'app');
+  try{ if(sessionStorage.getItem(key)||/[?&]nowelcome/.test(location.search)) return; sessionStorage.setItem(key,'1'); }catch(e){}
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var HOLD=reduce?400:900, FADE=reduce?150:450;
+  var c=s.dataset.color||'#12452b';
+  var css='#ggw{position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;'+
+    'font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;transition:opacity '+FADE+'ms ease}'+
+    '#ggw.out{opacity:0}#ggw .b{display:flex;flex-direction:column;align-items:center;transition:transform '+FADE+'ms ease}#ggw.out .b{transform:translateY(-6px)}'+
+    '#ggw .ic{width:88px;height:88px;border-radius:22px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px #e6e6e6;display:flex;align-items:center;justify-content:center}'+
+    '#ggw .ic img{width:84%;height:84%;object-fit:contain;display:block}#ggw .ic.full{box-shadow:none}#ggw .ic.full img{width:100%;height:100%}'+
+    '#ggw .n{margin-top:18px;font-size:22px;font-weight:700;color:#111;letter-spacing:-.01em}'+
+    '#ggw .l{margin-top:6px;font-size:14px;color:#666}'+
+    '#ggw .f{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));font-size:12px;color:#9a9a9a;letter-spacing:.02em}'+
+    '#ggw .f i{display:inline-block;width:6px;height:6px;border-radius:50%;background:'+c+';margin-right:6px;vertical-align:1px}';
+  var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+  var d=document.createElement('div'); d.id='ggw'; d.setAttribute('aria-hidden','true');
+  d.innerHTML='<div class="b">'+(s.dataset.icon?'<div class="ic'+(s.dataset.tile?' full':'')+'"><img alt="" src="'+s.dataset.icon+'"></div>':'')+
+    '<div class="n"></div>'+(s.dataset.line?'<div class="l"></div>':'')+'</div><div class="f"><i></i>곳간링크</div>';
+  d.querySelector('.n').textContent=s.dataset.name||'';
+  if(s.dataset.line) d.querySelector('.l').textContent=s.dataset.line;
+  function mount(){ (document.body||document.documentElement).appendChild(d); }
+  document.body?mount():document.addEventListener('DOMContentLoaded',mount);
+  if(!document.body) document.documentElement.appendChild(d);
+  var done=false;
+  function go(){ if(done) return; done=true; d.classList.add('out'); setTimeout(function(){ d.remove(); st.remove(); },FADE+50); }
+  var t=setTimeout(go,HOLD); d.addEventListener('pointerdown',function(){ clearTimeout(t); go(); });
+})();
