@@ -20,8 +20,10 @@
    '#ggx button.y{background:'+BR+';color:#fff;border-color:'+BR+'}';
   document.head.appendChild(css);
   var asking=false, leaving=false;
-  function guard(){ history.pushState({ggGuard:1},''); }
+  // 크롬은 사용자가 만지기 전에 쌓은 기록은 뒤로가기 때 건너뛰므로, 화면을 만질 때마다 보호 기록이 있는지 확인해 없으면 쌓음
+  function guard(){ if(!(history.state&&history.state.ggGuard)) history.pushState({ggGuard:1},''); }
   history.replaceState(Object.assign({},history.state,{ggBase:1}),'');
+  ['touchend','pointerup','click','keydown'].forEach(function(t){ window.addEventListener(t,function(){ if(!leaving) guard(); },{passive:true,capture:true}); });
   guard();
   function leave(){
     leaving=true;
