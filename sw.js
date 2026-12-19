@@ -1,6 +1,6 @@
 // 화면·자료는 항상 새로 받고, 안 되면(오프라인) 저장본으로. 지도 프로그램은 저장본 우선
-const V = 'gaepye-v5';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'welcome.js', 'icons/welcome.png'];
+const V = 'gaepye-v6';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'welcome.js', 'exit-guard.js', 'icons/welcome.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });

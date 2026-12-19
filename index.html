@@ -496,5 +496,6 @@ $('install').onclick=async()=>{if(!deferred)return;deferred.prompt();await defer
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 load();
 </script>
+<script src="exit-guard.js" data-color="#12452b"></script>
 </body>
 </html>
