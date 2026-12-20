@@ -1,17 +1,18 @@
-/* 곳간링크 공통 웰컴 화면 v1 (디자인 팀장, 12/19)
+/* 곳간링크 공통 웰컴 화면 v2 (디자인 팀장, 12/20 기획실장 기준)
    사용법: <head> 맨 위에 한 줄 넣기
    <script src="/welcome.js" data-name="입찰AI" data-line="나라장터 입찰 공고를 한곳에서" data-icon="/icon-192.png" data-color="#1f2d6b"></script>
    - 아이콘이 이미 네모 타일 모양이면 data-tile="1" 추가(테두리 없이 꽉 차게)
    - 앱을 처음 연 순간(브라우저 탭/앱 실행 1번)에만 보이고, 같은 세션 안 페이지 이동 때는 안 보임
-   - 약 0.9초 보인 뒤 0.45초 동안 사라짐(페이드 아웃). 화면을 누르면 바로 넘어감
-   - 움직임 줄이기 설정이면 짧게 보이고 바로 사라짐
+   - 최소 1.5초 보인 뒤 0.5초 동안 사라짐(합계 약 2초). 페이지 로딩(window load)이 더 길면 끝날 때까지 유지, 최대 6초에서 닫음
+   - 화면을 누르면 바로 닫힘
+   - 움직임 줄이기 설정이면 0.6초 + 0.2초
    - 주소에 ?nowelcome 붙이면 끔(검수용) */
 (function(){
   var s=document.currentScript; if(!s) return;
   var key='gg-welcome-'+(s.dataset.name||'app');
   try{ if(sessionStorage.getItem(key)||/[?&]nowelcome/.test(location.search)) return; sessionStorage.setItem(key,'1'); }catch(e){}
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var HOLD=reduce?400:900, FADE=reduce?150:450;
+  var HOLD=reduce?600:1500, FADE=reduce?200:500, MAX=6000;
   var c=s.dataset.color||'#12452b';
   var css='#ggw{position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;'+
     'font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;transition:opacity '+FADE+'ms ease}'+
@@ -32,6 +33,12 @@
   document.body?mount():document.addEventListener('DOMContentLoaded',mount);
   if(!document.body) document.documentElement.appendChild(d);
   var done=false;
-  function go(){ if(done) return; done=true; d.classList.add('out'); setTimeout(function(){ d.remove(); st.remove(); },FADE+50); }
-  var t=setTimeout(go,HOLD); d.addEventListener('pointerdown',function(){ clearTimeout(t); go(); });
+  function go(){ if(done) return; done=true; clearTimeout(t1); clearTimeout(t2); d.classList.add('out'); setTimeout(function(){ d.remove(); st.remove(); },FADE+50); }
+  // 최소 HOLD 동안 보이고, 로딩(load)이 끝나야 닫음. 최대 MAX에서 강제로 닫음
+  var t0=Date.now(), loaded=document.readyState==='complete', minDone=false, t1, t2;
+  function tryGo(){ if(minDone&&loaded) go(); }
+  t1=setTimeout(function(){ minDone=true; tryGo(); },HOLD);
+  t2=setTimeout(go,MAX);
+  if(!loaded) addEventListener('load',function(){ loaded=true; tryGo(); });
+  d.addEventListener('pointerdown',function(){ clearTimeout(t1); clearTimeout(t2); go(); });
 })();

@@ -1,4 +1,5 @@
-/* 곳간링크 공통 종료 확인 v2 (개폐업 팀장, 12/20)
+/* 곳간링크 공통 종료 확인 v3 (개폐업 팀장, 12/20)
+   v3: 크롬(안드로이드)은 CloseWatcher를 먼저 쓰고, 지원하지 않는 브라우저만 history 방식 사용
    휴대폰 '뒤로가기'를 누르면 바로 꺼지지 않고 "앱을 종료할까요?" 팝업을 보여 줍니다.
    사용법: <script src="exit-guard.js"></script> 한 줄을 화면 맨 아래에 넣기
    - 취소(또는 바깥을 누름): 앱에 그대로 머무름 / 종료: 앱(창)을 닫음. 창 닫기가 막힌 곳(일반 브라우저 탭)에서는 이전 페이지로 나감
@@ -21,9 +22,19 @@
    '#ggx button.y{background:'+BR+';color:#fff;border-color:'+BR+'}';
   document.head.appendChild(css);
   var asking=false, leaving=false, armed=false, skip=false;
+  var useCW=typeof window.CloseWatcher==='function', cw=null;
+  function arm(){
+    if(!useCW||cw||leaving) return;
+    try{
+      var w=new CloseWatcher();
+      w.onclose=function(){ cw=null; if(leaving) return; if(asking){ dismiss(); return; } var sheet=document.getElementById('sheet'); if(sheet){ sheet.remove(); arm(); return; } ask(); };
+      cw=w;
+    }catch(e){}
+  }
+  function dismiss(){ var x=document.getElementById('ggx'); if(x) x.remove(); asking=false; arm(); }
   // 크롬은 사용자가 만지기 전에 쌓은 기록은 뒤로가기 때 건너뛰므로, 화면을 만질 때마다 보호 기록이 있는지 확인해 없으면 쌓음
-  function guard(){ if(!(history.state&&history.state.ggGuard)) history.pushState({ggGuard:1},''); }
-  history.replaceState(Object.assign({},history.state,{ggBase:1}),'');
+  function guard(){ if(useCW){ arm(); return; } if(!(history.state&&history.state.ggGuard)) history.pushState({ggGuard:1},''); }
+  if(!useCW) history.replaceState(Object.assign({},history.state,{ggBase:1}),'');
   ['touchend','pointerup','click','keydown'].forEach(function(t){ window.addEventListener(t,function(){ if(armed){ armed=false; leaving=false; var n=document.getElementById('ggn'); if(n) n.remove(); } if(!leaving) guard(); },{passive:true,capture:true}); });
   guard();
   function notice(){
@@ -33,12 +44,12 @@
     n.setAttribute('style','position:fixed;left:50%;bottom:48px;transform:translateX(-50%);max-width:88%;background:rgba(30,30,30,.92);color:#fff;font:600 15px/1.4 Pretendard,-apple-system,"Malgun Gothic",sans-serif;padding:12px 18px;border-radius:10px;text-align:center;z-index:2147482001');
     n.textContent='뒤로가기를 한 번 더 누르면 종료됩니다';
     document.body.appendChild(n);
-    if(history.state&&history.state.ggGuard){ skip=true; history.back(); }
+    if(!useCW&&history.state&&history.state.ggGuard){ skip=true; history.back(); }
   }
   function leave(){
     leaving=true;
     try{ window.close(); }catch(e){}
-    setTimeout(function(){ history.go(-2); },150);
+    setTimeout(function(){ history.go(useCW?-1:-2); },150);
     setTimeout(function(){ if(!document.hidden) notice(); },700);
   }
   function ask(){
@@ -50,12 +61,12 @@
     w.onclick=function(e){
       var k=e.target.dataset&&e.target.dataset.k;
       if(k==='y'){ w.remove(); asking=false; leave(); }
-      else if(k==='n'||e.target===w){ w.remove(); asking=false; }
+      else if(k==='n'||e.target===w){ w.remove(); asking=false; arm(); }
     };
     document.body.appendChild(w);
     w.querySelector('[data-k=n]').focus();
   }
-  window.addEventListener('popstate',function(){
+  if(!useCW) window.addEventListener('popstate',function(){
     if(skip){ skip=false; return; }
     if(leaving) return;
     var sheet=document.getElementById('sheet');
