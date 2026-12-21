@@ -32,8 +32,8 @@ h1{font-size:20px;margin:0;letter-spacing:-.3px}
 select{width:100%;min-height:48px;font-size:15px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 .chip{min-height:44px;cursor:pointer}
 .chip[disabled]{opacity:.45}
-main{padding:0 0 100px;max-width:780px;margin:0 auto}
-.banner{display:flex;gap:8px;align-items:center;justify-content:space-between;color:var(--sub);margin-top:10px;font-size:12.5px;line-height:1.5}
+main{padding:0 0 100px;max-width:752px;margin:0 auto}
+.banner{display:flex;gap:8px;align-items:center;justify-content:space-between;color:var(--sub);background:var(--bg);border-radius:8px;padding:12px 14px;margin:4px 0 2px;font-size:13px;line-height:1.55}.banner:empty{display:none}
 .banner b{color:var(--open)}
 .trend{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .trend h2{font-size:14px;margin:0 0 6px;display:flex;justify-content:space-between;gap:6px;font-weight:700}
@@ -112,7 +112,8 @@ body.mapv #ios,body.mapv #foldBox,body.mapv #foot,body.mapv #range,body.mapv #q,
 .opts .chip{display:flex;align-items:center;gap:10px;border:0;padding:0;background:none;font-size:14px;color:var(--ink);text-align:left}
 .opts .chip::before{content:"";flex:none;width:20px;height:20px;border:1.5px solid var(--sub);border-radius:4px}
 .opts .chip.on::before{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--card)}
-.go{width:100%;min-height:48px;margin-top:12px;border:0;border-radius:8px;background:var(--accent);color:light-dark(#fff,#08120f);font-size:16px;font-weight:700;cursor:pointer}
+.gorow{display:flex;gap:8px;margin-top:12px}.rs{flex:none;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:15px;cursor:pointer}.fpanel label span{font-weight:400;color:var(--sub)}
+.go{flex:1;min-height:48px;margin-top:0;border:0;border-radius:8px;background:var(--accent);color:light-dark(#fff,#08120f);font-size:16px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -125,7 +126,7 @@ body.mapv #ios,body.mapv #foldBox,body.mapv #foot,body.mapv #range,body.mapv #q,
   </div>
 </header>
 <main>
-  <div class="qrow" id="qrow"><input id="q" type="search" placeholder="상호·주소 검색" aria-label="검색"><button class="fbtn" id="fbtn" type="button">필터<i id="fn"></i></button></div>
+  <div class="qrow" id="qrow"><input id="q" type="search" placeholder="상호·주소 검색" aria-label="검색"><button class="fbtn" id="fbtn" type="button">관심 조건<i id="fn"></i></button></div>
   <div id="sampleNote" class="sample" hidden>지금 보이는 가게는 화면 확인용 <b>예시 자료</b>입니다.</div>
   <div id="ios" class="ios" hidden>아이폰은 아래 <b>공유 버튼 → 홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요.</div>
   <div class="sum">
@@ -143,24 +144,24 @@ body.mapv #ios,body.mapv #foldBox,body.mapv #foot,body.mapv #range,body.mapv #q,
     <div id="infoBox" hidden>신고가 보통 2일 늦게 들어와 최근 날짜 숫자는 다음 날 더 늘어납니다. 인허가 기준이라 실제 개업·폐업일과 다를 수 있습니다. 행사장 임시영업(한시적)은 기본으로 숨깁니다. 폐업 예정은 신고된 폐업일이 아직 오지 않은 곳입니다. 수신 동의 없는 광고성 문자·전화는 법으로 제한되니 방문 영업·우편 안내용으로 써 주세요. 방문 리스트와 메모는 이 기기에만 저장됩니다.</div>
   </div>
 </main>
-<div id="fsheet" hidden><div id="fdim"></div><section class="fpanel" role="dialog" aria-modal="true" aria-label="필터">
-  <div class="fh"><b>필터</b><button id="freset" type="button">초기화</button></div>
+<div id="fsheet" hidden><div id="fdim"></div><section class="fpanel" role="dialog" aria-modal="true" aria-label="관심 조건">
+  <div class="fh"><b>관심 조건</b><button id="fclose" type="button">닫기</button></div>
+  <div id="banner" class="banner"></div>
   <label>지역</label>
   <div class="g2"><select id="sido" aria-label="시도"><option value="">전국 (시도 전체)</option></select><select id="sgg" aria-label="시군구"><option value="">시군구 전체</option></select></div>
-  <label>업종 · 업태</label>
+  <label>업종</label>
   <div class="g2"><select id="kind" aria-label="업종"><option value="">업종 전체</option></select><select id="type" aria-label="업태"><option value="">업태 전체</option></select></div>
-  <label>기간</label>
+  <label>신고 기간 <span id="rangeD"></span></label>
   <div class="seg2"><button class="chip" data-d="1">1일</button><button class="chip" data-d="3">3일</button><button class="chip on" data-d="7">7일</button><button class="chip" data-d="30" title="시도를 고르면 볼 수 있어요">30일</button></div>
-  <label>보기 조건</label>
-  <div class="opts">
-    <button class="chip" id="newC">새로 들어온 곳(NEW)만</button>
+  <label>정렬</label>
+  <div class="seg2"><button class="chip on" id="sortNew">최신순</button><button class="chip" id="nearC">내 주변순</button></div>
+  <div class="opts" style="margin-top:6px">
+    <button class="chip" id="newC">NEW만 보기</button>
     <button class="chip" id="tempC">임시영업 포함</button>
-    <button class="chip" id="nearC">내 주변 순으로 보기</button>
     <button class="chip" id="telC" hidden>전화 있는 곳</button>
     <button class="chip" id="soonC" hidden>폐업 예정만</button>
   </div>
-  <button class="go" id="fgo" type="button">보기</button>
-  <div id="banner"></div>
+  <div class="gorow"><button class="go" id="fgo" type="button">저장하고 보기</button><button class="rs" id="freset" type="button">조건 초기화</button></div>
 </section></div>
 <div id="toast"></div>
 <script>
@@ -273,7 +274,7 @@ function bind(){
   let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=$('q').value;st.shown=40;render()},150)};
   const tg=(id,k)=>{const el=$(id);el.classList.toggle('on',!!st[k]);el.onclick=()=>{st[k]=!st[k];el.classList.toggle('on',st[k]);st.shown=40;render()}};
   tg('telC','tel');tg('newC','onlyNew');tg('soonC','soon');tg('tempC','temp');
-  $('fbtn').onclick=openF;$('fdim').onclick=closeF;$('fgo').onclick=closeF;$('freset').onclick=resetF;
+  $('fbtn').onclick=openF;$('fdim').onclick=closeF;$('fgo').onclick=closeF;$('fclose').onclick=closeF;$('freset').onclick=resetF;$('sortNew').onclick=()=>{if(st.near)locate()};
   window.ggCloseTop=()=>{if($('fsheet').hidden)return false;closeF();return true};
   $('mb').onclick=moreMenu;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -336,7 +337,7 @@ function render(){
   const telN=list.filter(r=>r.tel).length;
   $('cnt').textContent=loading?'30일 자료 불러오는 중…':isV?`담은 곳 ${list.length}곳 · 방문 완료 ${Object.values(visits).filter(v=>v.done).length}곳`:`${list.length.toLocaleString()}곳${SHOW_TEL&&list.length?` · 전화 ${Math.round(telN/list.length*100)}%`:''}`;
   const fn=(st.sido?1:0)+(st.sgg?1:0)+(st.kind?1:0)+(st.type?1:0)+(st.days!==7?1:0)+(st.near?1:0)+(st.onlyNew?1:0)+(st.soon?1:0)+(st.temp?1:0)+(st.tel?1:0);
-  $('fn').textContent=fn||'';$('fgo').textContent=loading?'보기':`${list.length.toLocaleString()}곳 보기`;
+  $('fn').textContent=fn||'';$('sortNew').classList.toggle('on',!st.near);
   const showMap=st.view==='map';
   document.body.classList.toggle('mapv',showMap);
   $('foot').hidden=isV&&!Object.keys(visits).length;
@@ -417,9 +418,9 @@ function renderBanner(isV){
   const el=$('banner');
   if(isV||DATA.sample){el.innerHTML='';return}
   const where=[st.sgg?st.sgg.replace(st.sido+' ',''):st.sido||'전국',st.kind,st.type].filter(Boolean).join(' · ');
-  if(!DATA.prevSeen){el.innerHTML=`<div class="banner"><span>고른 조건(<b>${esc(where)}</b>)은 자동 저장돼요. 내일부터 새로 들어온 가게를 여기 알려 드려요.</span></div>`;return}
+  if(!DATA.prevSeen){el.innerHTML=`<span>고른 조건은 이 기기에 저장돼요. 내일부터 조건에 맞는 새 가게가 들어오면 여기서 알려 드려요.</span>`;return}
   const sv=[st.onlyNew,st.soon];st.onlyNew=true;st.soon=false;const o=rowsOf('opened').length,c=rowsOf('closed').length;[st.onlyNew,st.soon]=sv;
-  el.innerHTML=`<div class="banner"><span><b>${esc(where)}</b> ${md(DATA.prevSeen)} 이후 새로 들어온 곳<br>개업 <b>${o}</b>곳 · 폐업 <b>${c}</b>곳</span>${o+c?`<button class="btn" id="bnNew">${st.onlyNew?'전체 보기':'새 곳만'}</button>`:''}</div>`;
+  el.innerHTML=`<span><b>${esc(where)}</b> ${md(DATA.prevSeen)} 이후 새로 들어온 곳<br>개업 <b>${o}</b>곳 · 폐업 <b>${c}</b>곳</span>${o+c?`<button class="btn" id="bnNew">${st.onlyNew?'전체 보기':'새 곳만'}</button>`:''}`;
   const b=$('bnNew');if(b)b.onclick=()=>{st.onlyNew=!st.onlyNew;$('newC').classList.toggle('on',st.onlyNew);st.shown=40;render()};
 }
 function renderStat(list){
@@ -430,10 +431,12 @@ function renderStat(list){
   document.querySelectorAll('#stat button').forEach(d=>d.onclick=()=>{if(!st.sido){st.sido=d.dataset.k;$('sido').value=st.sido;if(st.days===30)loadSido(st.sido);fillSub()}else{st.sgg=d.dataset.k;$('sgg').value=st.sgg}st.shown=40;render();renderTrend()});
 }
 function renderRange(){
-  if(DATA.sample){$('range').textContent='';return}
+  if(DATA.sample||st.tab==='visit'){$('range').textContent='';$('rangeD').textContent='';return}
   const cut=cutoff(),ev=st.tab==='closed'?'closed':'opened',key=ev==='opened'?'open':'close';
   let mx='';source(ev).forEach(r=>{const d=n8(r[key]);if(d<=today&&d>mx)mx=d});
-  $('range').innerHTML=st.tab==='visit'?'':`<b>${md(cut)}~${md(mx)}</b> 신고분`;
+  const where=st.sgg?st.sgg.replace(st.sido+' ',''):st.sido||'전국';
+  $('range').textContent=`${where} · 최근 ${st.days}일`;
+  $('rangeD').textContent=`${md(cut)}~${md(mx)} 신고분`;
 }
 function renderTrend(){
   const el=$('trend');if(!STATS||!STATS.scopes){el.hidden=true;return}
