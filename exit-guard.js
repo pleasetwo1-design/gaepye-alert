@@ -27,7 +27,7 @@
     if(!useCW||cw||leaving) return;
     try{
       var w=new CloseWatcher();
-      w.onclose=function(){ cw=null; if(leaving) return; if(asking){ dismiss(); return; } var sheet=document.getElementById('sheet'); if(sheet){ sheet.remove(); arm(); return; } ask(); };
+      w.onclose=function(){ cw=null; if(leaving) return; if(window.ggCloseTop&&window.ggCloseTop()){ arm(); return; } if(asking){ dismiss(); return; } var sheet=document.getElementById('sheet'); if(sheet){ sheet.remove(); arm(); return; } ask(); };
       cw=w;
     }catch(e){}
   }
@@ -72,6 +72,7 @@
     var sheet=document.getElementById('sheet');
     guard();                       // 뒤로가기 한 칸을 항상 다시 채워 둠
     if(asking) return;             // 팝업이 떠 있을 때 또 누르면 그대로 둠
+    if(window.ggCloseTop&&window.ggCloseTop()) return;   // 앱이 연 시트(필터 등)가 있으면 그것만 닫음
     if(sheet){ sheet.remove(); return; }
     ask();
   });

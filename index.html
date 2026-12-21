@@ -16,28 +16,24 @@
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
 button,select,input,textarea{font:inherit;color:inherit}
-header{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 14px 8px;border-bottom:1px solid var(--line)}
-header>*,.ctl>*{max-width:752px;margin-left:auto!important;margin-right:auto!important}
-.ctl{padding:8px 14px 2px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-h1{font-size:19px;margin:0;letter-spacing:-.3px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 16px 0;border-bottom:1px solid var(--line)}
+header>*{max-width:752px;margin-left:auto!important;margin-right:auto!important}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+h1{font-size:20px;margin:0;letter-spacing:-.3px}
 #stamp{font-size:12px;color:var(--sub);text-align:right}
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
-.tab{min-height:42px;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:6px 4px;font-size:15px;font-weight:700;color:var(--sub);cursor:pointer}
-.tab b{font-variant-numeric:tabular-nums;margin-left:2px}
-.tab.on{color:light-dark(#fff,#08120f)}
-.tab.on[data-t=opened]{background:var(--open);border-color:var(--open)}
-.tab.on[data-t=closed]{background:var(--close);border-color:var(--close)}
-.tab.on[data-t=visit]{background:var(--star);border-color:var(--star)}
-.filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
-select,input[type=search]{width:100%;min-height:40px;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.row2{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
-.row2::-webkit-scrollbar{display:none}
-.chip{flex:none;min-height:36px;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:5px 10px;font-size:13px;cursor:pointer;color:var(--sub);white-space:nowrap}
-.chip.on{border-color:var(--accent);color:var(--accent);background:var(--openbg);font-weight:700}
+.tabs{display:flex;margin-top:4px}
+.tab{flex:1;min-height:48px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;padding:6px 4px;font-size:15px;font-weight:400;color:var(--sub);cursor:pointer}
+.tab b{font-variant-numeric:tabular-nums;margin-left:4px}
+.tab.on{color:var(--ink);font-weight:700;border-bottom-color:var(--accent)}
+.qrow{display:flex;gap:8px;padding:12px 16px 6px}
+.qrow input[type=search]{flex:1;min-width:0;min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.fbtn{flex:none;min-height:44px;border:1px solid var(--ink);border-radius:8px;background:var(--card);padding:0 14px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+.fbtn i{font-style:normal;color:var(--accent);margin-left:4px}
+select{width:100%;min-height:48px;font-size:15px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.chip{min-height:44px;cursor:pointer}
 .chip[disabled]{opacity:.45}
-main{padding:10px 14px 100px;max-width:780px;margin:0 auto}
-.banner{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--openbg);border:1px solid color-mix(in srgb,var(--open) 35%,transparent);color:var(--ink);border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:14px}
+main{padding:0 0 100px;max-width:780px;margin:0 auto}
+.banner{display:flex;gap:8px;align-items:center;justify-content:space-between;color:var(--sub);margin-top:10px;font-size:12.5px;line-height:1.5}
 .banner b{color:var(--open)}
 .trend{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .trend h2{font-size:14px;margin:0 0 6px;display:flex;justify-content:space-between;gap:6px;font-weight:700}
@@ -51,59 +47,72 @@ main{padding:10px 14px 100px;max-width:780px;margin:0 auto}
 .stat{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin:0 0 10px}
 .stat button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12.5px;color:var(--sub);cursor:pointer;min-height:48px}
 .stat b{display:block;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
-.sum{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin:2px 2px 8px;flex-wrap:wrap}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--sub);padding:0 16px;min-height:40px;margin:0}.sum b{color:var(--ink)}.sum .cl{min-width:0}#range:not(:empty)::before{content:" · "}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:38px;border:1px solid var(--accent);color:var(--accent);background:var(--card);border-radius:10px;padding:6px 12px;font-size:13.5px;font-weight:700;cursor:pointer;text-decoration:none}
 .btn.solid{background:var(--accent);color:light-dark(#fff,#08120f)}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{min-height:38px;border:0;background:var(--card);padding:6px 14px;font-size:13.5px;color:var(--sub);cursor:pointer}
-.seg button.on{background:var(--ink);color:var(--bg);font-weight:700}
-.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 13px;margin-bottom:8px}
+.seg{display:inline-flex}
+.seg button,.mbtn{min-height:44px;min-width:44px;border:0;background:none;padding:0 10px;font-size:14px;color:var(--sub);cursor:pointer}
+.seg button.on{color:var(--ink);font-weight:700}.mbtn{font-size:20px;color:var(--ink);padding:0 6px}
+.card{display:grid;grid-template-columns:1fr 44px;gap:0 4px;padding:12px 8px 12px 16px;border-top:1px solid var(--line)}
 .card.done{opacity:.6}
-.c1{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.name{font-weight:700;font-size:16px;word-break:keep-all}
-.new{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:#e0442b;border-radius:5px;padding:1px 5px;margin-left:5px;vertical-align:2px}
-.badge{font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:7px;white-space:nowrap}
-.badge.opened{background:var(--openbg);color:var(--open)}.badge.closed{background:var(--closebg);color:var(--close)}.badge.soon{background:var(--starbg);color:var(--star)}
-.meta{font-size:13px;color:var(--sub);margin-top:3px}
-.addr{font-size:14px;margin-top:6px;word-break:keep-all}
+.name{font-weight:700;font-size:16px;line-height:1.35;word-break:keep-all}
+.new{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:#e0442b;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:2px}
+.meta{font-size:13px;color:var(--sub);margin-top:2px}
+.d{display:inline-block;font-size:12.5px;font-weight:700;margin-right:6px;color:var(--open)}
+.d.closed{color:var(--close)}.d.soon{color:var(--star)}
+.addr{font-size:13.5px;margin-top:2px;word-break:keep-all}
 .dist{font-size:12.5px;color:var(--accent);font-weight:700;margin-left:4px;white-space:nowrap}
-.acts{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
-.acts a,.acts button{display:inline-flex;align-items:center;justify-content:center;flex:1 1 auto;white-space:nowrap;min-height:38px;font-size:13px;padding:6px 7px;border-radius:9px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--card);cursor:pointer}
-.acts .tel{border-color:var(--accent);color:var(--accent);font-weight:700}
-.acts .pick.on{border-color:var(--star);color:var(--star);background:var(--starbg);font-weight:700}
-.memo{width:100%;margin-top:8px;min-height:40px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--bg);font-size:14px;resize:vertical}
+.ract{display:flex;flex-direction:column;align-items:center}
+.ract button{width:44px;height:44px;border:0;background:none;font-size:20px;color:var(--ink);border-radius:8px;cursor:pointer}
+.ract .pick.on{color:var(--star)}
+.vact{margin-top:6px}.vact button{min-height:44px;padding:0 4px;border:0;background:none;color:var(--accent);font-weight:700;font-size:14px;cursor:pointer}
+.memo{width:100%;margin-top:4px;min-height:40px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--bg);font-size:14px;resize:vertical}
 .empty{text-align:center;color:var(--sub);padding:36px 10px;line-height:1.7}
 .foot{font-size:12px;color:var(--sub);margin:14px 2px 0;line-height:1.6}
 .foot button{min-width:36px;min-height:36px;border:0;background:transparent;color:var(--accent);font-size:16px;cursor:pointer;vertical-align:middle}
 #infoBox{margin-top:4px}
 .notice{font-size:12.5px;color:var(--sub);background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:14px;line-height:1.6}
-.sample{background:#fff7e0;border:1px solid #f0d78a;color:#6b5200;font-size:12.5px;border-radius:9px;padding:7px 10px;margin:8px 0 0}
-.more{display:flex;width:100%;margin-top:6px}
-body.mapv #banner,body.mapv #ios,body.mapv #foldB,body.mapv #foldBox,body.mapv #foot,body.mapv #range,body.mapv #q,body.mapv #sampleNote{display:none!important}
-#map{height:calc(100dvh - 170px);min-height:380px;border-radius:13px;border:1px solid var(--line);overflow:hidden;background:var(--card)}
+.sample{background:#fff7e0;border-top:1px solid #f0d78a;border-bottom:1px solid #f0d78a;color:#6b5200;font-size:12.5px;padding:7px 16px;margin:0}
+.more{display:flex;width:calc(100% - 32px);margin:12px 16px 0}
+body.mapv #ios,body.mapv #foldBox,body.mapv #foot,body.mapv #range,body.mapv #q,body.mapv #sampleNote{display:none!important}body.mapv .fbtn{margin-left:auto}
+#map{height:calc(100dvh - 190px);min-height:380px;border-top:1px solid var(--line);overflow:hidden;background:var(--card)}
 .pop b{font-size:14px}.pop div{font-size:12.5px;margin-top:2px}.pop button{margin-top:6px;min-height:34px;border:1px solid #c9a227;background:#fff5d9;color:#7a5600;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer}
 .num-ic{background:#b07800;color:#fff;border-radius:50%;width:28px;height:28px;line-height:24px;cursor:pointer;text-align:center;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px #0005}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw;text-align:center}
 #toast.show{opacity:.95}
 #install{display:none}
-.range{font-size:12.5px;color:var(--sub);margin:6px 2px 0}
-.range b{color:var(--ink)}
-.fold{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:42px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:14px;font-weight:700;cursor:pointer;color:var(--ink)}
-.fold span{font-weight:400;color:var(--sub);font-size:13px}
-.src{font-size:12.5px;color:var(--sub);margin:-4px 2px 8px}
-.acts .ic{flex:0 0 40px;padding:6px 0}
+.foldbox{padding:0 16px;margin-bottom:6px}
+.trend{border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0;margin:0;background:none}
+.stat button{border-radius:8px}
 .leaflet-bar a{width:40px!important;height:40px!important;line-height:40px!important;font-size:20px!important}
 .maplibregl-popup-content{color:#15201c;padding:10px 12px;border-radius:10px}
 .mapo .marker-cluster div{background:#0f6b5c;color:#fff;font-weight:700}.mapo .marker-cluster{background:rgba(15,107,92,.3)}
 .mapc .marker-cluster div{background:#b4442f;color:#fff;font-weight:700}.mapc .marker-cluster{background:rgba(180,68,47,.3)}
 .me-dot{width:18px;height:18px;border-radius:50%;background:#2a6df4;border:3px solid #fff;box-shadow:0 0 0 6px rgba(42,109,244,.25)}
 #sheet{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:60}
-#sheet div{background:var(--card);color:var(--ink);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:18px 16px 22px;font-size:15px}
+#sheet>div{background:var(--card);color:var(--ink);width:100%;max-width:520px;border-radius:12px 12px 0 0;padding:14px 16px 18px;font-size:15px}
+#sheet .menu a,#sheet .menu button.m{padding:0;display:flex;align-items:center;width:100%;min-height:48px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-decoration:none;font-size:15px;text-align:left;cursor:pointer}
+#sheet .menu p{margin:0 0 6px;font-size:16px}
 #sheet p{margin:0 0 14px}
 #sheet .row{display:flex;gap:8px}#sheet .row button{flex:1;min-height:46px}
 #toast button{margin-left:10px;background:transparent;border:1px solid currentColor;color:inherit;border-radius:18px;padding:4px 12px;min-height:36px;pointer-events:auto;cursor:pointer}
 #toast.show{pointer-events:auto}
-.ios{font-size:12.5px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:10px;color:var(--sub)}
+.ios{font-size:12.5px;border-bottom:1px solid var(--line);padding:8px 16px;color:var(--sub)}
+#fsheet{position:fixed;inset:0;z-index:55}
+#fdim{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.fpanel{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;max-height:92dvh;overflow:auto;background:var(--card);border-radius:12px 12px 0 0;padding:6px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -4px 24px rgba(0,0,0,.18)}
+.fh{display:flex;align-items:center;justify-content:space-between;min-height:52px}.fh b{font-size:17px}.fh button{min-height:44px;padding:0 4px;border:0;background:none;color:var(--sub);font-size:14px;cursor:pointer}
+.fpanel label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg2{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg2 .chip{flex:1;border:0;border-left:1px solid var(--line);border-radius:0;padding:0;background:none;font-size:14px;color:var(--sub);text-align:center}
+.seg2 .chip:first-child{border-left:0}
+.seg2 .chip.on{background:var(--ink);color:var(--bg);font-weight:700}
+.opts{display:flex;flex-direction:column}
+.opts .chip{display:flex;align-items:center;gap:10px;border:0;padding:0;background:none;font-size:14px;color:var(--ink);text-align:left}
+.opts .chip::before{content:"";flex:none;width:20px;height:20px;border:1.5px solid var(--sub);border-radius:4px}
+.opts .chip.on::before{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--card)}
+.go{width:100%;min-height:48px;margin-top:12px;border:0;border-radius:8px;background:var(--accent);color:light-dark(#fff,#08120f);font-size:16px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -115,47 +124,44 @@ body.mapv #banner,body.mapv #ios,body.mapv #foldB,body.mapv #foldBox,body.mapv #
     <button class="tab" data-t="visit">★ 방문<b id="nV">0</b></button>
   </div>
 </header>
-<div class="ctl" id="ctl">
-  <div class="filters" id="filters">
-    <select id="sido" aria-label="시도"><option value="">전국 (시도 전체)</option></select>
-    <select id="sgg" aria-label="시군구"><option value="">시군구 전체</option></select>
-    <select id="kind" aria-label="업종"><option value="">업종 전체</option></select>
-    <select id="type" aria-label="업태"><option value="">업태 전체</option></select>
-  </div>
-  <div class="row2" id="chips">
-    <button class="chip" data-d="1">1일</button><button class="chip" data-d="3">3일</button><button class="chip on" data-d="7">7일</button><button class="chip" data-d="30" title="시도를 고르면 볼 수 있어요">30일</button>
-    <button class="chip" id="nearC">📍 내 주변 순</button>
-    <button class="chip" id="newC">NEW만</button>
-    <button class="chip" id="telC" hidden>전화 있는 곳</button>
-    <button class="chip" id="soonC" hidden>폐업 예정</button>
-    <button class="chip" id="tempC">임시영업 포함</button>
-  </div>
-  <div class="range" id="range"></div>
-  <div id="sampleNote" class="sample" hidden>지금 보이는 가게는 화면 확인용 <b>예시 자료</b>입니다.</div>
-</div>
 <main>
-  <div id="banner"></div>
+  <div class="qrow" id="qrow"><input id="q" type="search" placeholder="상호·주소 검색" aria-label="검색"><button class="fbtn" id="fbtn" type="button">필터<i id="fn"></i></button></div>
+  <div id="sampleNote" class="sample" hidden>지금 보이는 가게는 화면 확인용 <b>예시 자료</b>입니다.</div>
   <div id="ios" class="ios" hidden>아이폰은 아래 <b>공유 버튼 → 홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요.</div>
-  <button class="fold" id="foldB" aria-expanded="false">지역 동향·지역별 숫자 <span id="foldS">펼치기 ▾</span></button>
-  <div id="foldBox" hidden>
+  <div class="sum">
+    <span class="cl"><b id="cnt"></b><span id="range"></span></span>
+    <span style="display:flex;align-items:center"><span class="seg"><button data-v="list" class="on">목록</button><button data-v="map">지도</button></span><button class="mbtn" id="mb" aria-label="더보기">⋯</button></span>
+  </div>
+  <div id="foldBox" class="foldbox" hidden>
     <div class="trend" id="trend" hidden></div>
     <div class="stat" id="stat"></div>
   </div>
-  <div class="sum">
-    <span id="cnt"></span>
-    <span style="display:flex;gap:6px;align-items:center">
-      <span class="seg"><button data-v="list" class="on">목록</button><button data-v="map">지도</button></span>
-      <button class="btn" id="csv">엑셀</button>
-    </span>
-  </div>
-  <input id="q" type="search" placeholder="상호·주소 검색" style="margin-bottom:8px" aria-label="검색">
   <div id="map" hidden></div>
   <div id="list"></div>
   <button class="btn more" id="more" hidden>더 보기</button>
-  <div class="foot" id="foot">매일 아침 갱신 · 광고 문자·전화 금지 <button id="infoB" aria-expanded="false" aria-label="자세히 보기">ⓘ</button>
+  <div class="foot" id="foot" style="padding:0 16px">매일 아침 갱신 · 광고 문자·전화 금지 <button id="infoB" aria-expanded="false" aria-label="자세히 보기">ⓘ</button>
     <div id="infoBox" hidden>신고가 보통 2일 늦게 들어와 최근 날짜 숫자는 다음 날 더 늘어납니다. 인허가 기준이라 실제 개업·폐업일과 다를 수 있습니다. 행사장 임시영업(한시적)은 기본으로 숨깁니다. 폐업 예정은 신고된 폐업일이 아직 오지 않은 곳입니다. 수신 동의 없는 광고성 문자·전화는 법으로 제한되니 방문 영업·우편 안내용으로 써 주세요. 방문 리스트와 메모는 이 기기에만 저장됩니다.</div>
   </div>
 </main>
+<div id="fsheet" hidden><div id="fdim"></div><section class="fpanel" role="dialog" aria-modal="true" aria-label="필터">
+  <div class="fh"><b>필터</b><button id="freset" type="button">초기화</button></div>
+  <label>지역</label>
+  <div class="g2"><select id="sido" aria-label="시도"><option value="">전국 (시도 전체)</option></select><select id="sgg" aria-label="시군구"><option value="">시군구 전체</option></select></div>
+  <label>업종 · 업태</label>
+  <div class="g2"><select id="kind" aria-label="업종"><option value="">업종 전체</option></select><select id="type" aria-label="업태"><option value="">업태 전체</option></select></div>
+  <label>기간</label>
+  <div class="seg2"><button class="chip" data-d="1">1일</button><button class="chip" data-d="3">3일</button><button class="chip on" data-d="7">7일</button><button class="chip" data-d="30" title="시도를 고르면 볼 수 있어요">30일</button></div>
+  <label>보기 조건</label>
+  <div class="opts">
+    <button class="chip" id="newC">새로 들어온 곳(NEW)만</button>
+    <button class="chip" id="tempC">임시영업 포함</button>
+    <button class="chip" id="nearC">내 주변 순으로 보기</button>
+    <button class="chip" id="telC" hidden>전화 있는 곳</button>
+    <button class="chip" id="soonC" hidden>폐업 예정만</button>
+  </div>
+  <button class="go" id="fgo" type="button">보기</button>
+  <div id="banner"></div>
+</section></div>
 <div id="toast"></div>
 <script>
 const KEY='gaepye.v2';
@@ -267,15 +273,43 @@ function bind(){
   let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=$('q').value;st.shown=40;render()},150)};
   const tg=(id,k)=>{const el=$(id);el.classList.toggle('on',!!st[k]);el.onclick=()=>{st[k]=!st[k];el.classList.toggle('on',st[k]);st.shown=40;render()}};
   tg('telC','tel');tg('newC','onlyNew');tg('soonC','soon');tg('tempC','temp');
-  $('foldB').onclick=()=>{const open=$('foldBox').hidden;$('foldBox').hidden=!open;$('foldB').setAttribute('aria-expanded',open);$('foldS').textContent=open?'접기 ▴':'펼치기 ▾';renderTrend()};
+  $('fbtn').onclick=openF;$('fdim').onclick=closeF;$('fgo').onclick=closeF;$('freset').onclick=resetF;
+  window.ggCloseTop=()=>{if($('fsheet').hidden)return false;closeF();return true};
+  $('mb').onclick=moreMenu;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   $('ios').hidden=!(ios&&!standalone)||!!iosHint;
   $('ios').onclick=()=>{$('ios').hidden=true;iosHint=1;persist()};
   $('nearC').onclick=locate;
   $('more').onclick=()=>{st.shown+=40;render()};
-  $('csv').onclick=exportCsv;
   $('infoB').onclick=()=>{const o=$('infoBox').hidden;$('infoBox').hidden=!o;$('infoB').setAttribute('aria-expanded',o)};
   document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{st.view=b.dataset.v;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));render();if(st.view==='map')setTimeout(()=>$('cnt').scrollIntoView({behavior:'smooth',block:'start'}),60)});
+}
+function openF(){$('fsheet').hidden=false;document.body.style.overflow='hidden'}
+function closeF(){$('fsheet').hidden=true;document.body.style.overflow=''}
+function resetF(){
+  Object.assign(st,{sido:'',sgg:'',kind:'',type:'',days:7,near:false,onlyNew:false,soon:false,temp:false,tel:false,shown:40});
+  ['sido','sgg','kind','type'].forEach(k=>$(k).value='');fillSub();
+  document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('on',+x.dataset.d===7));
+  [['newC','onlyNew'],['tempC','temp'],['nearC','near'],['telC','tel'],['soonC','soon']].forEach(([i,k])=>$(i).classList.toggle('on',!!st[k]));
+  render();renderTrend();
+}
+function sheetMenu(inner,onPick){
+  const w=document.createElement('div');w.id='sheet';
+  w.innerHTML=`<div class="menu" role="dialog" aria-modal="true">${inner}<button class="m" data-k="x">닫기</button></div>`;
+  document.body.appendChild(w);
+  w.onclick=e=>{const k=e.target.closest&&e.target.closest('[data-k]');if(e.target===w||(k&&k.dataset.k==='x')){w.remove();return}if(k){w.remove();onPick(k.dataset.k)}else if(e.target.closest('a'))setTimeout(()=>w.remove(),50)};
+}
+function moreMenu(){
+  const isV=st.tab==='visit';
+  sheetMenu(`${isV?'':'<button class="m" data-k="trend">지역 동향·지역별 숫자</button>'}<button class="m" data-k="csv">엑셀로 받기</button>`,k=>{
+    if(k==='csv')exportCsv();
+    if(k==='trend'){const o=$('foldBox').hidden;$('foldBox').hidden=!o;renderTrend();if(o)$('foldBox').scrollIntoView({behavior:'smooth',block:'start'})}
+  });
+}
+const navUrl=r=>r.lat!=null?`https://map.kakao.com/link/to/${encodeURIComponent(r.name)},${r.lat},${r.lon}`:`https://map.kakao.com/link/search/${encodeURIComponent(r.addr)}`;
+function rowMenu(r,id){
+  const ev=id.split('|')[0];
+  sheetMenu(`<p><b>${esc(r.name)}</b></p>${r.tel?`<a href="tel:${esc(r.tel)}">전화 ${esc(r.tel)}</a>`:''}<a href="https://map.naver.com/p/search/${encodeURIComponent(r.addr)}" target="_blank" rel="noopener">지도에서 보기</a><a href="${navUrl(r)}" target="_blank" rel="noopener">길찾기</a><a href="https://search.naver.com/search.naver?query=${encodeURIComponent(r.name+' '+(r.sigungu||''))}" target="_blank" rel="noopener">상호 검색</a><button class="m" data-k="share">공유</button>`,k=>{if(k==='share')share(r,ev)});
 }
 function locate(){
   if(st.near){st.near=false;$('nearC').classList.remove('on');render();return}
@@ -288,8 +322,7 @@ function locate(){
 function render(){
   const isV=st.tab==='visit';persist();
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===st.tab));
-  $('filters').style.display=$('chips').style.display=$('range').style.display=isV?'none':'';
-  $('foldB').hidden=isV;if(isV)$('foldBox').hidden=true;
+  $('qrow').hidden=isV;if(isV)$('foldBox').hidden=true;
   $('soonC').hidden=st.tab!=='closed';
   $('nO').textContent=rowsOf('opened',{count:1}).filter(r=>true).length.toLocaleString();
   $('nC').textContent=rowsOf('closed',{count:1}).filter(r=>!isSoon(r)).length.toLocaleString();
@@ -302,7 +335,8 @@ function render(){
   renderStat(isV?[]:list);
   const telN=list.filter(r=>r.tel).length;
   $('cnt').textContent=loading?'30일 자료 불러오는 중…':isV?`담은 곳 ${list.length}곳 · 방문 완료 ${Object.values(visits).filter(v=>v.done).length}곳`:`${list.length.toLocaleString()}곳${SHOW_TEL&&list.length?` · 전화 ${Math.round(telN/list.length*100)}%`:''}`;
-  $('q').hidden=isV;
+  const fn=(st.sido?1:0)+(st.sgg?1:0)+(st.kind?1:0)+(st.type?1:0)+(st.days!==7?1:0)+(st.near?1:0)+(st.onlyNew?1:0)+(st.soon?1:0)+(st.temp?1:0)+(st.tel?1:0);
+  $('fn').textContent=fn||'';$('fgo').textContent=loading?'보기':`${list.length.toLocaleString()}곳 보기`;
   const showMap=st.view==='map';
   document.body.classList.toggle('mapv',showMap);
   $('foot').hidden=isV&&!Object.keys(visits).length;
@@ -323,20 +357,13 @@ function card(r,isV){
   const d=here?km(here,r):null;
   const ago=x=>{x=n8(x);if(x.length<8)return'';const a=new Date(+x.slice(0,4),+x.slice(4,6)-1,+x.slice(6)),b=new Date(+today.slice(0,4),+today.slice(4,6)-1,+today.slice(6));const n=Math.round((b-a)/864e5);return n<=0?'':` · ${n}일째`};
   const label=ev==='opened'?`개업 ${md(r.open)}${ago(r.open)}`:soon?`폐업 예정 ${md(r.close)}`:`폐업 ${md(r.close)}${ago(r.close)}`;
-  const nav=r.lat!=null?`https://map.kakao.com/link/to/${encodeURIComponent(r.name)},${r.lat},${r.lon}`:`https://map.kakao.com/link/search/${encodeURIComponent(r.addr)}`;
   return`<div class="card${v&&v.done?' done':''}" data-id="${esc(id)}">
-   <div class="c1"><div><div class="name">${esc(r.name)}${isNew(r)?'<span class="new">NEW</span>':''}</div>
-   <div class="meta">${esc(r.kind)}${r.type?' · '+esc(r.type):''}${r.area&&+r.area>0?' · '+esc(r.area)+'㎡':''}</div></div>
-   <span class="badge ${soon?'soon':ev}">${label}</span></div>
+   <div><div class="name">${esc(r.name)}${isNew(r)?'<span class="new">NEW</span>':''}</div>
+   <div class="meta"><span class="d ${soon?'soon':ev}">${label}</span>${esc(r.kind)}${r.type?' · '+esc(r.type):''}${r.area&&+r.area>0?' · '+esc(r.area)+'㎡':''}</div>
    <div class="addr">${esc(r.addr)}${d!=null?`<span class="dist">${kmTxt(d)}</span>`:''}</div>
-   <div class="acts">${r.tel?`<a class="tel" href="tel:${esc(r.tel)}" title="${esc(r.tel)}">📞 전화</a>`:''}
-   <a href="https://map.naver.com/p/search/${encodeURIComponent(r.addr)}" target="_blank" rel="noopener">지도</a>
-   <a href="${nav}" target="_blank" rel="noopener">길찾기</a>
-   <a href="https://search.naver.com/search.naver?query=${encodeURIComponent(r.name+' '+(r.sigungu||''))}" target="_blank" rel="noopener">검색</a>
-   <button class="pick${v?' on':''}" data-act="pick">${v?'★ 담음':'☆ 방문 담기'}</button>
-   ${isV?`<button data-act="done">${v.done?'↺ 다시 방문':'✓ 방문 완료'}</button>`:''}
-   <button class="ic" data-act="share" aria-label="공유" title="공유">↗</button></div>
-   ${isV?`<textarea class="memo" data-act="memo" placeholder="메모 (예: 사장님 부재, 다음 주 재방문)">${esc(v.memo||'')}</textarea>`:''}
+   ${isV?`<div class="vact"><button data-act="done">${v.done?'↺ 다시 방문':'✓ 방문 완료'}</button></div><textarea class="memo" data-act="memo" placeholder="메모 (예: 사장님 부재, 다음 주 재방문)">${esc(v.memo||'')}</textarea>`:''}
+   </div>
+   <div class="ract"><button class="pick${v?' on':''}" data-act="pick" aria-label="${v?'방문 리스트에서 빼기':'방문 담기'}">${v?'★':'☆'}</button><button data-act="more" aria-label="더보기">⋯</button></div>
   </div>`;
 }
 function findRec(id){
@@ -354,7 +381,7 @@ function bindCards(){
         const r=findRec(id);if(!r)return;
         if(a==='pick')togglePick(id,r);
         if(a==='done'){visits[id].done=!visits[id].done;persist();render()}
-        if(a==='share')share(r,id.split('|')[0]);
+        if(a==='more')rowMenu(r,id);
       };
     });
   });
