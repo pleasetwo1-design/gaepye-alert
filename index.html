@@ -301,8 +301,8 @@ function sheetMenu(inner,onPick){
   w.onclick=e=>{const k=e.target.closest&&e.target.closest('[data-k]');if(e.target===w||(k&&k.dataset.k==='x')){w.remove();return}if(k){w.remove();onPick(k.dataset.k)}else if(e.target.closest('a'))setTimeout(()=>w.remove(),50)};
 }
 function moreMenu(){
-  const isV=st.tab==='visit';
-  sheetMenu(`${isV?'':'<button class="m" data-k="trend">지역 동향·지역별 숫자</button>'}<button class="m" data-k="csv">엑셀로 받기</button>`,k=>{
+  const isV=st.tab==='visit',csvN=isV?visitList().length:rowsOf(st.tab).length,fy=DATA.fetchedYmd||today,csvD=`${+fy.slice(4,6)}/${+fy.slice(6)}`;
+  sheetMenu(`${isV?'':'<button class="m" data-k="trend">지역 동향·지역별 숫자</button>'}<button class="m" data-k="csv">엑셀로 받기 · 지금 조건 ${csvN.toLocaleString()}곳 · 기준일 ${csvD}</button>`,k=>{
     if(k==='csv')exportCsv();
     if(k==='trend'){const o=$('foldBox').hidden;$('foldBox').hidden=!o;renderTrend();if(o)$('foldBox').scrollIntoView({behavior:'smooth',block:'start'})}
   });
@@ -511,11 +511,12 @@ function pop(r,ev){
 // ---------- 엑셀 ----------
 function exportCsv(){
   const isV=st.tab==='visit',L=isV?visitList():rowsOf(st.tab);
-  const h=['구분','상호','업종','업태','주소','전화','인허가일','폐업일','면적(㎡)',...(isV?['방문완료','메모']:[])];
+  const fy=DATA.fetchedYmd||today,base=`${fy.slice(0,4)}-${fy.slice(4,6)}-${fy.slice(6)}`;
+  const h=['구분','상호','업종','업태','시도','시군구','주소',...(SHOW_TEL?['전화']:[]),'인허가일','폐업일','면적(㎡)','자료기준일',...(isV?['방문완료','메모']:[])];
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const lines=L.map(r=>{const ev=isV?r._ev:st.tab;const v=isV?visits[r._id]:null;return[ev==='opened'?'개업':isSoon(r)?'폐업예정':'폐업',r.name,r.kind,r.type,r.addr,r.tel,r.open,r.close,r.area,...(isV?[v.done?'O':'',v.memo]:[])].map(q).join(',')});
-  const csv='﻿'+[h.join(','),...lines].join('\r\n');
-  const name=`${isV?'방문리스트':st.tab==='opened'?'개업':'폐업'}_${st.sgg||st.sido||'전국'}_${today}.csv`;
+  const lines=L.map(r=>{const ev=isV?r._ev:st.tab;const v=isV?visits[r._id]:null;return[ev==='opened'?'개업':isSoon(r)?'폐업예정':'폐업',r.name,r.kind,r.type,r.sido,(sggOf(r)||'').replace((r.sido||'')+' ',''),r.addr,...(SHOW_TEL?[r.tel]:[]),r.open,r.close,r.area,base,...(isV?[v.done?'O':'',v.memo]:[])].map(q).join(',')});
+  const csv='\ufeff'+[h.join(','),...lines].join('\r\n');
+  const name=`${isV?'방문리스트':st.tab==='opened'?'개업':'폐업'}_${st.sgg||st.sido||'전국'}_${fy}.csv`;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
   toast(`${L.length}곳을 엑셀 파일로 받았어요`);
 }
