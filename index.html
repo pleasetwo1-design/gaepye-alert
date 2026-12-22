@@ -169,18 +169,19 @@ body.mapv #ios,body.mapv #foldBox,body.mapv #foot,body.mapv #range,body.mapv #q,
 const KEY='gaepye.v2';
 const $=id=>document.getElementById(id);
 let saved={};
+function keepRaw(k,raw){try{if(!raw)return;for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n.startsWith(k)&&localStorage.getItem(n)===raw)return}localStorage.setItem(localStorage.getItem(k)===null?k:k+'.'+Date.now(),raw)}catch(_){}}   // 깨진 원본 보관(같은 내용은 한 번만, 먼저 보관한 것은 덮어쓰지 않음)
 try{const raw=localStorage.getItem(KEY);saved=JSON.parse(raw||'{}');if(!saved||typeof saved!=='object'||Array.isArray(saved))throw 0}
-catch(e){try{const raw=localStorage.getItem(KEY);if(raw&&!localStorage.getItem(KEY+'.broken'))localStorage.setItem(KEY+'.broken',raw)}catch(_){}saved={}}   // 읽기 실패 시 원본을 따로 보관(덮어써도 되살릴 수 있게)
+catch(e){try{keepRaw(KEY+'.broken',localStorage.getItem(KEY))}catch(_){}saved={}}   // 읽기 실패 시 원본을 따로 보관(덮어써도 되살릴 수 있게)
 const st=Object.assign({tab:'opened',days:7,sido:'',sgg:'',kind:'',type:'',q:'',tel:false,near:false,onlyNew:false,soon:false,temp:false,view:'list',shown:40},saved.cond||{});
 st.shown=40;st.view='list';st.q='';
 let visits={};   // id -> {r, memo, done, at, res, vat}. 줄마다 따로 검사해 잘못된 줄만 빼고 따로 보관
 {const bad={};const src=saved.visits&&typeof saved.visits==='object'&&!Array.isArray(saved.visits)?saved.visits:{};
  for(const id of Object.keys(src)){const v=src[id];
   if(v&&typeof v==='object'&&v.r&&typeof v.r==='object'&&typeof v.r.name==='string'){
-   visits[id]={...v,memo:typeof v.memo==='string'?v.memo.slice(0,200):'',done:!!v.done,at:+v.at||0};
+   visits[id]={...v,memo:typeof v.memo==='string'?v.memo:'',done:!!v.done,at:+v.at||0};
    if(!['met','absent','revisit'].includes(v.res))delete visits[id].res;if(!+v.vat)delete visits[id].vat;
   }else bad[id]=v}
- if(Object.keys(bad).length){try{const k=KEY+'.broken-lines',o=JSON.parse(localStorage.getItem(k)||'{}');localStorage.setItem(k,JSON.stringify({...o,...bad}))}catch(_){}}
+ if(Object.keys(bad).length){try{const k=KEY+'.broken-lines',raw=localStorage.getItem(k);let o={};try{o=JSON.parse(raw||'{}');if(!o||typeof o!=='object'||Array.isArray(o))throw 0}catch(_){keepRaw(KEY+'.broken-old',raw);o={}}localStorage.setItem(k,JSON.stringify({...o,...bad}))}catch(_){}}
  if(!['opened','closed'].includes(st.tab))st.tab='opened'}             // id -> {r, memo, done, at}
 let iosHint=saved.iosHint||0,lastSeen=saved.lastSeen||'',seenPrev=saved.seenPrev||'';  // 마지막으로 본 자료의 수집일, 그 전 수집일
 let DATA=null,STATS=null,SIDO={},here=null,map=null,layer=null,today='';
