@@ -234,6 +234,13 @@ function source(ev){
   return DATA[ev]||[];
 }
 function cutoff(){const t=new Date(+today.slice(0,4),+today.slice(4,6)-1,+today.slice(6));t.setDate(t.getDate()-st.days-2);return ymdOf(t)}
+// 바뀌기 전 시·도 이름으로 검색해도 나오게 함(예: 광주광역시 서구, 전라남도 여수시)
+function oldAddr(a){
+  if(a.startsWith('전남광주통합특별시 '))return a.replace('전남광주통합특별시',/^\S+ (동구|서구|남구|북구|광산구)( |$)/.test(a)?'광주광역시':'전라남도');
+  if(a.startsWith('강원특별자치도'))return a.replace('강원특별자치도','강원도');
+  if(a.startsWith('전북특별자치도'))return a.replace('전북특별자치도','전라북도');
+  return '';
+}
 function rowsOf(ev,opt={}){
   const q=st.q.trim(),cut=cutoff();
   return source(ev).filter(r=>{
@@ -245,7 +252,7 @@ function rowsOf(ev,opt={}){
     if(st.tel&&!r.tel)return false;
     if(st.onlyNew&&!isNew(r))return false;
     if(st.same&&ev==='opened'&&!opt.count&&!r.prev)return false;
-    if(q&&!(r.name+' '+r.addr+' '+(r.type||'')).includes(q))return false;
+    if(q&&!(r.name+' '+r.addr+' '+(r.type||'')+' '+oldAddr(r.addr)).includes(q))return false;
     const d=n8(ev==='opened'?r.open:r.close);
     if(ev==='closed'&&d>today)return opt.withSoon?true:st.soon;
     if(ev==='closed'&&st.soon&&!opt.count)return false;
