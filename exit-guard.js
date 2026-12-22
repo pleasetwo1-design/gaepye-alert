@@ -1,4 +1,4 @@
-/* 곳간링크 공통 종료 방식 v4.1.2 "뒤로 두 번" (개폐업 팀장, 12/22)
+/* 곳간링크 공통 종료 방식 v4.1.3 "뒤로 두 번" (개폐업 팀장, 12/22)
    휴대폰 '뒤로가기'를 한 번 누르면 아래쪽에 "한 번 더 누르면 종료됩니다"를 2초 보여 주고,
    2초 안에 한 번 더 누르면 막지 않아 앱이 바로 꺼집니다. 팝업은 없습니다.
    사용법: <script src="exit-guard.js" data-color="#12452b"></script> 한 줄을 화면 맨 아래에 넣기
@@ -72,6 +72,7 @@
   ['touchend','pointerup','click','keydown'].forEach(function(t){ window.addEventListener(t,function(){ if(!waiting) guard(); },{passive:true,capture:true}); });
   window.addEventListener('hashchange',guard);
   guard();
+  if(useCW) window.addEventListener('popstate',function(){ setTimeout(guard,0); });   // CloseWatcher 방식: 주소 이동 뒤 첫 화면 여부 다시 확인
   if(!useCW) window.addEventListener('popstate',function(){
     if(skip){ skip=false; return; }
     // 서 있던 기록이 우리 보호 기록이었고 지금은 아니면 → 사용자가 뒤로가기를 누른 것. 아니면 앱 화면 이동이므로 건드리지 않고 보호 기록만 다시 확인
