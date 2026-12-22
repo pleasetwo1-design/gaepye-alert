@@ -266,7 +266,7 @@ function setDays(d){
   if(d===30)loadSido(st.sido);render();
 }
 function bind(){
-  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;st.shown=40;render()});
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(window.pcNav)pcNav(b.dataset.t);st.tab=b.dataset.t;st.shown=40;render()});
   document.querySelectorAll('[data-d]').forEach(c=>{c.classList.toggle('on',+c.dataset.d===st.days);c.onclick=()=>setDays(+c.dataset.d)});
   $('sido').onchange=()=>{st.sido=$('sido').value;st.sgg='';if(st.days===30){if(st.sido)loadSido(st.sido);else setDays(7)}fillSub();render();renderTrend()};
   $('sgg').onchange=()=>{st.sgg=$('sgg').value;render();renderTrend()};
@@ -529,6 +529,32 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;
 $('install').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('install').style.display='none'};
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 load();
+
+/* PC 전용 뒤로가기: 탭 이동·시트를 기록에 쌓아 뒤로를 누르면 이전 탭/시트 닫기로 동작. 휴대폰은 건드리지 않음(공통 종료 파일이 담당) */
+(function(){
+  const phone=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'')||(matchMedia('(pointer: coarse)').matches)||(matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(phone||!history.pushState||/[?&](exitguard=force|noexitguard)/.test(location.search))return;
+  let open=false,popping=false;
+  const layers=()=>!$('fsheet').hidden||!!$('sheet');
+  history.replaceState({gt:st.tab},'');
+  window.pcNav=t=>{if(t!==st.tab)history.pushState({gt:t},'')};
+  addEventListener('popstate',e=>{
+    popping=true;
+    try{
+      if(!$('fsheet').hidden)closeF();
+      const s=$('sheet');if(s)s.remove();
+      open=false;
+      const t=e.state&&e.state.gt;
+      if(t&&t!==st.tab){st.tab=t;st.shown=40;render()}
+    }finally{popping=false}
+  });
+  new MutationObserver(()=>{
+    if(popping)return;
+    const l=layers();
+    if(l&&!open){open=true;history.pushState({gt:st.tab,gl:1},'')}
+    else if(!l&&open){open=false;if(history.state&&history.state.gl)history.back()}
+  }).observe(document.body,{childList:true,attributes:true,attributeFilter:['hidden'],subtree:true});
+})();
 </script>
 <script src="exit-guard.js" data-color="#12452b"></script>
 </body>
