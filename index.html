@@ -303,7 +303,7 @@ function sheetMenu(inner,onPick){
 }
 function moreMenu(){
   const isV=st.tab==='visit',csvN=isV?visitList().length:rowsOf(st.tab).length,fy=DATA.fetchedYmd||today,csvD=`${+fy.slice(4,6)}/${+fy.slice(6)}`;
-  sheetMenu(`${isV?'':'<button class="m" data-k="trend">지역 동향·지역별 숫자</button>'}<button class="m" data-k="csv">엑셀로 받기 · 지금 조건 ${csvN.toLocaleString()}곳 · 기준일 ${csvD}</button>`,k=>{
+  sheetMenu(`${isV?'':'<button class="m" data-k="trend">지역 동향·지역별 숫자</button>'}<button class="m" data-k="csv">엑셀로 받기 · 지금 조건 ${csvN.toLocaleString()}곳 · 기준일 ${csvD}</button><a class="m" href="privacy.html" style="display:block;text-decoration:none;text-align:center">개인정보 처리방침</a>`,k=>{
     if(k==='csv')exportCsv();
     if(k==='trend'){const o=$('foldBox').hidden;$('foldBox').hidden=!o;renderTrend();if(o)$('foldBox').scrollIntoView({behavior:'smooth',block:'start'})}
   });
