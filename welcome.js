@@ -1,4 +1,5 @@
-/* 곳간링크 공통 웰컴 화면 v2 (디자인 팀장, 12/20 기획실장 기준)
+/* 곳간링크 공통 웰컴 화면 v4 (v2: 디자인 팀장 12/20, v4: 앱출시 12/23)
+   v4: 앱으로 켰을 때(플레이 앱, 홈 화면에 추가한 앱, 자산 앱)는 아이콘 시작 화면이 이미 있으므로 웰컴을 그리지 않음. 인터넷 창(탭)에서 열 때만 나옴
    사용법: <head> 맨 위에 한 줄 넣기
    <script src="/welcome.js" data-name="입찰AI" data-line="나라장터 입찰 공고를 한곳에서" data-icon="/icon-192.png" data-color="#1f2d6b"></script>
    - 아이콘이 이미 네모 타일 모양이면 data-tile="1" 추가(테두리 없이 꽉 차게)
@@ -9,6 +10,11 @@
    - 주소에 ?nowelcome 붙이면 끔(검수용) */
 (function(){
   var s=document.currentScript; if(!s) return;
+  // 앱으로 켰으면 아이콘 화면 하나만 보이게 여기서 끝낸다(사장님 12/23)
+  try{
+    if(/^android-app:/.test(document.referrer)||navigator.standalone===true||(window.Capacitor&&(!Capacitor.isNativePlatform||Capacitor.isNativePlatform()))||
+      ['standalone','fullscreen','minimal-ui'].some(function(m){ return matchMedia('(display-mode: '+m+')').matches; })) return;
+  }catch(e){}
   var key='gg-welcome-'+(s.dataset.name||'app');
   try{ if(sessionStorage.getItem(key)||/[?&]nowelcome/.test(location.search)) return; sessionStorage.setItem(key,'1'); }catch(e){}
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
