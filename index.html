@@ -2,7 +2,6 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="welcome.js" data-name="개업·폐업 소식" data-line="전국 가게가 열고 닫는 소식, 매일 아침" data-icon="icons/welcome.png" data-color="#12452b" data-tile="1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>개업·폐업 소식</title>
 <meta name="description" content="최근 문을 연 가게를 지도에서 찾아보세요. 매일 갱신되는 전국 개업·폐업 신고 소식을 지역과 업종별로 가입 없이 볼 수 있습니다.">
@@ -77,9 +76,8 @@ main{padding:0 0 100px;max-width:752px;margin:0 auto}
 .foot button{min-width:36px;min-height:36px;border:0;background:transparent;color:var(--accent);font-size:16px;cursor:pointer;vertical-align:middle}
 #infoBox{margin-top:4px}
 .notice{font-size:12.5px;color:var(--sub);background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:14px;line-height:1.6}
-.sample{background:#fff7e0;border-top:1px solid #f0d78a;border-bottom:1px solid #f0d78a;color:#6b5200;font-size:12.5px;padding:7px 16px;margin:0}
 .more{display:flex;width:calc(100% - 32px);margin:12px 16px 0}
-body.mapv #ios,body.mapv #foldBox,body.mapv #foot,body.mapv #range,body.mapv #q,body.mapv #sampleNote{display:none!important}body.mapv .fbtn{margin-left:auto}
+body.mapv #ios,body.mapv #foldBox,body.mapv #foot,body.mapv #range,body.mapv #q{display:none!important}body.mapv .fbtn{margin-left:auto}
 #map{height:calc(100dvh - 190px);min-height:380px;border-top:1px solid var(--line);overflow:hidden;background:var(--card)}
 .pop b{font-size:14px}.pop div{font-size:12.5px;margin-top:2px}.pop button{margin-top:6px;min-height:34px;border:1px solid #c9a227;background:#fff5d9;color:#7a5600;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer}
 .num-ic{background:#b07800;color:#fff;border-radius:50%;width:28px;height:28px;line-height:24px;cursor:pointer;text-align:center;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px #0005}
@@ -125,14 +123,13 @@ body.mapv #ios,body.mapv #foldBox,body.mapv #foot,body.mapv #range,body.mapv #q,
 <header>
   <div class="top"><h1>개업·폐업 소식</h1><div><span id="stamp"></span> <button class="btn" id="install" style="min-height:32px;padding:3px 9px">홈 화면에 추가</button></div></div>
   <div class="tabs">
-    <button class="tab on" data-t="opened">개업<b id="nO">0</b></button>
-    <button class="tab" data-t="closed">폐업<b id="nC">0</b></button>
-    <button class="tab" data-t="visit">★ 방문<b id="nV">0</b></button>
+    <button class="tab on" data-t="opened">개업<b id="nO"></b></button>
+    <button class="tab" data-t="closed">폐업<b id="nC"></b></button>
+    <button class="tab" data-t="visit">★ 방문<b id="nV"></b></button>
   </div>
 </header>
 <main>
   <div class="qrow" id="qrow"><input id="q" type="search" placeholder="상호·주소 검색" aria-label="검색"><button class="fbtn" id="fbtn" type="button">관심 조건<i id="fn"></i></button></div>
-  <div id="sampleNote" class="sample" hidden>지금 보이는 가게는 화면 확인용 <b>예시 자료</b>입니다.</div>
   <div id="ios" class="ios" hidden>아이폰은 아래 <b>공유 버튼 → 홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요.</div>
   <div class="sum">
     <span class="cl"><b id="cnt"></b><span id="range"></span></span>
@@ -143,7 +140,7 @@ body.mapv #ios,body.mapv #foldBox,body.mapv #foot,body.mapv #range,body.mapv #q,
     <div class="stat" id="stat"></div>
   </div>
   <div id="map" hidden></div>
-  <div id="list"></div>
+  <div id="list"><div class="empty">가게 소식을 불러오는 중…</div></div>
   <button class="btn more" id="more" hidden>더 보기</button>
   <div class="foot" id="foot" style="padding:0 16px">매일 아침 갱신 · 광고 문자·전화 금지 <button id="infoB" aria-expanded="false" aria-label="자세히 보기">ⓘ</button>
     <div id="infoBox" hidden>신고가 보통 2일 늦게 들어와 최근 날짜 숫자는 다음 날 더 늘어납니다. 인허가 기준이라 실제 개업·폐업일과 다를 수 있습니다. 행사장 임시영업(한시적)은 기본으로 숨깁니다. '같은 자리(추정)'은 주소와 업종이 같은 곳에서 앞뒤 30일 안에 폐업한 다른 상호가 있을 때 자동으로 붙는 표시라 실제와 다를 수 있습니다. 틀린 곳은 가게 줄의 ⋯에서 '틀린 정보 알리기'를 누르거나 cs@gotganlink.com으로 알려 주세요. 폐업 예정은 신고된 폐업일이 아직 오지 않은 곳입니다. 수신 동의 없는 광고성 문자·전화는 법으로 제한되니 방문 영업·우편 안내용으로 써 주세요. 방문 리스트와 메모는 이 기기에만 저장됩니다.</div>
@@ -202,32 +199,29 @@ const ymdOf=dt=>`${dt.getFullYear()}${String(dt.getMonth()+1).padStart(2,'0')}${
 const rid=(r,ev)=>(ev||'')+'|'+(r.id||r.name+'|'+r.addr);
 
 // ---------- 예시 자료 (실제 자료가 없을 때만) ----------
-function sampleData(){
-  const T=new Date(),ymd=d=>{const t=new Date(T);t.setDate(t.getDate()-d);return ymdOf(t)};
-  const S=[["서울특별시","서울특별시 마포구","일반음식점","한식",37.556,126.922],["서울특별시","서울특별시 강남구","휴게음식점(카페)","커피숍",37.498,127.028],["경기도","경기도 수원시","일반음식점","분식",37.263,127.028],["충청남도","충청남도 천안시","일반음식점","한식",36.815,127.114],["부산광역시","부산광역시 해운대구","일반음식점","횟집",35.163,129.163],["대전광역시","대전광역시 유성구","휴게음식점(카페)","커피숍",36.362,127.356]];
-  const mk=(n,o)=>Array.from({length:n},(_,i)=>{const s=S[i%S.length],d=ymd(1+(i%6));return{kind:s[2],name:`예시${o?'개업':'폐업'}가게 ${i+1}`,type:s[3],addr:`${s[1]} 예시로 ${10+i}`,sido:s[0],sigungu:s[1],tel:i%4?'':'02-000-0000',open:o?d:'20190101',close:o?'':d,lat:s[4]+(i%5)*.004,lon:s[5]+(i%3)*.004,area:i%2?'':'45',seen:ymd(i%3)}});
-  return{sample:true,today:ymd(0),fetchedAt:new Date().toISOString(),opened:mk(30,true),closed:mk(18,false)};
-}
 
 const SHOW_TEL=false;   // 전화번호 공개 스위치. 기본 숨김(법무 검토 전). 다시 켜려면 true
 async function getJSON(u){try{const r=await fetch(u,{cache:'no-cache'});if(r.ok){const j=await r.json();if(!SHOW_TEL&&j){for(const k of['opened','closed'])if(Array.isArray(j[k]))j[k].forEach(x=>{x.tel=''})}return j}}catch(e){}return null}
+// 자료를 못 받았거나 5초 넘게 걸릴 때. 늦게라도 도착하면 목록이 이 안내를 대신함
+function showRetry(){$('list').innerHTML='<div class="empty"><img src="icons/icon-192.png" width="64" height="64" alt="" style="border-radius:14px"><br>가게 소식을 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.<br><button class="btn" style="margin-top:12px" onclick="location.reload()">다시 열기</button></div>'}
 async function load(){
+  const slow=setTimeout(showRetry,5000);
   DATA=await getJSON('data/latest.json');
-  if(!DATA||!DATA.opened)DATA=sampleData();
+  clearTimeout(slow);
+  if(!DATA||!DATA.opened){showRetry();return}
   today=DATA.today||ymdOf(new Date());
-  $('sampleNote').hidden=!DATA.sample;
   const f=DATA.fetchedAt?new Date(DATA.fetchedAt):null;
-  $('stamp').textContent=DATA.sample?'예시 자료':(f?`${f.getMonth()+1}/${f.getDate()} ${f.getHours()}시 갱신`:'');
+  $('stamp').textContent=f?`${f.getMonth()+1}/${f.getDate()} ${f.getHours()}시 갱신`:'';
   DATA.fetchedYmd=f?ymdOf(f):today;
 
-  if(!DATA.sample&&lastSeen!==DATA.fetchedYmd){seenPrev=lastSeen;lastSeen=DATA.fetchedYmd;persist()}
-  DATA.prevSeen=DATA.sample?'':seenPrev;   // 같은 날 다시 열어도 NEW 표시 유지
+  if(lastSeen!==DATA.fetchedYmd){seenPrev=lastSeen;lastSeen=DATA.fetchedYmd;persist()}
+  DATA.prevSeen=seenPrev;   // 같은 날 다시 열어도 NEW 표시 유지
   fillSelects();bind();render();
   getJSON('data/stats.json').then(s=>{STATS=s;renderTrend()});
   if(st.days===30&&st.sido)loadSido(st.sido);
 }
 async function loadSido(sd){
-  if(SIDO[sd]||DATA.sample)return;
+  if(SIDO[sd])return;
   SIDO[sd]='loading';
   const d=await getJSON('data/sido/'+encodeURIComponent(sd)+'.json');
   SIDO[sd]=d&&d.opened?d:null;render();
@@ -459,7 +453,7 @@ function visitList(){
 }
 function renderBanner(isV){
   const el=$('banner');
-  if(isV||DATA.sample){el.innerHTML='';return}
+  if(isV){el.innerHTML='';return}
   const where=[st.sgg?st.sgg.replace(st.sido+' ',''):st.sido||'전국',st.kind,st.type].filter(Boolean).join(' · ');
   if(!DATA.prevSeen){el.innerHTML=`<span>고른 조건은 이 기기에 저장돼요. 내일부터 조건에 맞는 새 가게가 들어오면 여기서 알려 드려요.</span>`;return}
   const sv=[st.onlyNew,st.soon,st.same];st.onlyNew=true;st.soon=false;st.same=false;const o=rowsOf('opened').length,c=rowsOf('closed').length;[st.onlyNew,st.soon,st.same]=sv;
@@ -474,7 +468,7 @@ function renderStat(list){
   document.querySelectorAll('#stat button').forEach(d=>d.onclick=()=>{if(!st.sido){st.sido=d.dataset.k;$('sido').value=st.sido;if(st.days===30)loadSido(st.sido);fillSub()}else{st.sgg=d.dataset.k;$('sgg').value=st.sgg}st.shown=40;render();renderTrend()});
 }
 function renderRange(){
-  if(DATA.sample||st.tab==='visit'){$('range').textContent='';$('rangeD').textContent='';return}
+  if(st.tab==='visit'){$('range').textContent='';$('rangeD').textContent='';return}
   const cut=cutoff(),ev=st.tab==='closed'?'closed':'opened',key=ev==='opened'?'open':'close';
   let mx='';source(ev).forEach(r=>{const d=n8(r[key]);if(d<=today&&d>mx)mx=d});
   const where=st.sgg?st.sgg.replace(st.sido+' ',''):st.sido||'전국';
