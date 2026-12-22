@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://radar.gotganlink.com/sitemap.xml
