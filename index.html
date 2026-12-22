@@ -324,7 +324,11 @@ function sheetMenu(inner,onPick){
   const w=document.createElement('div');w.id='sheet';
   w.innerHTML=`<div class="menu" role="dialog" aria-modal="true">${inner}<button class="m" data-k="x">닫기</button></div>`;
   document.body.appendChild(w);
-  w.onclick=e=>{const k=e.target.closest&&e.target.closest('[data-k]');if(e.target===w||(k&&k.dataset.k==='x')){w.remove();return}if(k){w.remove();onPick(k.dataset.k)}else if(e.target.closest('a'))setTimeout(()=>w.remove(),50)};
+  w.onclick=e=>{const k=e.target.closest&&e.target.closest('[data-k]');if(e.target===w||(k&&k.dataset.k==='x')){w.remove();return}if(k){w.remove();onPick(k.dataset.k)}else{
+    const a=e.target.closest('a');if(!a)return;
+    // PC: 같은 창에서 여는 링크는 시트를 먼저 닫으면 뒤로가기가 이동을 취소함 → 시트가 쌓은 기록 자리에서 바로 이동
+    if(history.state&&history.state.gl&&!a.target&&/^http/.test(a.href)&&!(e.ctrlKey||e.metaKey||e.shiftKey)){e.preventDefault();location.replace(a.href);return}
+    setTimeout(()=>w.remove(),50)}};
 }
 function moreMenu(){
   const isV=st.tab==='visit',csvN=isV?visitList().length:rowsOf(st.tab).length,fy=DATA.fetchedYmd||today,csvD=`${+fy.slice(4,6)}/${+fy.slice(6)}`;
@@ -584,6 +588,7 @@ load();
       if(t&&t!==st.tab){st.tab=t;st.shown=40;render()}
     }finally{popping=false}
   });
+  addEventListener('pageshow',e=>{if(e.persisted){const s=$('sheet');if(s)s.remove()}});   // 다른 화면에서 되돌아왔을 때 열려 있던 시트 정리
   new MutationObserver(()=>{
     if(popping)return;
     const l=layers();
