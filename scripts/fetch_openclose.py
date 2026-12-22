@@ -403,6 +403,9 @@ def main():
         except Exception as e:
             failed.append(KINDS[kind])
             print(f"{KINDS[kind]} 실패: {type(e).__name__} {e}", flush=True)
+            if len(failed) == 3 and list(KINDS).index(kind) == 2:  # 처음 3개가 모두 실패 = 서버 전체가 응답 없음(12/19). 3시간 매달리지 않고 다음 회차에 맡김
+                print("공공데이터 서버가 응답하지 않아 이번 회차를 멈춥니다. 자료는 바꾸지 않습니다.", flush=True)
+                return 1
             continue
         for ev, src in (("opened", rows), ("closed", upd)):
             for raw in src:
