@@ -168,10 +168,20 @@ body.mapv #ios,body.mapv #foldBox,body.mapv #foot,body.mapv #range,body.mapv #q,
 <script>
 const KEY='gaepye.v2';
 const $=id=>document.getElementById(id);
-let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+let saved={};
+try{const raw=localStorage.getItem(KEY);saved=JSON.parse(raw||'{}');if(!saved||typeof saved!=='object'||Array.isArray(saved))throw 0}
+catch(e){try{const raw=localStorage.getItem(KEY);if(raw&&!localStorage.getItem(KEY+'.broken'))localStorage.setItem(KEY+'.broken',raw)}catch(_){}saved={}}   // 읽기 실패 시 원본을 따로 보관(덮어써도 되살릴 수 있게)
 const st=Object.assign({tab:'opened',days:7,sido:'',sgg:'',kind:'',type:'',q:'',tel:false,near:false,onlyNew:false,soon:false,temp:false,view:'list',shown:40},saved.cond||{});
 st.shown=40;st.view='list';st.q='';
-let visits=saved.visits||{};             // id -> {r, memo, done, at}
+let visits={};   // id -> {r, memo, done, at, res, vat}. 줄마다 따로 검사해 잘못된 줄만 빼고 따로 보관
+{const bad={};const src=saved.visits&&typeof saved.visits==='object'&&!Array.isArray(saved.visits)?saved.visits:{};
+ for(const id of Object.keys(src)){const v=src[id];
+  if(v&&typeof v==='object'&&v.r&&typeof v.r==='object'&&typeof v.r.name==='string'){
+   visits[id]={...v,memo:typeof v.memo==='string'?v.memo.slice(0,200):'',done:!!v.done,at:+v.at||0};
+   if(!['met','absent','revisit'].includes(v.res))delete visits[id].res;if(!+v.vat)delete visits[id].vat;
+  }else bad[id]=v}
+ if(Object.keys(bad).length){try{const k=KEY+'.broken-lines',o=JSON.parse(localStorage.getItem(k)||'{}');localStorage.setItem(k,JSON.stringify({...o,...bad}))}catch(_){}}
+ if(!['opened','closed'].includes(st.tab))st.tab='opened'}             // id -> {r, memo, done, at}
 let iosHint=saved.iosHint||0,lastSeen=saved.lastSeen||'',seenPrev=saved.seenPrev||'';  // 마지막으로 본 자료의 수집일, 그 전 수집일
 let DATA=null,STATS=null,SIDO={},here=null,map=null,layer=null,today='';
 function persist(){try{localStorage.setItem(KEY,JSON.stringify({cond:{tab:st.tab==='visit'?'opened':st.tab,days:st.days,sido:st.sido,sgg:st.sgg,kind:st.kind,type:st.type,tel:st.tel,temp:st.temp},visits,lastSeen,seenPrev,iosHint}))}catch(e){}}
