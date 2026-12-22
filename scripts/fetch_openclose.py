@@ -5,9 +5,11 @@
        data/stats.json(일별 건수), data/history/YYYY-MM-DD.json(14일), data/raw-sample.json
 """
 import datetime as dt
+import difflib
 import json
 import os
 import pathlib
+import re
 import sys
 import time
 import urllib.error
@@ -226,6 +228,90 @@ def ev_date(ev, r):
     return r.get("open" if ev == "opened" else "close") or ""
 
 
+# '같은 자리' 추정: 새 가게와 같은 주소·같은 업종에서 앞뒤 30일 안에 다른 상호의 폐업 신고가 있으면 r["prev"]에 적음.
+# 틀리게 붙이는 것보다 빠뜨리는 편이 나으므로 애매하면 붙이지 않음
+SAME_DAYS = 30
+SAME_SKIP_KINDS = {"즉석판매제조가공업", "건강기능식품판매업", "집단급식소", "위탁급식영업", "집단급식소식품판매업", "식품제조가공업"}
+# 매장이 자주 바뀌거나 여러 가게가 한 주소를 쓰는 곳
+SAME_SKIP_PLACE = re.compile(
+    r"마트|백화점|아울렛|아웃렛|하나로|홈플러스|롯데몰|스타필드|타임스퀘어|코엑스|몰[\s,()]|쇼핑|슈퍼|농협|수협|축협|"
+    r"축제|행사|페스타|한시|임시|팝업|푸드트럭|광장|공원|일원|컨벤션|전시|박람회|터미널|공항|휴게소|역사|지하철|대학교|병원|"
+    r"일부|공유주방|공유미용실|키친|방송|\*")
+
+
+def norm_addr(a):
+    return re.sub(r"\s+", "", a or "")
+
+
+def norm_name(n):
+    n = re.sub(r"주식회사|유한회사|\(주\)|㈜|\(유\)", "", n or "")
+    return re.sub(r"[^0-9a-z가-힣]", "", n.lower())
+
+
+def same_owner_name(a, b):
+    """이름만 조금 바꾼 것으로 보이면 True"""
+    a, b = norm_name(a), norm_name(b)
+    if not a or not b:
+        return True
+    m = difflib.SequenceMatcher(None, a, b)
+    return a in b or b in a or a[:3] == b[:3] or m.ratio() >= 0.5 or m.find_longest_match(0, len(a), 0, len(b)).size >= 4
+
+
+def day(s):
+    try:
+        return dt.datetime.strptime((s or "")[:8], "%Y%m%d").date()
+    except ValueError:
+        return None
+
+
+def num(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def same_excluded():
+    """틀렸다고 확인된 가게의 허가번호(한 줄에 하나, # 뒤는 설명)"""
+    f = pathlib.Path(__file__).with_name("same_place_exclude.txt")
+    if not f.exists():
+        return set()
+    return {x.split("#")[0].strip() for x in f.read_text(encoding="utf-8").splitlines()} - {""}
+
+
+def mark_same_place(store, today):
+    skip = same_excluded()
+    count, closed = {}, {}
+    for ev, r in store.values():
+        r.pop("prev", None)
+        a = norm_addr(r.get("addr"))
+        count[a] = count.get(a, 0) + 1
+        if ev == "closed":
+            closed.setdefault((a, r.get("kind")), []).append(r)
+    n = 0
+    for ev, r in store.values():
+        a = norm_addr(r.get("addr"))
+        if ev != "opened" or not a or count[a] != 2 or r.get("kind") in SAME_SKIP_KINDS or r.get("id") in skip:
+            continue
+        c = (closed.get((a, r.get("kind"))) or [None])[0]
+        o, x = day(r.get("open")), day(c.get("close")) if c else None
+        if not o or not x or x > today or abs((o - x).days) > SAME_DAYS:
+            continue
+        if SAME_SKIP_PLACE.search(f"{r['addr']} {r['name']} {c['name']} "):
+            continue
+        if same_owner_name(r["name"], c["name"]):
+            continue
+        sa, sb = num(r.get("area")), num(c.get("area"))
+        if sa and sb:
+            if not 0.8 <= sa / sb <= 1.25:   # 면적이 크게 다르면 같은 칸이 아닐 수 있음
+                continue
+        elif not re.search(r"\d호", r["addr"]):   # 면적을 모르면 호수까지 같을 때만
+            continue
+        r["prev"] = {"name": c["name"], "close": c["close"]}
+        n += 1
+    return n
+
+
 def write_outputs(store, today, failed, fetched_at):
     if not SHOW_TEL:  # 이전에 저장된 번호도 지움
         for _ev, _r in store.values():
@@ -236,6 +322,7 @@ def write_outputs(store, today, failed, fetched_at):
     # 오래된 것 정리
     for k in [k for k, (ev, r) in store.items() if ev_date(ev, r) < keep_from]:
         del store[k]
+    print(f"같은 자리(추정) {mark_same_place(store, today)}곳", flush=True)
     by_sido = {}
     latest = {"opened": [], "closed": []}
     days = [(today - dt.timedelta(days=i)).strftime("%Y%m%d") for i in range(KEEP_DAYS, -1, -1)]

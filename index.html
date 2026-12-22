@@ -61,6 +61,8 @@ main{padding:0 0 100px;max-width:752px;margin:0 auto}
 .d{display:inline-block;font-size:12.5px;font-weight:700;margin-right:6px;color:var(--open)}
 .d.closed{color:var(--close)}.d.soon{color:var(--star)}
 .addr{font-size:13.5px;margin-top:2px;word-break:keep-all}
+.same{font-size:12.5px;color:var(--sub);margin-top:3px;word-break:keep-all}
+.same b{color:var(--accent);font-weight:700}
 .dist{font-size:12.5px;color:var(--accent);font-weight:700;margin-left:4px;white-space:nowrap}
 .ract{display:flex;flex-direction:column;align-items:center}
 .ract button{width:44px;height:44px;border:0;background:none;font-size:20px;color:var(--ink);border-radius:8px;cursor:pointer}
@@ -142,7 +144,7 @@ body.mapv #ios,body.mapv #foldBox,body.mapv #foot,body.mapv #range,body.mapv #q,
   <div id="list"></div>
   <button class="btn more" id="more" hidden>더 보기</button>
   <div class="foot" id="foot" style="padding:0 16px">매일 아침 갱신 · 광고 문자·전화 금지 <button id="infoB" aria-expanded="false" aria-label="자세히 보기">ⓘ</button>
-    <div id="infoBox" hidden>신고가 보통 2일 늦게 들어와 최근 날짜 숫자는 다음 날 더 늘어납니다. 인허가 기준이라 실제 개업·폐업일과 다를 수 있습니다. 행사장 임시영업(한시적)은 기본으로 숨깁니다. 폐업 예정은 신고된 폐업일이 아직 오지 않은 곳입니다. 수신 동의 없는 광고성 문자·전화는 법으로 제한되니 방문 영업·우편 안내용으로 써 주세요. 방문 리스트와 메모는 이 기기에만 저장됩니다.</div>
+    <div id="infoBox" hidden>신고가 보통 2일 늦게 들어와 최근 날짜 숫자는 다음 날 더 늘어납니다. 인허가 기준이라 실제 개업·폐업일과 다를 수 있습니다. 행사장 임시영업(한시적)은 기본으로 숨깁니다. '같은 자리(추정)'은 주소와 업종이 같은 곳에서 앞뒤 30일 안에 다른 상호의 폐업 신고가 있을 때 자동으로 붙는 표시라 실제와 다를 수 있습니다. 틀린 곳은 가게 줄의 ⋯에서 '틀린 정보 알리기'를 누르거나 cs@gotganlink.com으로 알려 주세요. 폐업 예정은 신고된 폐업일이 아직 오지 않은 곳입니다. 수신 동의 없는 광고성 문자·전화는 법으로 제한되니 방문 영업·우편 안내용으로 써 주세요. 방문 리스트와 메모는 이 기기에만 저장됩니다.</div>
   </div>
 </main>
 <div id="fsheet" hidden><div id="fdim"></div><section class="fpanel" role="dialog" aria-modal="true" aria-label="관심 조건">
@@ -158,6 +160,7 @@ body.mapv #ios,body.mapv #foldBox,body.mapv #foot,body.mapv #range,body.mapv #q,
   <div class="seg2"><button class="chip on" id="sortNew">최신순</button><button class="chip" id="nearC">내 주변순</button></div>
   <div class="opts" style="margin-top:6px">
     <button class="chip" id="newC">NEW만 보기</button>
+    <button class="chip" id="sameC" hidden>같은 자리 새 가게(추정)만</button>
     <button class="chip" id="tempC">임시영업 포함</button>
     <button class="chip" id="telC" hidden>전화 있는 곳</button>
     <button class="chip" id="soonC" hidden>폐업 예정만</button>
@@ -172,7 +175,7 @@ let saved={};
 function keepRaw(k,raw){try{if(!raw)return;for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n.startsWith(k)&&localStorage.getItem(n)===raw)return}localStorage.setItem(localStorage.getItem(k)===null?k:k+'.'+Date.now(),raw)}catch(_){}}   // 깨진 원본 보관(같은 내용은 한 번만, 먼저 보관한 것은 덮어쓰지 않음)
 try{const raw=localStorage.getItem(KEY);saved=JSON.parse(raw||'{}');if(!saved||typeof saved!=='object'||Array.isArray(saved))throw 0}
 catch(e){try{keepRaw(KEY+'.broken',localStorage.getItem(KEY))}catch(_){}saved={}}   // 읽기 실패 시 원본을 따로 보관(덮어써도 되살릴 수 있게)
-const st=Object.assign({tab:'opened',days:7,sido:'',sgg:'',kind:'',type:'',q:'',tel:false,near:false,onlyNew:false,soon:false,temp:false,view:'list',shown:40},saved.cond||{});
+const st=Object.assign({tab:'opened',days:7,sido:'',sgg:'',kind:'',type:'',q:'',tel:false,near:false,onlyNew:false,same:false,soon:false,temp:false,view:'list',shown:40},saved.cond||{});
 st.shown=40;st.view='list';st.q='';
 let visits={};   // id -> {r, memo, done, at, res, vat}. 줄마다 따로 검사해 잘못된 줄만 빼고 따로 보관
 {const bad={};const src=saved.visits&&typeof saved.visits==='object'&&!Array.isArray(saved.visits)?saved.visits:{};
@@ -244,6 +247,7 @@ function rowsOf(ev,opt={}){
     if(st.type&&r.type!==st.type)return false;
     if(st.tel&&!r.tel)return false;
     if(st.onlyNew&&!isNew(r))return false;
+    if(st.same&&ev==='opened'&&!opt.count&&!r.prev)return false;
     if(q&&!(r.name+' '+r.addr+' '+(r.type||'')).includes(q))return false;
     const d=n8(ev==='opened'?r.open:r.close);
     if(ev==='closed'&&d>today)return opt.withSoon?true:st.soon;
@@ -293,7 +297,7 @@ function bind(){
   $('type').onchange=()=>{st.type=$('type').value;render()};
   let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=$('q').value;st.shown=40;render()},150)};
   const tg=(id,k)=>{const el=$(id);el.classList.toggle('on',!!st[k]);el.onclick=()=>{st[k]=!st[k];el.classList.toggle('on',st[k]);st.shown=40;render()}};
-  tg('telC','tel');tg('newC','onlyNew');tg('soonC','soon');tg('tempC','temp');
+  tg('telC','tel');tg('newC','onlyNew');tg('sameC','same');tg('soonC','soon');tg('tempC','temp');
   $('fbtn').onclick=openF;$('fdim').onclick=closeF;$('fgo').onclick=closeF;$('fclose').onclick=closeF;$('freset').onclick=resetF;$('sortNew').onclick=()=>{if(st.near)locate()};
   window.ggCloseTop=()=>{if(!$('fsheet').hidden){closeF();return true}const sh=$('sheet');if(sh){sh.remove();return true}return false};
   $('mb').onclick=moreMenu;
@@ -308,10 +312,10 @@ function bind(){
 function openF(){$('fsheet').hidden=false;document.body.style.overflow='hidden'}
 function closeF(){$('fsheet').hidden=true;document.body.style.overflow=''}
 function resetF(){
-  Object.assign(st,{sido:'',sgg:'',kind:'',type:'',days:7,near:false,onlyNew:false,soon:false,temp:false,tel:false,shown:40});
+  Object.assign(st,{sido:'',sgg:'',kind:'',type:'',days:7,near:false,onlyNew:false,same:false,soon:false,temp:false,tel:false,shown:40});
   ['sido','sgg','kind','type'].forEach(k=>$(k).value='');fillSub();
   document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('on',+x.dataset.d===7));
-  [['newC','onlyNew'],['tempC','temp'],['nearC','near'],['telC','tel'],['soonC','soon']].forEach(([i,k])=>$(i).classList.toggle('on',!!st[k]));
+  [['newC','onlyNew'],['sameC','same'],['tempC','temp'],['nearC','near'],['telC','tel'],['soonC','soon']].forEach(([i,k])=>$(i).classList.toggle('on',!!st[k]));
   render();renderTrend();
 }
 function sheetMenu(inner,onPick){
@@ -328,9 +332,11 @@ function moreMenu(){
   });
 }
 const navUrl=r=>r.lat!=null?`https://map.kakao.com/link/to/${encodeURIComponent(r.name)},${r.lat},${r.lon}`:`https://map.kakao.com/link/search/${encodeURIComponent(r.addr)}`;
+// 틀린 정보 알리기: 이용자의 메일 앱을 열어 줌(보내기는 이용자가 직접)
+const wrongUrl=(r,ev)=>`mailto:cs@gotganlink.com?subject=${encodeURIComponent('[개업·폐업 소식] 틀린 정보 알리기')}&body=${encodeURIComponent(`가게: ${r.name}\n주소: ${r.addr}\n허가번호: ${r.id||'없음'}\n화면 표시: ${ev==='opened'?'개업 '+md(r.open):'폐업 '+md(r.close)}${ev==='opened'&&r.prev?`, 같은 자리(추정) 전 상호 ${r.prev.name}`:''}\n\n틀린 점을 적어 주세요:\n`)}`;
 function rowMenu(r,id){
   const ev=id.split('|')[0];
-  sheetMenu(`<p><b>${esc(r.name)}</b></p>${r.tel?`<a href="tel:${esc(r.tel)}">전화 ${esc(r.tel)}</a>`:''}<a href="https://map.naver.com/p/search/${encodeURIComponent(r.addr)}" target="_blank" rel="noopener">지도에서 보기</a><a href="${navUrl(r)}" target="_blank" rel="noopener">길찾기</a><a href="https://search.naver.com/search.naver?query=${encodeURIComponent(r.name+' '+(r.sigungu||''))}" target="_blank" rel="noopener">상호 검색</a><button class="m" data-k="share">공유</button>`,k=>{if(k==='share')share(r,ev)});
+  sheetMenu(`<p><b>${esc(r.name)}</b></p>${r.tel?`<a href="tel:${esc(r.tel)}">전화 ${esc(r.tel)}</a>`:''}<a href="https://map.naver.com/p/search/${encodeURIComponent(r.addr)}" target="_blank" rel="noopener">지도에서 보기</a><a href="${navUrl(r)}" target="_blank" rel="noopener">길찾기</a><a href="https://search.naver.com/search.naver?query=${encodeURIComponent(r.name+' '+(r.sigungu||''))}" target="_blank" rel="noopener">상호 검색</a><button class="m" data-k="share">공유</button><a href="${wrongUrl(r,ev)}">틀린 정보 알리기</a>`,k=>{if(k==='share')share(r,ev)});
 }
 function locate(){
   if(st.near){st.near=false;$('nearC').classList.remove('on');render();return}
@@ -344,7 +350,7 @@ function render(){
   const isV=st.tab==='visit';persist();
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===st.tab));
   $('qrow').hidden=isV;if(isV)$('foldBox').hidden=true;
-  $('soonC').hidden=st.tab!=='closed';
+  $('soonC').hidden=st.tab!=='closed';$('sameC').hidden=st.tab!=='opened';
   $('nO').textContent=rowsOf('opened',{count:1}).filter(r=>true).length.toLocaleString();
   $('nC').textContent=rowsOf('closed',{count:1}).filter(r=>!isSoon(r)).length.toLocaleString();
   $('nV').textContent=Object.keys(visits).length;
@@ -356,7 +362,7 @@ function render(){
   renderStat(isV?[]:list);
   const telN=list.filter(r=>r.tel).length;
   $('cnt').textContent=loading?'30일 자료 불러오는 중…':isV?`담은 ${list.length}곳 · 오늘 방문 ${todayVisits()}${(()=>{const n=Object.values(visits).filter(v=>v.res==='revisit').length;return n?` · 재방문 ${n}`:''})()}`:`${list.length.toLocaleString()}곳${SHOW_TEL&&list.length?` · 전화 ${Math.round(telN/list.length*100)}%`:''}`;
-  const fn=(st.sido?1:0)+(st.sgg?1:0)+(st.kind?1:0)+(st.type?1:0)+(st.days!==7?1:0)+(st.near?1:0)+(st.onlyNew?1:0)+(st.soon?1:0)+(st.temp?1:0)+(st.tel?1:0);
+  const fn=(st.sido?1:0)+(st.sgg?1:0)+(st.kind?1:0)+(st.type?1:0)+(st.days!==7?1:0)+(st.near?1:0)+(st.onlyNew?1:0)+(st.same&&st.tab==='opened'?1:0)+(st.soon?1:0)+(st.temp?1:0)+(st.tel?1:0);
   $('fn').textContent=fn||'';$('sortNew').classList.toggle('on',!st.near);
   const showMap=st.view==='map';
   document.body.classList.toggle('mapv',showMap);
@@ -371,7 +377,7 @@ const RES={met:'만남',absent:'부재',revisit:'재방문'};
 function todayVisits(){const d=ymdOf(new Date());return Object.values(visits).filter(v=>v.vat&&ymdOf(new Date(v.vat))===d).length}
 function emptyMsg(isV){
   if(isV)return'<div class="empty">아직 담은 곳이 없어요.<br>개업·폐업 목록에서 <b>☆ 방문 담기</b>를 누르면<br>오늘 들를 곳을 여기 모아 동선으로 볼 수 있어요.</div>';
-  return`<div class="empty">조건에 맞는 가게가 없어요.${st.days<7?'<br>기간을 7일로 늘려 보세요.':''}${st.onlyNew?'<br>NEW만 보기를 끄면 전체가 보여요.':''}</div>`;
+  return`<div class="empty">조건에 맞는 가게가 없어요.${st.days<7?'<br>기간을 7일로 늘려 보세요.':''}${st.onlyNew?'<br>NEW만 보기를 끄면 전체가 보여요.':''}${st.same&&st.tab==='opened'?'<br>\'같은 자리 새 가게(추정)만\'을 끄면 전체가 보여요.':''}</div>`;
 }
 function card(r,isV){
   const ev=r._ev||(r.close&&!r.open?'closed':st.tab==='closed'?'closed':'opened');
@@ -384,6 +390,7 @@ function card(r,isV){
    <div><div class="name">${esc(r.name)}${isNew(r)?'<span class="new">NEW</span>':''}</div>
    <div class="meta"><span class="d ${soon?'soon':ev}">${label}</span>${esc(r.kind)}${r.type?' · '+esc(r.type):''}${r.area&&+r.area>0?' · '+esc(r.area)+'㎡':''}</div>
    <div class="addr">${esc(r.addr)}${d!=null?`<span class="dist">${kmTxt(d)}</span>`:''}</div>
+   ${ev==='opened'&&r.prev?`<div class="same"><b>같은 자리(추정)</b> · 전 상호 ${esc(r.prev.name)} (${md(r.prev.close)} 폐업 신고)</div>`:''}
    ${isV?`<div class="vact" role="group" aria-label="방문 결과">${Object.entries(RES).map(([k,n])=>`<button data-act="res" data-r="${k}" class="${v.res===k?'on':''}" aria-pressed="${v.res===k}">${n}</button>`).join('')}</div><textarea class="memo" data-act="memo" maxlength="200" placeholder="메모 (예: 다음 주 재방문)">${esc(v.memo||'')}</textarea><div class="vnote">개인 이름·전화번호는 적지 마세요. 이 기기에만 저장돼요.</div>`:''}
    </div>
    <div class="ract"><button class="pick${v?' on':''}" data-act="pick" aria-label="${v?'방문 리스트에서 빼기':'방문 담기'}">${v?'★':'☆'}</button><button data-act="more" aria-label="더보기">⋯</button></div>
@@ -441,7 +448,7 @@ function renderBanner(isV){
   if(isV||DATA.sample){el.innerHTML='';return}
   const where=[st.sgg?st.sgg.replace(st.sido+' ',''):st.sido||'전국',st.kind,st.type].filter(Boolean).join(' · ');
   if(!DATA.prevSeen){el.innerHTML=`<span>고른 조건은 이 기기에 저장돼요. 내일부터 조건에 맞는 새 가게가 들어오면 여기서 알려 드려요.</span>`;return}
-  const sv=[st.onlyNew,st.soon];st.onlyNew=true;st.soon=false;const o=rowsOf('opened').length,c=rowsOf('closed').length;[st.onlyNew,st.soon]=sv;
+  const sv=[st.onlyNew,st.soon,st.same];st.onlyNew=true;st.soon=false;st.same=false;const o=rowsOf('opened').length,c=rowsOf('closed').length;[st.onlyNew,st.soon,st.same]=sv;
   el.innerHTML=`<span><b>${esc(where)}</b> ${md(DATA.prevSeen)} 이후 새로 들어온 곳<br>개업 <b>${o}</b>곳 · 폐업 <b>${c}</b>곳</span>${o+c?`<button class="btn" id="bnNew">${st.onlyNew?'전체 보기':'새 곳만'}</button>`:''}`;
   const b=$('bnNew');if(b)b.onclick=()=>{st.onlyNew=!st.onlyNew;$('newC').classList.toggle('on',st.onlyNew);st.shown=40;render()};
 }
