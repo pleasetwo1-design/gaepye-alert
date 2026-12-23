@@ -22,7 +22,7 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     timeout-minutes: 100
-    steps:
+    steps: &steps
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -44,3 +44,11 @@ jobs:
           git diff --cached --quiet || git commit -m "개업·폐업 갱신 $(TZ=Asia/Seoul date +%F)"
           git pull --rebase || true
           git push
+
+  # 공공데이터 서버에 아예 연결되지 않은 날(12/19, 12/23 새벽)이 있어, 실패하면 새 컴퓨터에서 한 번 더 받음
+  retry:
+    needs: fetch
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps: *steps
