@@ -24,6 +24,8 @@ jobs:
     timeout-minutes: 100
     steps: &steps
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # 예약된 때가 아니라 시작하는 때의 최신 자료에서 받음(앞 회차와 겹쳐 저장 실패 방지)
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
