@@ -12,10 +12,10 @@ on:
         default: "7"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: gaepye-fetch
+  group: gaepye-test
   cancel-in-progress: false
 
 jobs:
@@ -37,7 +37,7 @@ jobs:
             done
           done
           echo "이 컴퓨터에서는 정부 서버에 연결되지 않습니다."
-          exit 1
+          exit 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -49,16 +49,9 @@ jobs:
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           LOOKBACK_DAYS: ${{ github.event.inputs.lookback_days || '7' }}
-        run: python scripts/fetch_openclose.py
-      - name: 바뀐 자료 저장
-        if: always()
         run: |
-          git config user.name "gaepye-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add data icons || true
-          git diff --cached --quiet || git commit -m "개업·폐업 갱신 $(TZ=Asia/Seoul date +%F)"
-          git pull --rebase || true
-          git push
+          echo refused=1 >> "$GITHUB_OUTPUT"
+          exit 2
 
   # 실패하면 다른 컴퓨터에서 다시 받음(최대 3번 더). 앞 작업이 성공했거나 서버가 거절한 것이면 뒤 작업은 돌지 않음
   retry:
