@@ -84,7 +84,7 @@ def result_code(text):
     """정상 응답(200) 안에 들어 있는 오류 번호. 없거나 정상(0·00·000), 해당 자료 없음(03)이면 빈 문자열."""
     m = re.search(r'returnReasonCode"?\s*[>:]\s*"?(\d+)', text) or re.search(r'resultCode"?\s*[>:]\s*"?(\d+)', text)
     code = m.group(1) if m else ""
-    return "" if code.strip("0") in ("", "3") else code.zfill(2)
+    return "" if not code or int(code) in (0, 3) else f"{int(code):02d}"
 
 
 def call(kind, params, key):
