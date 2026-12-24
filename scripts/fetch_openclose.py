@@ -67,6 +67,25 @@ TEL_KEYS = ("TELNO", "SITETEL", "LOCPLC_TELNO")
 
 _PREF = [1]
 
+# 다른 컴퓨터로 바꿔 다시 부르면 안 되는 답: 횟수 초과(22), 차단된 IP(29), 인증키 문제(30·31), 권한 없음(20)
+STOP_CODES = {"20", "22", "29", "30", "31"}
+KIND_ONLY = {"20", "403"}   # 한 업종만 신청이 안 됐을 수도 있는 거절. 나머지 업종은 계속 받음
+
+
+class Refused(Exception):
+    """연결은 됐지만 서버가 거절한 답."""
+
+    def __init__(self, code):
+        super().__init__(f"서버가 거절함({code})")
+        self.code = str(code)
+
+
+def result_code(text):
+    """정상 응답(200) 안에 들어 있는 오류 번호. 없거나 정상(0·00·000), 해당 자료 없음(03)이면 빈 문자열."""
+    m = re.search(r'returnReasonCode"?\s*[>:]\s*"?(\d+)', text) or re.search(r'resultCode"?\s*[>:]\s*"?(\d+)', text)
+    code = m.group(1) if m else ""
+    return "" if code.strip("0") in ("", "3") else code.zfill(2)
+
 
 def call(kind, params, key):
     q = {"serviceKey": key, "returnType": "json", "numOfRows": "100", **params}
@@ -78,11 +97,21 @@ def call(kind, params, key):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=40) as r:
-                doc = json.loads(r.read().decode("utf-8"))
+                text = r.read().decode("utf-8")
+            code = result_code(text)
+            if code in STOP_CODES:
+                raise Refused(code)
+            if code:
+                raise ValueError(f"오류 번호 {code}")
+            doc = json.loads(text)
             _PREF[0] = idx
             return doc
+        except Refused:
+            raise
         except urllib.error.HTTPError as e:
-            if e.code in (401, 403, 404):  # 활용신청 전이거나 주소가 틀림: 다시 해 봐야 소용없음
+            if e.code in (401, 403, 429):
+                raise Refused(e.code)
+            if e.code == 404:  # 주소가 틀림: 다시 해 봐야 소용없음
                 raise
             err = e
             print(f"  다시 시도 {attempt + 1}: HTTP {e.code}", flush=True)
@@ -394,7 +423,7 @@ def main():
     before = set(store)
     known = {r.get("kind") for _, r in store.values()}
 
-    failed = []
+    failed, refused = [], 0
     for kind in KINDS:
         try:
             rows = fetch_all(kind, {"cond[LCPMT_YMD::GTE]": since.strftime("%Y%m%d")}, key)
@@ -403,6 +432,13 @@ def main():
         except Exception as e:
             failed.append(KINDS[kind])
             print(f"{KINDS[kind]} 실패: {type(e).__name__} {e}", flush=True)
+            refused += isinstance(e, Refused)
+            if isinstance(e, Refused) and (e.code not in KIND_ONLY or refused == 3 == len(failed) == list(KINDS).index(kind) + 1):
+                print("서버가 거절해 멈춥니다. 다른 컴퓨터에서 다시 받지 않습니다. 자료는 바꾸지 않습니다.", flush=True)
+                if os.environ.get("GITHUB_OUTPUT"):
+                    with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                        f.write("refused=1\n")
+                return 2
             if len(failed) == 3 and list(KINDS).index(kind) == 2:  # 처음 3개가 모두 실패 = 서버 전체가 응답 없음(12/19). 3시간 매달리지 않고 다음 회차에 맡김
                 print("공공데이터 서버가 응답하지 않아 이번 회차를 멈춥니다. 자료는 바꾸지 않습니다.", flush=True)
                 return 1
