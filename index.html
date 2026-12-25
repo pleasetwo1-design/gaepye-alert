@@ -49,7 +49,7 @@ main{padding:0 0 100px;max-width:752px;margin:0 auto}
 .stat{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin:0 0 10px}
 .stat button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12.5px;color:var(--sub);cursor:pointer;min-height:48px}
 .stat b{display:block;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
-.sum{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--sub);padding:0 16px;min-height:40px;margin:0}.sum b{color:var(--ink)}.sum .cl{min-width:0}.where{border:0;background:none;padding:10px 4px;margin:-10px -4px;font:inherit;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#range:not(:empty)::before{content:" · "}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--sub);padding:0 16px;min-height:40px;margin:0}.sum b{color:var(--ink)}.sum .cl{min-width:0}.nw{white-space:nowrap}.where{border:0;background:none;padding:10px 4px;margin:-10px -4px;font:inherit;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#range:not(:empty)::before{content:" · "}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:38px;border:1px solid var(--accent);color:var(--accent);background:var(--card);border-radius:10px;padding:6px 12px;font-size:13.5px;font-weight:700;cursor:pointer;text-decoration:none}
 .btn.solid{background:var(--accent);color:light-dark(#fff,#08120f)}
 .seg{display:inline-flex}
@@ -552,11 +552,13 @@ function renderStat(list){
 }
 function renderRange(){
   if(DATA.sample||st.tab==='visit'){$('range').textContent='';$('rangeD').textContent='';return}
-  const cut=cutoff(),ev=st.tab==='closed'?'closed':'opened',key=ev==='opened'?'open':'close';
+  // 실제로 보이는 날짜. 시작은 받아 둔 자료보다 앞서지 않게, 끝은 오늘까지 들어온 마지막 날(뒤의 폐업 예정일은 뺌)
+  const sd=st.days===30&&SIDO[st.sido],since=n8((sd&&sd!=='loading'?sd:DATA).since),cut=[cutoff(),since].sort()[1],ev=st.tab==='closed'?'closed':'opened',key=ev==='opened'?'open':'close';
   let mx='';source(ev).forEach(r=>{const d=n8(r[key]);if(d<=today&&d>mx)mx=d});
+  const span=ev==='closed'&&st.soon?'폐업 예정':mx>cut?`${md(cut)}~${md(mx)}`:md(cut);
   const where=st.sgg?st.sgg.replace(st.sido+' ',''):st.sido||'전국';
-  $('range').innerHTML=`<button type="button" class="where" aria-label="지역 ${esc(where)}, 관심 조건 열기">${esc(where)}</button> · 최근 ${st.days}일`;$('range').firstChild.onclick=openF;
-  $('rangeD').textContent=`${md(cut)}~${md(mx)} 신고분`;
+  $('range').innerHTML=`<button type="button" class="where" aria-label="지역 ${esc(where)}, 관심 조건 열기">${esc(where)}</button> · <span class="nw">${span}</span>`;$('range').firstChild.onclick=openF;
+  $('rangeD').textContent=span+(ev==='closed'&&st.soon?'':' · 늦은 신고까지 이틀 더 봐요');
 }
 function renderTrend(){
   const el=$('trend');if(!STATS||!STATS.scopes){el.hidden=true;return}
