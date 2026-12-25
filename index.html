@@ -49,7 +49,7 @@ main{padding:0 0 100px;max-width:752px;margin:0 auto}
 .stat{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin:0 0 10px}
 .stat button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12.5px;color:var(--sub);cursor:pointer;min-height:48px}
 .stat b{display:block;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
-.sum{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--sub);padding:0 16px;min-height:40px;margin:0}.sum b{color:var(--ink)}.sum .cl{min-width:0}#range:not(:empty)::before{content:" · "}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--sub);padding:0 16px;min-height:40px;margin:0}.sum b{color:var(--ink)}.sum .cl{min-width:0}.where{border:0;background:none;padding:10px 4px;margin:-10px -4px;font:inherit;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#range:not(:empty)::before{content:" · "}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:38px;border:1px solid var(--accent);color:var(--accent);background:var(--card);border-radius:10px;padding:6px 12px;font-size:13.5px;font-weight:700;cursor:pointer;text-decoration:none}
 .btn.solid{background:var(--accent);color:light-dark(#fff,#08120f)}
 .seg{display:inline-flex}
@@ -163,6 +163,7 @@ body.mapv #ios,body.mapv #jobBox,body.mapv #nameHint,body.mapv #foldBox,body.map
   <button class="btn more" id="more" hidden>더 보기</button>
   <div class="foot" id="foot" style="padding:0 16px">매일 갱신 · 광고 문자·전화 금지 <button id="infoB" aria-expanded="false" aria-label="자세히 보기">ⓘ</button>
     <div id="infoBox" hidden>신고가 보통 2일 늦게 들어와 최근 날짜 숫자는 다음 날 더 늘어납니다. 인허가 기준이라 실제 개업·폐업일과 다를 수 있습니다. 행사장 임시영업(한시적)은 기본으로 숨깁니다. '같은 자리(추정)'은 주소와 업종이 같은 곳에서 앞뒤 30일 안에 폐업한 다른 상호가 있을 때 자동으로 붙는 표시라 실제와 다를 수 있습니다. 틀린 곳은 가게 줄의 ⋯에서 '틀린 정보 알리기'를 누르거나 cs@gotganlink.com으로 알려 주세요. 키워드로 고른 가게는 업종을 보고 추린 것(추정)이라, 그 물건이 필요한지는 자료로 알 수 없습니다. 폐업 예정은 신고된 폐업일이 아직 오지 않은 곳입니다. 수신 동의 없는 광고성 문자·전화는 법으로 제한되니 방문 영업·우편 안내용으로 써 주세요. 방문 리스트와 메모, 고른 업종과 키워드는 이 기기에만 저장됩니다.</div>
+    <div>자료: 행정안전부 인허가 정보(공공데이터포털)</div>
     <div>곳간링크가 만든 민간 서비스이며 정부 기관과 관계없습니다.</div>
   </div>
 </main>
@@ -294,7 +295,7 @@ const VEG={'대파':['한식','분식','일식'],'양파':['한식','분식','�
 const JOBS={all:['전체',[]],agri:['농산물',['한식','분식','중국식','고깃집','일식·횟집','급식','반찬·즉석식품']],ins:['보험',['음식점','카페·제과점','미용실','숙박','운동시설','PC방·노래방']],rent:['렌탈·리스',Object.keys(PRODUCT)]};
 if(!Object.hasOwn(JOBS,st.job))st.job='all';
 {const src=st.kw&&typeof st.kw==='object'?st.kw:{};st.kw={};for(const j in JOBS)st.kw[j]=Array.isArray(src[j])?[...new Set(src[j].filter(k=>typeof k==='string'&&k.trim()).map(k=>k.trim().slice(0,20)))].slice(0,20):[]}
-const allRent=r=>Object.values(PRODUCT).some(f=>f(r)),AGRI=kinds(FOOD,MEAL,'집단급식소식품판매업','즉석판매제조가공업');
+const allRent=r=>Object.values(PRODUCT).some(f=>f(r)),AGRI=kinds(FOOD,MEAL,'집단급식소식품판매업','즉석판매제조가공업'),INS=r=>JOBS.ins[1].some(k=>SHOP[k](r));
 const NICK={'미용업':'미용실','제과점':'빵집','체력단련장(헬스)':'헬스장','호프/통닭':'치킨 호프집 술집','식육(숯불구이)':'고깃집','커피숍':'카페','집단급식소':'급식소'};
 // 키워드 하나를 검사 함수로. guess=업종을 보고 짐작한 것
 const kwCache={};
@@ -310,15 +311,16 @@ function kwRule(k){
   return kwCache[k]={f,guess};
 }
 const kwSel=()=>st.kw[st.job];
-const jobAll=r=>st.job==='agri'?AGRI(r):st.job==='rent'?allRent(r):true;   // 키워드를 안 골랐을 때
+const jobAll=r=>st.job==='agri'?AGRI(r):st.job==='rent'?allRent(r):st.job==='ins'?INS(r):true;   // 키워드를 안 골랐을 때
 const jobHit=r=>{const ks=kwSel();return ks.length?ks.some(k=>kwRule(k).f(r)):jobAll(r)};
+function kwLine(r){const m=kwSel().filter(k=>kwRule(k).f(r)),a=m.filter(k=>!kwRule(k).guess),g=m.filter(k=>kwRule(k).guess);return[a.length&&`고른 키워드: ${a.join(', ')}`,g.length&&`관련 키워드(추정): ${g.join(', ')}`].filter(Boolean).join(' · ')}
 function setKw(list){st.kw[st.job]=list;st.shown=40;render()}
 function renderJob(isV){
   $('jobBox').hidden=isV;if(isV)return;
   $('jobs').innerHTML=Object.entries(JOBS).map(([j,[n]])=>`<button type="button" class="chip${j===st.job?' on':''}" data-j="${j}" aria-pressed="${j===st.job}">${n}</button>`).join('');
   const on=kwSel(),base=JOBS[st.job][1],rows=rowsOf(st.tab,{noJob:1});
   $('kws').innerHTML=[...base,...on.filter(k=>!base.includes(k))].map(k=>{const s=on.includes(k),own=!base.includes(k),n=rows.reduce((c,r)=>c+(kwRule(k).f(r)?1:0),0);return`<button type="button" class="kw${s?' on':''}" data-w="${esc(k)}" aria-pressed="${s}"${own?` aria-label="${esc(k)} 빼기"`:''}>${esc(k)} <small>${n.toLocaleString()}</small>${own?' ✕':''}</button>`}).join('')+'<button type="button" class="kw add" id="kwAdd">+ 키워드 넣기</button>';
-  const g=on.filter(k=>kwRule(k).guess),name=g.length?g.map(k=>`'${k}'`).join(', '):!on.length&&(st.job==='rent'||st.job==='agri')?JOBS[st.job][0]:'';
+  const g=on.filter(k=>kwRule(k).guess),name=g.length?g.map(k=>`'${k}'`).join(', '):!on.length&&st.job!=='all'?JOBS[st.job][0]:'';
   $('kwnote').hidden=!name;$('kwnote').textContent=name?`${name} 영업에 맞을 수 있는 업종(추정)이에요.`:'';
   $('jobs').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.job=b.dataset.j;st.shown=40;render()});
   $('kws').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const k=b.dataset.w,old=[...kwSel()],j=st.job;
@@ -327,7 +329,7 @@ function renderJob(isV){
 }
 function addKw(){
   const w=document.createElement('div');w.id='sheet';
-  w.innerHTML='<form role="dialog" aria-modal="true" aria-label="키워드 넣기"><p><b>찾을 키워드</b></p><input id="kwIn" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="예: 정수기, 렌탈, 치킨"><div class="row"><button type="button" class="btn" id="kwNo">닫기</button><button class="btn solid">넣기</button></div></form>';
+  w.innerHTML='<form role="dialog" aria-modal="true" aria-label="키워드 넣기"><p><b>찾을 키워드</b></p><input id="kwIn" maxlength="100" autocomplete="off" enterkeyhint="done" placeholder="예: 정수기, 렌탈, 치킨"><div class="kwnote" style="margin:-6px 0 12px">여러 개는 쉼표(,)로 나눠 주세요(하나에 20자까지).</div><div class="row"><button type="button" class="btn" id="kwNo">닫기</button><button class="btn solid">넣기</button></div></form>';
   document.body.appendChild(w);
   w.onclick=e=>{if(e.target===w||e.target.id==='kwNo')w.remove()};
   w.firstChild.onsubmit=e=>{e.preventDefault();const add=$('kwIn').value.split(',').map(x=>x.trim().slice(0,20)).filter(Boolean);w.remove();if(add.length)setKw([...new Set([...kwSel(),...add])].slice(0,20))};
@@ -477,7 +479,7 @@ function card(r,isV){
    <div><div class="name">${esc(r.name)}${isNew(r)?'<span class="new">NEW</span>':''}</div>
    <div class="meta"><span class="d ${soon?'soon':ev}">${label}</span>${esc(r.kind)}${r.type?' · '+esc(r.type):''}${r.area&&+r.area>0?' · '+esc(r.area)+'㎡':''}</div>
    <div class="addr">${esc(r.addr)}${d!=null?`<span class="dist">${kmTxt(d)}</span>`:''}</div>
-   ${!isV&&kwSel().length>1?`<div class="same">맞는 키워드: ${esc(kwSel().filter(k=>kwRule(k).f(r)).join(', '))}</div>`:''}
+   ${!isV&&kwSel().length>1?`<div class="same">${esc(kwLine(r))}</div>`:''}
    ${pv?`<div class="same"><b>같은 자리(추정)</b> · 전 상호 ${esc(pv.name)} (폐업일 ${md(pv.close)})</div>`:''}
    ${isV?`<div class="vact" role="group" aria-label="방문 결과">${Object.entries(RES).map(([k,n])=>`<button data-act="res" data-r="${k}" class="${v.res===k?'on':''}" aria-pressed="${v.res===k}">${n}</button>`).join('')}</div><textarea class="memo" data-act="memo" maxlength="200" placeholder="메모 (예: 다음 주 재방문)">${esc(v.memo||'')}</textarea><div class="vnote">개인 이름·전화번호는 적지 마세요. 이 기기에만 저장돼요.</div>`:''}
    </div>
@@ -553,7 +555,7 @@ function renderRange(){
   const cut=cutoff(),ev=st.tab==='closed'?'closed':'opened',key=ev==='opened'?'open':'close';
   let mx='';source(ev).forEach(r=>{const d=n8(r[key]);if(d<=today&&d>mx)mx=d});
   const where=st.sgg?st.sgg.replace(st.sido+' ',''):st.sido||'전국';
-  $('range').textContent=`${where} · 최근 ${st.days}일`;
+  $('range').innerHTML=`<button type="button" class="where" aria-label="지역 ${esc(where)}, 관심 조건 열기">${esc(where)}</button> · 최근 ${st.days}일`;$('range').firstChild.onclick=openF;
   $('rangeD').textContent=`${md(cut)}~${md(mx)} 신고분`;
 }
 function renderTrend(){
