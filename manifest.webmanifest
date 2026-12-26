@@ -1,6 +1,6 @@
 {
- "name": "모두의 영업",
- "short_name": "모두의 영업",
+ "name": "올인영업",
+ "short_name": "올인영업",
  "description": "영업하는 사람을 위한 새 가게 소식",
  "lang": "ko",
  "start_url": "./",

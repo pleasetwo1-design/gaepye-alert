@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="welcome.js" data-name="모두의 영업" data-line="영업하는 사람을 위한 새 가게 소식" data-icon="icons/welcome.png" data-color="#12452b" data-tile="1"></script>
+<script src="welcome.js" data-name="올인영업" data-line="영업하는 사람을 위한 새 가게 소식" data-icon="icons/welcome.png" data-color="#12452b" data-tile="1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>모두의 영업 - 영업하는 사람을 위한 새 가게 소식</title>
+<title>올인영업 - 영업하는 사람을 위한 새 가게 소식</title>
 <meta name="description" content="영업하는 사람을 위한 새 가게 소식. 내 업종과 정수기, 렌탈 같은 키워드를 고르면 맞을 수 있는 업종의 새 인허가 소식을 지역별로 가입 없이 볼 수 있습니다.">
 <link rel="canonical" href="https://radar.gotganlink.com/">
 <meta name="theme-color" content="#0f6b5c">
@@ -132,7 +132,7 @@ body.mapv #ios,body.mapv #jobBox,body.mapv #nameHint,body.mapv #foldBox,body.map
 </head>
 <body>
 <header>
-  <div class="top"><h1>모두의 영업</h1><div><span id="stamp"></span> <button class="btn" id="install" style="min-height:32px;padding:3px 9px">홈 화면에 추가</button></div></div>
+  <div class="top"><h1>올인영업</h1><div><span id="stamp"></span> <button class="btn" id="install" style="min-height:32px;padding:3px 9px">홈 화면에 추가</button></div></div>
   <div class="line">영업하는 사람을 위한 새 가게 소식</div>
   <div class="tabs">
     <button class="tab on" data-t="opened">개업<b id="nO">0</b></button>
@@ -141,7 +141,7 @@ body.mapv #ios,body.mapv #jobBox,body.mapv #nameHint,body.mapv #foldBox,body.map
   </div>
 </header>
 <main>
-  <div id="nameHint" class="ios" hidden><span><b>'개업·폐업 소식'</b>이 <b>'모두의 영업'</b>으로 이름을 바꿨어요. 저장한 기록은 그대로입니다.</span><button type="button" id="nameX">닫기</button></div>
+  <div id="nameHint" class="ios" hidden><span><b>'개업·폐업 소식'</b>이 <b>'올인영업'</b>으로 이름을 바꿨어요. 저장한 기록은 그대로입니다.</span><button type="button" id="nameX">닫기</button></div>
   <section id="jobBox" class="jobbox" aria-label="내 업종과 키워드">
     <div class="seg2" id="jobs" role="group" aria-label="내 업종"></div>
     <div class="kws" id="kws"></div>
@@ -415,7 +415,7 @@ function moreMenu(){
 }
 const navUrl=r=>r.lat!=null?`https://map.kakao.com/link/to/${encodeURIComponent(r.name)},${r.lat},${r.lon}`:`https://map.kakao.com/link/search/${encodeURIComponent(r.addr)}`;
 // 틀린 정보 알리기: 이용자의 메일 앱을 열어 줌(보내기는 이용자가 직접)
-const wrongUrl=(r,ev)=>`mailto:cs@gotganlink.com?subject=${encodeURIComponent('[모두의 영업] 틀린 정보 알리기')}&body=${encodeURIComponent(`가게: ${r.name}\n주소: ${r.addr}\n허가번호: ${r.id||'없음'}\n화면 표시: ${ev==='opened'?'개업 '+md(r.open):'폐업 '+md(r.close)}${(p=>p?`, 같은 자리(추정) 전 상호 ${p.name}`:'')(prevOf(visits[rid(r,ev)]?{...r,_id:rid(r,ev)}:r,ev))}\n\n틀린 점을 적어 주세요:\n`)}`;
+const wrongUrl=(r,ev)=>`mailto:cs@gotganlink.com?subject=${encodeURIComponent('[올인영업] 틀린 정보 알리기')}&body=${encodeURIComponent(`가게: ${r.name}\n주소: ${r.addr}\n허가번호: ${r.id||'없음'}\n화면 표시: ${ev==='opened'?'개업 '+md(r.open):'폐업 '+md(r.close)}${(p=>p?`, 같은 자리(추정) 전 상호 ${p.name}`:'')(prevOf(visits[rid(r,ev)]?{...r,_id:rid(r,ev)}:r,ev))}\n\n틀린 점을 적어 주세요:\n`)}`;
 function rowMenu(r,id){
   const ev=id.split('|')[0];
   sheetMenu(`<p><b>${esc(r.name)}</b></p>${r.tel?`<a href="tel:${esc(r.tel)}">전화 ${esc(r.tel)}</a>`:''}<a href="https://map.naver.com/p/search/${encodeURIComponent(r.addr)}" target="_blank" rel="noopener">지도에서 보기</a><a href="${navUrl(r)}" target="_blank" rel="noopener">길찾기</a><a href="https://search.naver.com/search.naver?query=${encodeURIComponent(r.name+' '+(r.sigungu||''))}" target="_blank" rel="noopener">상호 검색</a><button class="m" data-k="share">공유</button><a href="${wrongUrl(r,ev)}">틀린 정보 알리기</a>`,k=>{if(k==='share')share(r,ev)});
