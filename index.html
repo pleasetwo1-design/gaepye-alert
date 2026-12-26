@@ -228,7 +228,7 @@ function sampleData(){
   return{sample:true,today:ymd(0),fetchedAt:new Date().toISOString(),opened:mk(30,true),closed:mk(18,false)};
 }
 
-const NAME_UNTIL='20270112';   // 이름이 바뀐 안내를 보여 주는 마지막 날(배포일 + 14일로 맞출 것)
+const NAME_UNTIL='20270118';   // 이름이 바뀐 안내를 보여 주는 마지막 날(배포일 + 14일로 맞출 것)
 const SHOW_TEL=false;   // 전화번호 공개 스위치. 기본 숨김(법무 검토 전). 다시 켜려면 true
 async function getJSON(u){try{const r=await fetch(u,{cache:'no-cache'});if(r.ok){const j=await r.json();if(!SHOW_TEL&&j){for(const k of['opened','closed'])if(Array.isArray(j[k]))j[k].forEach(x=>{x.tel=''})}return j}}catch(e){}return null}
 async function load(){
