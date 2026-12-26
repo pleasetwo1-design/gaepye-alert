@@ -552,9 +552,9 @@ function renderStat(list){
 }
 function renderRange(){
   if(DATA.sample||st.tab==='visit'){$('range').textContent='';$('rangeD').textContent='';return}
-  // 실제로 보이는 날짜. 시작은 받아 둔 자료보다 앞서지 않게, 끝은 오늘까지 들어온 마지막 날(뒤의 폐업 예정일은 뺌)
+  // 실제로 보이는 날짜. 시작은 받아 둔 자료보다 앞서지 않게, 끝은 고른 지역에 오늘까지 들어온 마지막 날(뒤의 폐업 예정일은 뺌)
   const sd=st.days===30&&SIDO[st.sido],since=n8((sd&&sd!=='loading'?sd:DATA).since),cut=[cutoff(),since].sort()[1],ev=st.tab==='closed'?'closed':'opened',key=ev==='opened'?'open':'close';
-  let mx='';source(ev).forEach(r=>{const d=n8(r[key]);if(d<=today&&d>mx)mx=d});
+  let mx='';source(ev).forEach(r=>{if(st.sido&&r.sido!==st.sido||st.sgg&&sggOf(r)!==st.sgg)return;const d=n8(r[key]);if(d<=today&&d>mx)mx=d});
   const span=ev==='closed'&&st.soon?'폐업 예정':mx>cut?`${md(cut)}~${md(mx)}`:md(cut);
   const where=st.sgg?st.sgg.replace(st.sido+' ',''):st.sido||'전국';
   $('range').innerHTML=`<button type="button" class="where" aria-label="지역 ${esc(where)}, 관심 조건 열기">${esc(where)}</button> · <span class="nw">${span}</span>`;$('range').firstChild.onclick=openF;
