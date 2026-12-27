@@ -227,6 +227,7 @@ def slim(d, kind):
         "lat": la,
         "area": area_of(pick(d, "LCTN_AREA", "FCLT_TOTAL_SCL")),
         "id": pick(d, "MNG_NO"),
+        "multi": pick(d, "MLT_UTZTN_BSNSSP_YN"),   # 다중이용업소 여부(Y/N, 없는 업종은 빈칸)
     }
 
 
