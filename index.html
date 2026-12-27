@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <meta charset="utf-8">
 <script src="welcome.js" data-name="올인영업" data-line="영업하는 사람을 위한 새 가게 소식" data-icon="icons/welcome.png" data-color="#000000" data-tile="1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -206,6 +209,11 @@ h1{font-size:24px;font-weight:900;letter-spacing:-.3px}
 .pin{filter:none}
 .grab,.dh,.ph{touch-action:none;user-select:none;-webkit-user-select:none}
 .ph input{touch-action:auto;user-select:text;-webkit-user-select:text}
+#mapLoad{position:absolute;left:50%;top:78px;transform:translateX(-50%);z-index:4;width:max-content;max-width:90vw;background:var(--k);color:var(--y);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800;pointer-events:none}
+/* "담았습니다"가 뜬 동안에는 지도 출처를 그 위로 올려 가리지 않게 */
+body:has(#toast.show) .leaflet-bottom{margin-bottom:60px}
+body:has(#toast.show button) .leaflet-bottom{margin-bottom:84px}
+@media (min-width:900px){#mapLoad{left:calc(50% + 226px)}body:has(#toast.show) .leaflet-bottom{margin-bottom:0}}
 /* 긴 상호·주소는 한 단계 작게 */
 .dh .name.long{font-size:25px}.drow .long{font-size:16px}
 .dbtns .btn svg{width:28px;height:28px;flex:none}
@@ -221,6 +229,7 @@ h1{font-size:24px;font-weight:900;letter-spacing:-.3px}
 </header>
 <main id="stage">
   <div id="map" hidden></div>
+  <div id="mapLoad" role="status" hidden>가게 위치를 불러오는 중</div>
   <div id="nameNote"><span id="nameTxt"><b>'개업·폐업 소식'</b>이 <b>'올인영업'</b>으로 이름을 바꿨어요. 저장한 기록은 그대로입니다.</span><button type="button" id="nameX">닫기</button></div>
   <div id="mapHint" hidden>지역을 고르면 지도에 표시합니다<span class="hb"><button type="button" id="pickRegion">지역 고르기</button><button type="button" id="nearHint">내 주변 보기</button></span></div>
   <div id="mapFail" hidden>바탕 지도를 불러오지 못했어요</div>
@@ -686,12 +695,16 @@ function loadLeaflet(){
   css('https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css');
   css('https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css');
   return loadLeaflet.p=js('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js')
-    .then(()=>js('https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js'))
-    .then(()=>js('https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js').then(()=>js('https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js')).catch(()=>{}));
+    .then(()=>js('https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js'));
+}
+// 바탕 지도 그림은 크기가 커서 핀을 먼저 찍은 뒤에 받음
+function loadBase(){
+  const js=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+  return loadBase.p||(loadBase.p=js('https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js').then(()=>js('https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js')))
 }
 function pinIcon(label,on){
   const w=on?46:34,h=on?62:45;
-  return L.divIcon({className:'pin',iconSize:[w,h+6],iconAnchor:[w/2,h],html:`<svg width="${w}" height="${h+6}" viewBox="0 0 46 68"><ellipse cx="23" cy="61" rx="11" ry="5" fill="#000" opacity=".25"/><path d="M23 1.500C11 1.500 1.500 11 1.500 22.500 1.500 37 23 61 23 61s21.500-24 21.500-38.500C44.500 11 35 1.500 23 1.500z" fill="${on?'#FED203':'#000'}" stroke="${on?'#000':'#fff'}" stroke-width="${on?3:1.500}"/>${label?`<text x="23" y="${String(label).length>2?29:32}" text-anchor="middle" font-size="${String(label).length>2?17:26}" font-weight="900" fill="${on?'#000':'#fff'}">${label}</text>`:`<circle cx="23" cy="22" r="8" fill="${on?'#000':'#fff'}"/>`}</svg>`});
+  return L.divIcon({className:on?'pin sel':'pin',iconSize:[w,h+6],iconAnchor:[w/2,h],html:`<svg width="${w}" height="${h+6}" viewBox="0 0 46 68"><ellipse cx="23" cy="61" rx="11" ry="5" fill="#000" opacity=".25"/><path d="M23 1.500C11 1.500 1.500 11 1.500 22.500 1.500 37 23 61 23 61s21.500-24 21.500-38.500C44.500 11 35 1.500 23 1.500z" fill="${on?'#FED203':'#000'}" stroke="${on?'#000':'#fff'}" stroke-width="${on?3:1.500}"/>${label?`<text x="23" y="${String(label).length>2?29:32}" text-anchor="middle" font-size="${String(label).length>2?17:26}" font-weight="900" fill="${on?'#000':'#fff'}">${label}</text>`:`<circle cx="23" cy="22" r="8" fill="${on?'#000':'#fff'}"/>`}</svg>`});
 }
 // 바탕 지도를 원본처럼 옅게: 길은 흰색, 공원·물은 옅은 색, 도로 번호판·입체 건물은 뺌. 글자는 한글
 function paleMap(m){
@@ -706,6 +719,22 @@ function paleMap(m){
   // 지하철 노선: 지도 자료에 노선별 색이 없어 한 색으로만 그림
   try{m.addLayer({id:'gg-subway',type:'line',source:'openmaptiles','source-layer':'transportation',filter:['==',['get','subclass'],'subway'],paint:{'line-color':'#8B72C9','line-width':2.5,'line-opacity':.8}})}catch(e){}
 }
+// 겹침 정리: 위쪽 탭·조건 줄 밑에 들어간 핀은 숨기고, 묶음 숫자는 핀을 피해 옆으로
+let tidyT=0;
+function tidySoon(){clearTimeout(tidyT);tidyT=setTimeout(()=>{tidy();tidyT=setTimeout(tidy,350)},60)}
+function tidy(){
+  if(!map||$('map').hidden)return;
+  const box=e=>e.getBoundingClientRect(),hit=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+  const move=(r,x,y)=>({left:r.left+x,right:r.right+x,top:r.top+y,bottom:r.bottom+y});
+  const over=[...document.querySelectorAll('.tabs .in,#cond,#nameNote,#map .leaflet-control-attribution,#panel')].map(box).filter(r=>r.width);
+  const taken=[];
+  document.querySelectorAll('#map .leaflet-marker-icon.pin').forEach(e=>{const r=box(e),under=!e.classList.contains('sel')&&over.some(o=>hit(r,o));e.style.visibility=under?'hidden':'';if(!under)taken.push(r)});
+  document.querySelectorAll('#map .marker-cluster').forEach(e=>{
+    const d=e.firstElementChild;e.style.translate='';const r=box(e);
+    const at=[[0,0],[0,30],[36,0],[-36,0],[36,30],[-36,30],[0,54]].find(([x,y])=>{const q=move(r,x,y);return!taken.concat(over).some(o=>hit(q,o))});
+    e.style.visibility=at?'':'hidden';if(!at)return;e.style.translate=`${at[0]}px ${at[1]}px`;taken.push(move(r,at[0],at[1]));
+  });
+}
 let drawSeq=0,fitKey='';
 // 지역을 안 골랐으면 전국 지도를 그리지 않고 목록을 먼저 보여 줌(지도 파일도 받지 않음)
 function renderMap(list,isV){
@@ -714,13 +743,14 @@ function renderMap(list,isV){
   if(hadPins!==pins){hadPins=pins;if(!detailId)setSnap('mid')}
   $('mapHint').hidden=pins||!!detailId;
   $('map').hidden=!pins;$('mapn').textContent='';
-  if(!pins){$('mapFail').hidden=true;return}
+  if(!pins){$('mapFail').hidden=true;$('mapLoad').hidden=true;return}
+  if(!map){$('mapLoad').hidden=false}
   const n=list.filter(r=>r.lat!=null).length;
   $('mapn').textContent=n<list.length?`지도 표시 ${n.toLocaleString()}곳(좌표 없는 곳 제외)`:'';
   drawMap(isV||st.sido||(st.near&&here)?list:[],isV,++drawSeq);
 }
 async function drawMap(list,isV,seq){
-  try{await loadLeaflet()}catch(e){loadLeaflet.p=null;$('mapFail').hidden=false;setSnap('full');return}
+  try{await loadLeaflet()}catch(e){loadLeaflet.p=null;$('mapFail').hidden=false;$('mapLoad').hidden=true;setSnap('full');return}
   if(seq!==drawSeq||$('map').hidden)return;
   $('mapFail').hidden=true;
   if(!map){
@@ -730,8 +760,10 @@ async function drawMap(list,isV,seq){
     // 곳간링크 공통 지도 기준: 바탕 지도 OpenFreeMap(무료·키 없음). 출처(OpenFreeMap·OpenMapTiles·OpenStreetMap)는
     // 바탕 지도 자료에 적힌 것이 자동으로 붙음. 가리거나 지우지 말 것
     map.attributionControl.setPrefix(false).setPosition('bottomleft');
-    if(L.maplibreGL){const g=L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty'}).addTo(map);try{const m=g.getMaplibreMap();const ko=()=>{if(m._ko||!m.isStyleLoaded())return;m._ko=1;paleMap(m)};m.on('styledata',ko);m.on('load',ko)}catch(e){$('mapFail').hidden=false}}
-    else $('mapFail').hidden=false;   // 바탕 지도만 실패: 가게 핀은 그대로 보임
+    const fail=()=>{$('mapFail').hidden=false;$('mapLoad').hidden=true};
+    loadBase().then(()=>{const g=L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty'}).addTo(map),m=g.getMaplibreMap();
+      const ko=()=>{if(m._ko||!m.isStyleLoaded())return;m._ko=1;paleMap(m)};m.on('styledata',ko);m.on('load',()=>{ko();$('mapLoad').hidden=true})}).catch(fail);
+    map.on('moveend zoomend',tidySoon);$('panel').addEventListener('transitionend',tidySoon);
   }
   map.invalidateSize();
   if(layer)map.removeLayer(layer);
@@ -759,6 +791,9 @@ async function drawMap(list,isV,seq){
   }
   $('map').classList.toggle('mapo',st.tab!=='closed');$('map').classList.toggle('mapc',st.tab==='closed');
   layer.addTo(map);
+  const first=!map._based;map._based=1;
+  if(first&&$('mapFail').hidden)$('mapLoad').textContent='지도를 그리는 중';else $('mapLoad').hidden=true;
+  tidySoon();
   // 조건이 바뀔 때만 화면을 다시 맞춤(담기·메모 때 보던 자리를 지킴)
   const key=lastKey+'|'+(auto?'first':detailId||'')+'|'+isDesk();
   if(key===fitKey)return;fitKey=key;
@@ -884,6 +919,7 @@ let deferred=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 async function install(){if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(st.sido){$('mapLoad').hidden=false;loadLeaflet().catch(()=>{loadLeaflet.p=null})}
 load();
 
 /* PC 전용 뒤로가기: 탭 이동·시트를 기록에 쌓아 뒤로를 누르면 이전 탭/시트 닫기로 동작. 휴대폰은 건드리지 않음(공통 종료 파일이 담당) */
