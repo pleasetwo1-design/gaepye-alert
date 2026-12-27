@@ -322,12 +322,13 @@ catch(e){try{keepRaw(KEY+'.broken',localStorage.getItem(KEY))}catch(_){}saved={}
 const st=Object.assign({tab:'opened',days:7,sido:'',sgg:'',kind:'',type:'',q:'',tel:false,near:false,onlyNew:false,same:false,soon:false,temp:false,view:'list',shown:40,job:'all',kw:{},amin:'',floor:''},saved.cond||{});
 st.shown=40;st.view='list';st.q='';
 let nameHint=saved.nameHint||(saved.cond||saved.visits?0:1);   // 이름이 바뀐 안내. 예전부터 쓰던 기기에만, 닫을 때까지
-let visits={};   // id -> {r, memo, done, at, res, vat}. 줄마다 따로 검사해 잘못된 줄만 빼고 따로 보관
+let visits={};   // id -> {r, memo, done, at, res, vat, next(다시 갈 날짜 YYYYMMDD), nextAt, building(아직 공사 중)}. 줄마다 따로 검사해 잘못된 줄만 빼고 따로 보관
 {const bad={};const src=saved.visits&&typeof saved.visits==='object'&&!Array.isArray(saved.visits)?saved.visits:{};
  for(const id of Object.keys(src)){const v=src[id];
   if(v&&typeof v==='object'&&v.r&&typeof v.r==='object'&&typeof v.r.name==='string'){
    visits[id]={...v,memo:typeof v.memo==='string'?v.memo:'',done:!!v.done,at:+v.at||0};
    if(!['met','absent','revisit'].includes(v.res))delete visits[id].res;if(!+v.vat)delete visits[id].vat;
+   if(!/^\d{8}$/.test(v.next||'')){delete visits[id].next;delete visits[id].nextAt}if(v.building!==true)delete visits[id].building;
   }else bad[id]=v}
  if(Object.keys(bad).length){try{const k=KEY+'.broken-lines',raw=localStorage.getItem(k);let o={};try{o=JSON.parse(raw||'{}');if(!o||typeof o!=='object'||Array.isArray(o))throw 0}catch(_){keepRaw(KEY+'.broken-old',raw);o={}}localStorage.setItem(k,JSON.stringify({...o,...bad}))}catch(_){}}
  if(!['opened','closed'].includes(st.tab))st.tab='opened'}             // id -> {r, memo, done, at}
@@ -666,6 +667,53 @@ async function share(r,ev){
   try{await navigator.clipboard.writeText(t);toast('복사했어요. 카톡에 붙여 넣으세요')}catch(e){toast('공유를 지원하지 않는 기기예요')}
 }
 // 방문 리스트: 내 위치가 있으면 가까운 곳부터 이어지는 동선 순서
+function keepVisit(id,r){
+  if(visits[id])return false;
+  const {prev,_id,_done,_at,...k}=r;visits[id]={r:{...k,_ev:id.split('|')[0]},memo:'',done:false,at:Date.now()};persist();return true;
+}
+// ---------- 다시 갈 날짜 · 이번 주 갈 곳 (계산과 저장만. 화면은 디자인이 정해진 뒤) ----------
+const WEEK_MIN=5,NEAR_KM=12,NEAR_MAX=4;   // 고른 동네의 새 가게가 5곳보다 적으면 12km 안 옆 동네를 4곳까지 섞음
+function dayNo(v){const s=n8(v);if(s.length!==8)return null;const y=+s.slice(0,4),m=+s.slice(4,6),d=+s.slice(6),t=new Date(Date.UTC(y,m-1,d));return t.getUTCMonth()===m-1&&t.getUTCDate()===d?t/864e5:null}
+const daysSince=(from,to=today)=>{const a=dayNo(from),b=dayNo(to);return a==null||b==null?null:b-a};
+function setPlan(id,r,patch){
+  keepVisit(id,r);const v=visits[id];
+  if('next' in patch){if(dayNo(patch.next)!=null){v.next=n8(patch.next);v.nextAt=Date.now()}else{delete v.next;delete v.nextAt}}
+  if('building' in patch){if(patch.building)v.building=true;else delete v.building}
+  persist();return v;
+}
+const planDone=v=>!!(v.next&&v.vat&&v.vat>(v.nextAt||0)&&ymdOf(new Date(v.vat))>=v.next);   // 날짜를 정한 뒤, 그 날 이후에 방문 결과를 남김
+function shopHit(r){   // 내 조건 중 지역·기간을 뺀 것
+  return !(!st.temp&&isTemp(r))&&!(st.kind&&r.kind!==st.kind)&&!(st.type&&r.type!==st.type)&&jobHit(r)&&!(st.amin&&!(+r.area>=+st.amin))&&!(st.floor&&!floorsOf(r.addr).some(f=>st.floor==='1'?f===1:st.floor==='up'?f>=2:f<0));
+}
+function sggCenters(){   // 시군구별 가게 좌표의 가운데 값
+  if(sggCenters.d===DATA)return sggCenters.c;
+  const g={},mid=a=>a.sort((x,y)=>x-y)[a.length>>1];
+  for(const r of [...(DATA.opened||[]),...(DATA.closed||[])]){const k=sggOf(r);if(k&&r.lat!=null&&r.lon!=null){(g[k]=g[k]||[[],[]])[0].push(+r.lat);g[k][1].push(+r.lon)}}
+  const c={};for(const k in g)c[k]={lat:mid(g[k][0]),lon:mid(g[k][1])};
+  sggCenters.d=DATA;return sggCenters.c=c;
+}
+function weekPlan(){
+  const t=dayNo(today),due=[],building=[];
+  for(const[id,v]of Object.entries(visits)){
+    const left=v.next?dayNo(v.next)-t:null;
+    if(left!=null&&left<=6&&!planDone(v))due.push({id,r:v.r,next:v.next,left,building:!!v.building});   // left<0 은 날짜가 지난 곳
+    else if(!v.next&&v.building)building.push({id,r:v.r});
+  }
+  due.sort((a,b)=>a.next.localeCompare(b.next));
+  const skip=r=>{const v=visits[rid(r,'opened')];return !!v&&(v.done||!!v.res||!!v.next)};   // 다녀왔거나 날짜를 정한 곳은 새 가게에서 뺌
+  const from=today?t-9:0;   // 7일 + 늦은 신고 2일(목록과 같은 기준)
+  const fresh=(DATA.opened||[]).filter(r=>{const d=dayNo(r.open);return d!=null&&d>=from&&d<=t&&shopHit(r)&&!skip(r)});
+  const item=(r,extra)=>({id:rid(r,'opened'),r,days:daysSince(r.open),...extra});
+  const newest=(a,b)=>n8(b.r.open).localeCompare(n8(a.r.open));
+  const mine=fresh.filter(r=>(!st.sido||r.sido===st.sido)&&(!st.sgg||sggOf(r)===st.sgg)).map(r=>item(r,{near:false})).sort(newest);
+  const near=[],c=st.sgg?sggCenters():null,here0=c&&c[st.sgg];
+  if(here0&&mine.length<WEEK_MIN){
+    const by={};for(const r of fresh){const k=sggOf(r);if(k!==st.sgg)(by[k]=by[k]||[]).push(r)}
+    const order=Object.keys(by).filter(k=>c[k]).map(k=>[k,km(here0,c[k])]).filter(([,d])=>d<=NEAR_KM).sort((a,b)=>a[1]-b[1]);
+    for(const[k,d]of order.slice(0,NEAR_MAX)){if(mine.length+near.length>=WEEK_MIN)break;near.push(...by[k].map(r=>item(r,{near:true,from:k,km:d})).sort(newest))}
+  }
+  return {due,fresh:[...mine,...near],building,mine:mine.length,near:near.length};
+}
 function visitList(){
   const all=Object.entries(visits).map(([id,v])=>({...v.r,_id:id,_done:v.done,_at:v.at}));
   const todo=all.filter(r=>!r._done),done=all.filter(r=>r._done);
@@ -924,7 +972,7 @@ function renderDetail(){
   <div class="dbtns"><button type="button" class="btn${v?' on':''}" data-a="pick" aria-pressed="${!!v}">${v?'★ 담음':'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#12452B" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg> 담기'}</button><button type="button" class="btn solid" data-a="went" aria-expanded="${show}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#12452B" stroke-width="3.5"><path d="M3 13l6 6L21 6"/></svg> ${v&&v.res?RES[v.res]:'다녀옴'}</button></div>
   ${show?`<div class="dvisit"><div class="vact" role="group" aria-label="방문 결과">${Object.entries(RES).map(([k,n])=>`<button type="button" data-a="res" data-r="${k}" class="${v&&v.res===k?'on':''}" aria-pressed="${!!(v&&v.res===k)}">${n}</button>`).join('')}</div><textarea class="memo" maxlength="200" placeholder="메모 (예: 다음 주 재방문)" aria-label="메모">${esc(v&&v.memo||'')}</textarea><div class="vnote">개인 이름·전화번호는 적지 마세요. 이 기기에만 저장돼요.</div></div>`:''}
   <div class="foot">행정안전부 인허가 자료 기준 · 광고 문자·전화 금지 <button type="button" data-a="info" aria-label="자세히 보기">ⓘ</button></div>`;
-  const keep=()=>{if(!visits[id]){const {prev,_id,_done,_at,...k}=r;visits[id]={r:{...k,_ev:ev},memo:'',done:false,at:Date.now()};persist();return true}return false};
+  const keep=()=>keepVisit(id,r);
   el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
     const a=b.dataset.a;
     if(a==='pick')togglePick(id,r);
