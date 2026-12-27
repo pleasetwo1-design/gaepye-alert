@@ -81,8 +81,6 @@ const cut = p => p.evaluate(() => {
   ok('첫 화면에 실제 자료가 1건 이상', !info.sample && info.n > 0 && info.cards > 0, JSON.stringify(info));
   if (LIVE) ok('운영 자료가 3일 안의 것', info.today >= day(-3), info.today);
   let bad = await cut(p); ok('첫 화면 잘림 없음(휴대폰)', !bad.length, bad.join());
-  if (await p.evaluate(() => typeof L === 'undefined')) console.log('건너뜀 지도 확인(이 컴퓨터에서 지도 프로그램을 받지 못함)');
-  else ok('지도 프로그램이 뜸', await p.evaluate(() => document.querySelector('#mapFail').hidden));
   await p.screenshot({ path: path.join(SHOTS, '1-첫화면.png') });
 
   // 2. 내 조건 창: 잘림, 뒤로 가기
@@ -97,6 +95,13 @@ const cut = p => p.evaluate(() => {
   const store = JSON.stringify({ cond: { sido: region.sido, sgg: region.sgg, days: 7 }, visits: { [region.id]: rec, 'opened|깨진줄': 123 } });
   p = await open(PHONE, store);
   ok('지역을 고르면 이번 주 갈 곳이 나옴', await p.locator('#week .wc').count() > 0);
+  // 지도 프로그램은 지역을 고른 뒤에야 받는다. 받을 수 있는 컴퓨터인데 안 뜨면 실패
+  const mapUp = await p.waitForFunction(() => typeof L !== 'undefined' && L.maplibreGL && document.querySelector('#map .leaflet-marker-pane *') && document.querySelector('#map canvas'), null, { timeout: 20000 }).then(() => true, () => false);
+  await p.waitForTimeout(3000);
+  const reach = async u => { try { return (await fetch(u, { signal: AbortSignal.timeout(10000) })).ok; } catch (e) { return false; } };
+  const canGet = mapUp || (await reach('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js') && await reach('https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js') && await reach('https://tiles.openfreemap.org/styles/liberty'));
+  if (!canGet) console.log('건너뜀 지도 확인(이 컴퓨터에서 지도 서버에 닿지 않음)');
+  else ok('지도와 가게 표시가 뜸', mapUp && await p.evaluate(() => document.querySelector('#mapFail').hidden), mapUp ? '바탕 지도 실패 알림' : '20초 안에 안 뜸');
   ok('깨진 줄이 있어도 다른 방문 기록이 남음', await p.evaluate(id => !!visits[id] && visits[id].res === 'absent', region.id));
   bad = await cut(p); ok('이번 주 화면 잘림 없음', !bad.length, bad.join());
   await p.screenshot({ path: path.join(SHOTS, '3-이번주.png') });
