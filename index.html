@@ -703,8 +703,9 @@ function loadBase(){
   return loadBase.p||(loadBase.p=js('https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js').then(()=>js('https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js')))
 }
 function pinIcon(label,on){
+  const dark=st.tab==='closed'?'#B4442F':'#000';
   const w=on?46:34,h=on?62:45;
-  return L.divIcon({className:on?'pin sel':'pin',iconSize:[w,h+6],iconAnchor:[w/2,h],html:`<svg width="${w}" height="${h+6}" viewBox="0 0 46 68"><ellipse cx="23" cy="61" rx="11" ry="5" fill="#000" opacity=".25"/><path d="M23 1.500C11 1.500 1.500 11 1.500 22.500 1.500 37 23 61 23 61s21.500-24 21.500-38.500C44.500 11 35 1.500 23 1.500z" fill="${on?'#FED203':'#000'}" stroke="${on?'#000':'#fff'}" stroke-width="${on?3:1.500}"/>${label?`<text x="23" y="${String(label).length>2?29:32}" text-anchor="middle" font-size="${String(label).length>2?17:26}" font-weight="900" fill="${on?'#000':'#fff'}">${label}</text>`:`<circle cx="23" cy="22" r="8" fill="${on?'#000':'#fff'}"/>`}</svg>`});
+  return L.divIcon({className:on?'pin sel':'pin',iconSize:[w,h+6],iconAnchor:[w/2,h],html:`<svg width="${w}" height="${h+6}" viewBox="0 0 46 68"><ellipse cx="23" cy="61" rx="11" ry="5" fill="#000" opacity=".25"/><path d="M23 1.500C11 1.500 1.500 11 1.500 22.500 1.500 37 23 61 23 61s21.500-24 21.500-38.500C44.500 11 35 1.500 23 1.500z" fill="${on?'#FED203':dark}" stroke="${on?'#000':'#fff'}" stroke-width="${on?3:1.500}"/>${label?`<text x="23" y="${String(label).length>2?29:32}" text-anchor="middle" font-size="${String(label).length>2?17:26}" font-weight="900" fill="${on?'#000':'#fff'}">${label}</text>`:`<circle cx="23" cy="22" r="8" fill="${on?'#000':'#fff'}"/>`}</svg>`});
 }
 // 바탕 지도를 원본처럼 옅게: 길은 흰색, 공원·물은 옅은 색, 도로 번호판·입체 건물은 뺌. 글자는 한글
 function paleMap(m){
