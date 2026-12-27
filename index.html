@@ -282,6 +282,8 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
 .day h3{font-size:18px;font-weight:800;color:#111;margin:14px 0 0;word-break:keep-all}
 #sheet .day .sub{font-size:12px;font-weight:500;color:#55665c;margin:3px 0 0}
 .day h4{font-size:13px;margin:16px 0 8px}
+.day .was{font-weight:500;color:#55665c;margin-left:6px}
+.dsave button:disabled{opacity:.45;cursor:default}
 .dchips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .dchips button{min-height:44px;border:1.5px solid var(--k);border-radius:12px;background:#fff;font-size:12px;font-weight:700;line-height:1.2;color:#111;padding:2px;cursor:pointer}
 .dchips button.on{background:var(--k);color:#fff}
@@ -824,12 +826,14 @@ function renderWeek(){
     const more=w.old&&w.near?'지난 30일과 옆 동네까지 넓혀 보여 드려요.':w.old?'지난 30일까지 넓혀 보여 드려요.':w.near?'옆 동네까지 넓혀 보여 드려요.':SIDO[st.sido]==='loading'?'지난 30일 자료를 불러오는 중이에요.':st.sgg?'지난 30일과 옆 동네에도 없어요.':'지난 30일에도 없어요.';
     empty=`<div class="wempty"><b>${esc(gu)}에 이번 주 새 가게가 없어요</b><p>${more}</p>${btns?`<div class="wtwo">${btns}</div>`:''}</div>`;
   }
+  const noDate=Object.values(visits).filter(v=>v.res==='revisit'&&!v.next).length;
+  const noDateHtml=noDate?`<button type="button" class="wmore" data-w="nodate"><span>날짜를 정하지 않은 재방문 ${noDate}곳</span><span>보기 ›</span></button>`:'';
   const total=all.length+w.due.length,canAll=all.length>show||later.length;
   const top=el.scrollTop;
-  el.innerHTML=`<h2>이번 주 갈 곳<button type="button" data-w="all"${canAll?'':' hidden'}>${total.toLocaleString()}곳 · ${weekAll?'접기':'전체 보기'} ›</button>${canAll?'':`<button type="button" disabled>${total}곳</button>`}</h2><div class="wl">새로 인허가 난 가게</div>${empty}${newHtml||(zero?'':'<p class="wl">새 가게는 모두 다녀왔어요.</p>')}${w.due.length?`<div class="wl">다시 갈 곳</div>${dueHtml}${laterHtml}`:''}`;
+  el.innerHTML=`<h2>이번 주 갈 곳<button type="button" data-w="all"${canAll?'':' hidden'}>${total.toLocaleString()}곳 · ${weekAll?'접기':'전체 보기'} ›</button>${canAll?'':`<button type="button" disabled>${total}곳</button>`}</h2><div class="wl">새로 인허가 난 가게</div>${empty}${newHtml||(zero?'':'<p class="wl">새 가게는 모두 다녀왔어요.</p>')}${w.due.length||noDate?`<div class="wl">다시 갈 곳</div>${dueHtml}${laterHtml}${noDateHtml}`:''}`;
   if(!note.hidden)el.prepend(note);
   el.scrollTop=top;
-  el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const a=b.dataset.w;if(a==='all')weekAll=!weekAll;else if(a==='later')weekLater=true;else weekOnly=weekOnly===a?'':a;render()});
+  el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const a=b.dataset.w;if(a==='nodate'){st.tab='visit';st.shown=40}else if(a==='all')weekAll=!weekAll;else if(a==='later')weekLater=true;else weekOnly=weekOnly===a?'':a;render()});
   el.querySelectorAll('.wc').forEach(c=>{const id=c.dataset.id;
     c.onclick=e=>{if(e.target.closest('a'))return;if(e.target.closest('[data-day]'))daySheet(id);else openDetail(id)}});
 }
@@ -844,18 +848,23 @@ function dayLabel(d){
 function daySheet(id,preset){
   const r=findRec(id);if(!r)return;
   const v=visits[id],ev=id.split('|')[0];
-  let res=v&&v.building?'building':v&&v.res||'',next=v&&v.next||'',touched=false;
-  const pickRes=k=>{res=k;next=DAY_PLUS[k]?addDays(DAY_PLUS[k]):'';touched=true};
+  const was=v&&v.building?'building':v&&v.res||'',next0=v&&v.next||'',memo0=v&&v.memo||'';
+  // 다시 갈 날이 오늘이거나 지난 곳(날짜 없는 곳은 다른 날 남긴 결과)은 고르지 않은 채로 열고, 지난 결과는 글로만
+  const stale=!!v&&(next0?dayNo(next0)<=dayNo(ymdOf(new Date())):!!(was&&v.vat&&ymdOf(new Date(v.vat))<ymdOf(new Date())));
+  let res=stale?'':was,next=next0,touched=false;
+  const pickRes=k=>{if(stale&&!k){res='';next=next0;touched=false;return}res=k;next=DAY_PLUS[k]?addDays(DAY_PLUS[k]):'';touched=true};
   if(preset&&preset!==res)pickRes(preset);
   const n=ev==='opened'?daysSince(r.open):null;
   const sub=[ev==='opened'?(n>0?`인허가 ${n}일째`:`인허가 ${md(r.open)}`):`폐업 ${md(r.close)}`,r.type||r.kind,shortAddr(r)].filter(Boolean).join(' · ');
   const old=$('sheet');if(old)old.remove();
   const w=document.createElement('div');w.id='sheet';
-  w.innerHTML=`<div class="day" role="dialog" aria-modal="true" aria-label="다녀온 결과"><h3>${esc(r.name)}</h3><p class="sub">${esc(sub)}</p><h4>가 보니 어땠나요</h4><div class="dchips">${DAY_RES.map(([k,t])=>`<button type="button" data-r="${k}">${t}</button>`).join('')}</div><div class="ddate"><div><small>다시 갈 날</small><b id="dayTxt"></b></div><label class="pickday">날짜 바꾸기<input type="date" id="dayIn" aria-label="다시 갈 날짜 바꾸기"></label></div><textarea class="memo" rows="1" maxlength="200" placeholder="메모 (예: 간판 달면 다시)" aria-label="메모">${esc(v&&v.memo||'')}</textarea><p class="note">개인 이름·전화번호는 적지 마세요. 이 기기에만 저장돼요.</p><div class="dsave"><button type="button" data-k="x">닫기</button><button type="button" data-k="ok">저장</button></div></div>`;
+  w.innerHTML=`<div class="day" role="dialog" aria-modal="true" aria-label="다녀온 결과"><h3>${esc(r.name)}</h3><p class="sub">${esc(sub)}</p><h4>가 보니 어땠나요${stale&&was?` <span class="was">지난번 ${was==='building'?'공사 중':RES[was]}</span>`:''}</h4><div class="dchips">${DAY_RES.map(([k,t])=>`<button type="button" data-r="${k}">${t}</button>`).join('')}</div><div class="ddate"><div><small>다시 갈 날</small><b id="dayTxt"></b></div><label class="pickday">날짜 바꾸기<input type="date" id="dayIn" aria-label="다시 갈 날짜 바꾸기"></label></div><textarea class="memo" rows="1" maxlength="200" placeholder="메모 (예: 간판 달면 다시)" aria-label="메모">${esc(v&&v.memo||'')}</textarea><p class="note">개인 이름·전화번호는 적지 마세요. 이 기기에만 저장돼요.</p><div class="dsave"><button type="button" data-k="x">닫기</button><button type="button" data-k="ok">저장</button></div></div>`;
   document.body.appendChild(w);
   const inp=w.querySelector('#dayIn'),iso=d=>d?`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6)}`:'';
-  const draw=()=>{w.querySelectorAll('[data-r]').forEach(b=>{const on=b.dataset.r===res;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});w.querySelector('#dayTxt').textContent=dayLabel(next);inp.min=iso(ymdOf(new Date()));inp.value=iso(next)};
+  const ready=()=>{w.querySelector('[data-k=ok]').disabled=stale&&!touched&&next===next0&&w.querySelector('.memo').value===memo0};
+  const draw=()=>{w.querySelectorAll('[data-r]').forEach(b=>{const on=b.dataset.r===res;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});w.querySelector('#dayTxt').textContent=dayLabel(next);inp.min=iso(ymdOf(new Date()));inp.value=iso(next);ready()};
   draw();
+  w.querySelector('.memo').oninput=ready;
   inp.onclick=()=>{try{inp.showPicker()}catch(e){}};
   inp.onchange=()=>{next=n8(inp.value);draw()};
   w.onclick=e=>{
@@ -872,9 +881,9 @@ function daySheet(id,preset){
       else{y.res=res;y.done=!!res&&res!=='revisit';y.vat=res?Date.now():0}
     }
     y.memo=memo;
-    if(touched||next!==(before&&before.next||''))setPlan(id,r,{next,building:res==='building'});
+    if(touched)setPlan(id,r,{next,building:res==='building'});else if(next!==next0)setPlan(id,r,{next});
     persist();render();
-    toast(y.next?`저장했어요. 다시 갈 날 ${md(y.next)}`:'저장했어요',()=>{if(before)visits[id]=before;else delete visits[id];persist();render()});
+    toast(stale&&!touched&&next===next0?'메모를 저장했어요':y.next?`저장했어요. 다시 갈 날 ${md(y.next)}`:'저장했어요',()=>{if(before)visits[id]=before;else delete visits[id];persist();render()});
   };
 }
 function visitList(){
