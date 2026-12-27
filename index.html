@@ -848,8 +848,8 @@ function daySheet(id,preset){
   const r=findRec(id);if(!r)return;
   const v=visits[id],ev=id.split('|')[0];
   const was=v&&v.building?'building':v&&v.res||'',next0=v&&v.next||'',memo0=v&&v.memo||'';
-  // 다시 갈 날이 오늘이거나 지난 곳(날짜 없는 곳은 다른 날 남긴 결과)은 고르지 않은 채로 열고, 지난 결과는 글로만
-  const stale=!!v&&(next0?dayNo(next0)<=dayNo(ymdOf(new Date())):!!(was&&v.vat&&ymdOf(new Date(v.vat))<ymdOf(new Date())));
+  // 오늘 남긴 결과가 아니거나 다시 갈 날이 오늘·지난 곳은 고르지 않은 채로 열고, 지난 결과는 글로만
+  const now=ymdOf(new Date()),stale=!!v&&(!!(next0&&dayNo(next0)<=dayNo(now))||!!(was&&!(v.vat&&ymdOf(new Date(v.vat))===now)));
   let res=stale?'':was,next=next0,touched=false;
   const pickRes=k=>{if(stale&&!k){res='';next=next0;touched=false;return}res=k;next=DAY_PLUS[k]?addDays(DAY_PLUS[k]):'';touched=true};
   if(preset&&preset!==res)pickRes(preset);
