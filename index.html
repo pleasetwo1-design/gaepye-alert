@@ -500,6 +500,7 @@ function kwRule(k){
   const base=k.replace(/\s/g,'').replace(/(렌탈|렌털|리스|임대|임차)$/,''),p=Object.keys(PRODUCT).find(x=>base.includes(x));
   let f,guess=true;
   if(Object.hasOwn(SHOP,k)){f=SHOP[k];guess=false}
+  else if([...DATA.opened,...DATA.closed].some(r=>r.kind===k)){f=r=>r.kind===k||r.type===k||String(r.name||'').includes(k);guess=false}   // 업종 이름 그대로면 일부만 겹치는 업종(미용업↔동물미용업)은 뺌
   else if(p)f=PRODUCT[p];
   else if(!base)f=allRent;
   else if(Object.hasOwn(VEG,base)){const t=types(...VEG[base]);f=r=>t(r)||MEAL.includes(r.kind)}
