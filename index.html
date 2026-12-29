@@ -1237,7 +1237,7 @@ function renderDetail(){
 // PC: 지금 가게 다음 차례를 아래에 이어 보여 줌
 function nextRows(el,id){
   const isV=st.tab==='visit',L=isV?curList.filter(y=>!y._done):curList,key=y=>isV?y._id:rid(y,st.tab);
-  const i=L.findIndex(y=>key(y)===id),next=i<0?[]:L.slice(i+1,i+31);
+  const i=L.findIndex(y=>key(y)===id),next=i<0&&!isV?[]:L.slice(i+1,i+31);   // 방문 탭: 다녀온 가게(차례에서 빠짐)를 보는 중이면 남은 곳을 1번부터
   if(!next.length)return;
   const box=document.createElement('div');box.className='dnext';
   box.innerHTML='<h3>다음 가게</h3>'+next.map((y,k)=>`<button type="button"><span class="n">${i+2+k}</span><span class="t"><b>${esc(y.name)}</b><small>${esc(y.addr)}</small></span><em aria-hidden="true">›</em></button>`).join('');
