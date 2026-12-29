@@ -498,7 +498,7 @@ const fcMemo=new Map();
 function isFc(r){
   const raw=String(r.name||'');let v=fcMemo.get(raw);
   if(v===undefined){const n=raw.replace(/\([^)]*\)|주식회사|㈜|\s/g,'').toLowerCase();
-    v=FC.some(b=>n.startsWith(b)&&(n===b||n.endsWith('점'))&&!(/[a-z]$/.test(b)&&/^[a-z]/.test(n.slice(b.length))));fcMemo.set(raw,v)}
+    v=FC.some(b=>n.startsWith(b)&&(n===b||n.endsWith('점')||/점\s*\)\s*$/.test(raw))&&!(/[a-z]$/.test(b)&&/^[a-z]/.test(n.slice(b.length))));fcMemo.set(raw,v)}
   return v;
 }
 const SHOW_TEL=false;   // 전화번호 공개 스위치. 기본 숨김(법무 검토 전). 다시 켜려면 true
@@ -783,6 +783,14 @@ function render(){
 }
 // 메모 안내(법무 12/29 답 그대로, 담당자 칸은 없어 '담당자 정보' 말은 뺌)
 const MEMO_NOTE='이 기기에만 저장돼요 <button type="button" class="mi" aria-label="메모 안내" aria-expanded="false" onclick="const t=this.nextElementSibling;t.hidden=!t.hidden;this.setAttribute(\'aria-expanded\',!t.hidden)">ⓘ</button><span hidden><br>담당자 이름과 전화번호는 상대가 알려 준 것만 적어 주세요. 주민등록번호와 계좌번호는 적지 마세요. 브라우저 기록을 지우거나 휴대폰을 바꾸면 사라집니다. 엑셀로 받은 파일에는 메모가 들어갑니다.</span>';
+// 메모 칸을 다 비웠을 때: 지난 방문에 적은 글(이름·번호 포함)이 안 보이는 채 남지 않게 물음. 방문 날짜·결과는 남김
+async function askOldMemo(id){
+  const v=visits[id];if(!v||(v.memo||'').trim()||!logOf(v).some(e=>e.memo.trim()))return;
+  if(!(await ask('지난 방문에 적은 메모도 모두 지울까요? 방문 날짜와 결과는 남아요.','모두 지우기','그대로 두기')))return;
+  const y=visits[id];if(!y)return;
+  // 결과 없이 메모만 있던 날은 '다녀간 날'로 남김
+  y.log=logOf(y).map(e=>({...e,memo:''}));if(!y.log.length)delete y.log;persist();render();toast('메모를 지웠어요');
+}
 const RES={met:'만남',absent:'부재',revisit:'재방문'};
 function visitCountText(){const n=Object.values(visits).filter(v=>v.res==='revisit').length;return`담은 ${Object.keys(visits).length}곳 · 오늘 방문 ${todayVisits()}${n?` · 재방문 ${n}`:''}`}
 function visitCount(){if(st.tab==='visit')$('cnt').textContent=visitCountText()}
@@ -836,7 +844,7 @@ function bindCards(){
     const id=c.dataset.id;
     c.querySelectorAll('[data-act]').forEach(b=>{
       const a=b.dataset.act;
-      if(a==='memo'){b.oninput=()=>{if(visits[id]){writeMemo(visits[id],b.value);persist();visitCount()}};return}
+      if(a==='memo'){b.oninput=()=>{if(visits[id]){writeMemo(visits[id],b.value);persist();visitCount()}};b.onchange=()=>askOldMemo(id);return}
       b.onclick=()=>{
         const r=findRec(id);if(!r)return;
         if(a==='pick')togglePick(id,r);
@@ -1027,6 +1035,7 @@ function daySheet(id,preset){
     if(touched)setPlan(id,r,{next,building:res==='building'});else if(next!==next0)setPlan(id,r,{next});
     persist();render();
     toast(stale&&!touched&&next===next0?'메모를 저장했어요':y.next?`저장했어요. 다시 갈 날 ${md(y.next)}`:'저장했어요',()=>{if(before)visits[id]=before;else delete visits[id];persist();render()});
+    if(memo0&&!memo.trim())askOldMemo(id);
   };
 }
 function visitList(){
@@ -1326,7 +1335,7 @@ function renderDetail(){
     if(a==='ins')sheetMenu('<p>업종·층·면적으로 짐작한 것입니다. 다른 의무보험 대상이면 해당하지 않을 수 있습니다.</p>',()=>{});
     if(a==='info')sheetMenu(`<p class="about">${$('infoBox').textContent}<br>자료: 행정안전부 인허가 정보(공공데이터포털). 곳간링크가 만든 민간 서비스이며 정부 기관과 관계없습니다.</p>`,()=>{});
   });
-  const m=el.querySelector('.memo');if(m)m.oninput=()=>{if(keep()){const p=el.querySelector('[data-a=pick]');p.textContent='★ 담음';p.classList.add('on');$('nV').textContent=Object.keys(visits).length;toast('담았습니다')}writeMemo(visits[id],m.value);persist()};
+  const m=el.querySelector('.memo');if(m)m.oninput=()=>{if(keep()){const p=el.querySelector('[data-a=pick]');p.textContent='★ 담음';p.classList.add('on');$('nV').textContent=Object.keys(visits).length;toast('담았습니다')}writeMemo(visits[id],m.value);persist()};if(m)m.onchange=()=>askOldMemo(id);
   applySnap();
 }
 // PC: 지금 가게 다음 차례를 아래에 이어 보여 줌
