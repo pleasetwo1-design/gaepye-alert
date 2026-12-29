@@ -16,8 +16,8 @@
 <link rel="apple-touch-icon" href="icons/apple-180.png">
 <script>addEventListener('load',function(){var s=document.createElement('script');s.src='https://gotganlink.com/count.js';s.setAttribute('data-app','radar');s.setAttribute('data-use','#mapHint button,[data-act=pick],[data-a=pick],[data-a=more],.wc a,.day [data-k=ok]');document.head.appendChild(s)})</script>
 <style>
-/* 테두리·구분선 굵기는 여기 한 곳 */
-:root{--bw:2px}
+/* 테두리·구분선 굵기는 여기 한 곳. --bw 굵은 선, --bw2 가는 선 */
+:root{--bw:1.5px;--bw2:1px}
 :root{color-scheme:light;--y:#D5E9DA;--k:#12452B;--bg:#FDFDFE;--card:#fff;--ink:#12452B;--sub:#555;--line:#ddd;--open:#12452B;--openbg:#FDEBD6;--close:#B4442F;--closebg:#fbeae6;--star:#8A4B12;--starbg:#FDEBD6;--accent:#12452B;--top:56px;--sheet:320px}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -81,9 +81,9 @@ select{width:100%;min-height:48px;font-size:15px;padding:0 10px;border:var(--bw)
 .foldclose{width:100%;min-height:44px;border:0;background:none;font-weight:800;text-decoration:underline;cursor:pointer}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;border:var(--bw) solid var(--k);background:#fff;border-radius:999px;padding:6px 16px;font-size:14px;font-weight:800;cursor:pointer;text-decoration:none}
 .btn.solid{background:var(--y)}
-.card{display:grid;grid-template-columns:1fr 44px;gap:0 4px;padding:10px 8px 10px 16px;border-bottom:var(--bw) solid var(--k);cursor:pointer}
+.card{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:0 4px;padding:10px 8px 10px 16px;border-bottom:var(--bw) solid var(--k);cursor:pointer}
 .card.done{opacity:.6}
-.name{font-weight:800;font-size:20px;line-height:1.3;word-break:keep-all}
+.name{font-weight:800;font-size:20px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
 .new{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--close);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:3px}
 .meta{font-size:13px;color:var(--sub);margin-top:2px}
 .d{display:inline-block;font-weight:800;margin-right:6px;color:var(--k)}
@@ -101,7 +101,6 @@ select{width:100%;min-height:48px;font-size:15px;padding:0 10px;border:var(--bw)
 .empty .btn{margin-top:12px;color:var(--k)}
 .foot{font-size:12px;color:var(--sub);padding:12px 16px 0;line-height:1.6}
 .foot button{min-width:44px;min-height:44px;border:0;background:transparent;font-size:16px;cursor:pointer;vertical-align:middle;color:var(--k)}
-.sample{background:#FDEBD6;border-bottom:1px solid #F9D2A8;color:#6B3A0E;font-size:12.5px;padding:7px 16px;margin:0}
 .more{display:flex;width:calc(100% - 32px);margin:12px 16px 0}
 #detail{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
 .dh{background:var(--y);padding:0 16px 12px;border-bottom:var(--bw) solid var(--k)}
@@ -110,7 +109,7 @@ select{width:100%;min-height:48px;font-size:15px;padding:0 10px;border:var(--bw)
 .num{flex:none;width:40px;height:40px;border-radius:50%;background:var(--k);color:var(--y);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800}
 .dh .name{font-size:24px}.dsub{font-size:15px;font-weight:700;margin-top:4px}
 .dsub .closed{color:var(--close)}
-.drow{margin:0 16px;padding:12px 0;border-bottom:calc(var(--bw)*.5) solid var(--k);display:flex;gap:12px;align-items:center;font-size:15px;font-weight:600;word-break:keep-all}
+.drow{margin:0 16px;padding:12px 0;border-bottom:1px solid var(--k);display:flex;gap:12px;align-items:center;font-size:15px;font-weight:600;word-break:keep-all}
 .drow>span{flex:1;min-width:0}
 .drow button{flex:none;width:44px;height:44px;margin:-10px 0;border:0;background:none;font-size:18px;cursor:pointer}
 .dbtns{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 0}
@@ -129,9 +128,9 @@ select{width:100%;min-height:48px;font-size:15px;padding:0 10px;border:var(--bw)
 #kwIn{width:100%;min-height:48px;font-size:16px;padding:0 12px;border:var(--bw) solid var(--k);border-radius:12px;margin-bottom:12px}
 #sheet{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:60}
 #sheet>div,#sheet>form{background:#fff;width:100%;max-width:520px;max-height:92dvh;overflow:auto;border:var(--bw) solid var(--k);border-bottom:0;border-radius:24px 24px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
-#sheet .menu a,#sheet .menu button.m{padding:0;display:flex;align-items:center;width:100%;min-height:48px;border:0;border-top:calc(var(--bw)*.5) solid var(--k);background:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;text-align:left;cursor:pointer}
+#sheet .menu a,#sheet .menu button.m{padding:0;display:flex;align-items:center;width:100%;min-height:48px;border:0;border-top:1px solid var(--k);background:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;text-align:left;cursor:pointer}
 #sheet .menu p{margin:0 0 6px;font-size:16px;word-break:keep-all}
-#sheet .menu p.about{font-size:12.5px;color:var(--sub);border-top:calc(var(--bw)*.5) solid var(--k);padding-top:10px;margin-top:0}
+#sheet .menu p.about{font-size:12.5px;color:var(--sub);border-top:1px solid var(--k);padding-top:10px;margin-top:0}
 #sheet p{margin:0 0 14px}
 #sheet .row{display:flex;gap:8px}#sheet .row button{flex:1;min-height:48px}
 #fsheet{position:fixed;inset:0;z-index:55}
@@ -169,14 +168,14 @@ select{width:100%;min-height:48px;font-size:15px;padding:0 10px;border:var(--bw)
 }
 /* 원본 그림(design/redesign-1227/gpt1.png) 그대로: 1024폭 치수 × 390/1024 */
 :root{--top:40px}
-header{height:40px;border-bottom:calc(var(--bw)*.75) solid var(--k);grid-template-columns:120px 1fr 120px;padding:0}
+header{height:40px;border-bottom:var(--bw2) solid var(--k);grid-template-columns:120px 1fr 120px;padding:0}
 h1{font-size:24px;font-weight:900;letter-spacing:-.3px}
 #mb,#reload{width:50px;height:38px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .hr{justify-self:end;display:flex;align-items:center}
 #stamp{font-size:10.5px;font-weight:700;white-space:nowrap;padding:0}
 #reload{width:40px;margin-right:2px}
 .tabs{top:9px}
-.tabs .in{width:250px;max-width:none;border:calc(var(--bw)*1.25) solid var(--k);padding:0;height:27px;align-items:stretch}
+.tabs .in{width:250px;max-width:none;border:var(--bw) solid var(--k);padding:0;height:27px;align-items:stretch}
 .tab{min-height:0;font-size:12.5px;font-weight:800;position:relative;flex-wrap:nowrap}
 .tab::after{content:"";position:absolute;left:0;right:0;top:-10px;bottom:-6px}
 .tab b{display:none}
@@ -186,7 +185,7 @@ h1{font-size:24px;font-weight:900;letter-spacing:-.3px}
 #cond::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-10px}
 #cond svg{width:14px;height:14px}
 #cond .chev{width:7px;height:12px}
-#panel{border:calc(var(--bw)*1.5) solid var(--k);border-bottom:0;border-radius:24px 24px 0 0}
+#panel{border:var(--bw) solid var(--k);border-bottom:0;border-radius:24px 24px 0 0}
 .grab{height:22px;align-items:flex-start;padding-top:11px}
 .grab::before{width:35px;height:4.5px}
 #map{bottom:calc(var(--sheet) - 20px)}
@@ -196,7 +195,7 @@ h1{font-size:24px;font-weight:900;letter-spacing:-.3px}
 .num{width:42px;height:42px;font-size:24px;font-weight:900}
 .dh .name{font-size:32px;font-weight:900;line-height:1.15;letter-spacing:-.5px}
 .dsub{font-size:16px;font-weight:700;margin:2px 0 0 53px}
-.drow{margin:0 17px;padding:0;min-height:48px;border-bottom:calc(var(--bw)*.5) solid var(--k);gap:0;font-size:19px;font-weight:800;width:calc(100% - 34px);background:none;border-width:0 0 1px;border-style:solid;text-align:left;cursor:pointer}
+.drow{margin:0 17px;padding:0;min-height:48px;border-bottom:1px solid var(--k);gap:0;font-size:19px;font-weight:800;width:calc(100% - 34px);background:none;border-width:0 0 1px;border-style:solid;text-align:left;cursor:pointer}
 .drow>.ic{flex:none;width:59px;display:flex;justify-content:center;margin-left:-6px}
 .drow>span:last-child{flex:1;min-width:0;line-height:1.3;padding:6px 0}
 .drow.sm{min-height:42px;font-size:17px}
@@ -247,25 +246,25 @@ body.tight #toast{bottom:calc(var(--sheet) - 42px - var(--tall,0px))}
 #week h2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:17px;font-weight:800;margin:0 2px;min-height:26px;color:var(--k)}
 #week h2 button{border:0;background:none;padding:10px 0 10px 12px;margin:-10px 0;font-size:12px;font-weight:500;color:#4d6b5a;cursor:pointer;white-space:nowrap}
 .wl{font-size:12px;font-weight:700;color:#4d6b5a;margin:5px 2px 4px}
-.wc{min-height:68px;border:calc(var(--bw)*.75) solid var(--k);border-radius:14px;background:#fff;display:flex;align-items:center;gap:8px;padding:4px 8px 4px 9px;margin-bottom:5px;cursor:pointer}
+.wc{min-height:68px;border:var(--bw2) solid var(--k);border-radius:14px;background:#fff;display:flex;align-items:center;gap:8px;padding:4px 8px 4px 9px;margin-bottom:5px;cursor:pointer}
 .wn{flex:none;width:24px;height:24px;border-radius:99px;background:var(--k);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800}
 .wt{flex:1;min-width:0;line-height:1.3}
 .wt b,.wt i{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wt b{font-size:14.5px;font-weight:800;color:#111}
+.wt b{font-size:14.5px;font-weight:800;color:#111;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .wt p{margin:2px 0 0;font-size:12px;font-weight:700;display:flex;flex-wrap:wrap;gap:1px 5px;align-items:center}
 .wt em,.wmore em{font-style:normal;background:var(--pick);border-radius:5px;padding:0 5px;color:#111;white-space:nowrap}
 .wt em.late{background:#e8892b}
 .wt i{font-style:normal;font-weight:500;font-size:11px;color:#55665c;margin-top:2px}
 .wbs{display:flex;gap:5px;flex:none}
-.wbs>*{width:50px;height:44px;border:calc(var(--bw)*.75) solid var(--k);border-radius:14px;display:grid;place-items:center;padding:0;font-size:11.5px;font-weight:700;color:#111;background:#fff;text-decoration:none;cursor:pointer}
+.wbs>*{width:50px;height:44px;border:var(--bw2) solid var(--k);border-radius:14px;display:grid;place-items:center;padding:0;font-size:11.5px;font-weight:700;color:#111;background:#fff;text-decoration:none;cursor:pointer}
 .wbs button{background:var(--pick)}
-.wmore{display:flex;width:100%;min-height:44px;border:calc(var(--bw)*.75) dashed var(--k);border-radius:12px;background:none;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;font-size:12px;font-weight:700;cursor:pointer;margin-bottom:5px}
+.wmore{display:flex;width:100%;min-height:44px;border:var(--bw2) dashed var(--k);border-radius:12px;background:none;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;font-size:12px;font-weight:700;cursor:pointer;margin-bottom:5px}
 .wmore em{background:var(--y);color:var(--k);margin-right:6px;padding:1px 6px}
-.wempty{border:calc(var(--bw)*.75) solid var(--k);border-radius:14px;background:var(--y);padding:12px 10px 10px;margin-bottom:6px;word-break:keep-all}
+.wempty{border:var(--bw2) solid var(--k);border-radius:14px;background:var(--y);padding:12px 10px 10px;margin-bottom:6px;word-break:keep-all}
 .wempty b{display:block;font-size:14.5px;font-weight:800;color:#111;margin:0 3px}
 .wempty p{font-size:12px;font-weight:500;margin:3px 3px 0;color:#33493d}
 .wtwo{display:flex;gap:7px;margin-top:10px}
-.wtwo button{flex:1;min-width:0;min-height:44px;border:calc(var(--bw)*.75) solid var(--k);border-radius:12px;background:#fff;font-size:12px;font-weight:700;color:#111;cursor:pointer;padding:2px 4px}
+.wtwo button{flex:1;min-width:0;min-height:44px;border:var(--bw2) solid var(--k);border-radius:12px;background:#fff;font-size:12px;font-weight:700;color:#111;cursor:pointer;padding:2px 4px}
 .wtwo button.on{background:var(--k);color:#fff}
 #weekPane{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--y);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none}
 #weekPane .grab{height:18px;padding-top:7px}
@@ -273,7 +272,7 @@ body.week #grab{display:none}
 #weekPane .wopen{border:0;background:none;font-size:12.5px;font-weight:800;min-height:22px;padding:0;cursor:pointer}
 #weekPane .wfoot{margin:0;font-size:10px;font-weight:500;color:#44564b;line-height:1.3}
 #weekPane .wfoot button{border:0;background:none;padding:2px 8px;margin:-2px 0;font-size:11px;cursor:pointer;color:var(--k)}
-body.week #map{top:calc(100% - var(--sheet) - var(--maph,158px));border-top:calc(var(--bw)*.75) solid var(--k)}
+body.week #map{top:calc(100% - var(--sheet) - var(--maph,158px));border-top:var(--bw2) solid var(--k)}
 body.week #mapLoad{top:auto;bottom:calc(var(--sheet) + 30px)}
 body.week #mapFail{top:auto;bottom:calc(var(--sheet) + 30px)}
 body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
@@ -287,11 +286,11 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
 .day .was{font-weight:500;color:#55665c;margin-left:6px}
 .dsave button:disabled{opacity:.45;cursor:default}
 .dchips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.dchips button{min-height:44px;border:calc(var(--bw)*.75) solid var(--k);border-radius:12px;background:#fff;font-size:12px;font-weight:700;line-height:1.2;color:#111;padding:2px;cursor:pointer}
+.dchips button{min-height:44px;border:var(--bw2) solid var(--k);border-radius:12px;background:#fff;font-size:12px;font-weight:700;line-height:1.2;color:#111;padding:2px;cursor:pointer}
 .dchips button.on{background:var(--k);color:#fff}
-.ddate{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;border:calc(var(--bw)*.75) solid var(--k);border-radius:14px;background:var(--y);padding:4px 6px 4px 14px;margin-top:14px}
+.ddate{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;border:var(--bw2) solid var(--k);border-radius:14px;background:var(--y);padding:4px 6px 4px 14px;margin-top:14px}
 .ddate small{display:block;font-size:11px;font-weight:500;color:#44564b}.ddate b{font-size:16px;font-weight:800;color:#111}
-.ddate .pickday{position:relative;flex:none;min-height:44px;display:grid;place-items:center;padding:0 16px;border:calc(var(--bw)*.75) solid var(--k);border-radius:99px;background:#fff;font-size:12.5px;font-weight:700;color:#111}
+.ddate .pickday{position:relative;flex:none;min-height:44px;display:grid;place-items:center;padding:0 16px;border:var(--bw2) solid var(--k);border-radius:99px;background:#fff;font-size:12.5px;font-weight:700;color:#111}
 .pickday input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
 .day .memo{margin-top:14px;font-size:14px;border:1.5px solid #9db3a5;resize:none}
 #sheet .day .note{font-size:10.5px;font-weight:500;color:#55665c;margin:3px 0 0}
@@ -306,11 +305,15 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
 #mapHint .rgrid #nearHint{grid-column:span 2;background:var(--pick)}
 @media (max-width:340px){#mapHint .rgrid{gap:4px}#mapHint .rgrid button{font-size:11.5px}}
 @media (max-height:600px){#mapHint .rgrid{gap:4px}#mapHint .rgrid button{height:38px}}
+/* 폰: 위 두 단추는 모든 화면에서 같은 너비 */
 @media (max-width:899px){
- body.rgpick .tabs .in,body.rgpick #cond{width:100%;max-width:400px;height:34px}
- body.rgpick .tab,body.rgpick #cond{font-size:13.5px}
- body.rgpick .condrow{top:52px}
+ .tabs .in,#cond{width:100%;max-width:400px;height:34px}
+ .tab,#cond{font-size:13.5px}
+ .condrow{top:52px}
+ #nameNote{top:92px}
+ #week{top:96px}
 }
+#infoBox,#sheet .menu p.about{white-space:pre-line;word-break:keep-all}
 </style>
 </head>
 <body>
@@ -341,7 +344,6 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
       <div class="qrow" id="qrow"><input id="q" type="search" placeholder="상호·주소 검색" aria-label="검색"></div>
     </div>
     <div id="scroll">
-      <div id="sampleNote" class="sample" hidden>지금 보이는 가게는 화면 확인용 <b>예시 자료</b>입니다.</div>
       <div id="foldBox" class="foldbox" hidden>
         <div class="trend" id="trend" hidden></div>
         <div class="stat" id="stat"></div>
@@ -350,7 +352,14 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
       <div id="list"></div>
       <button class="btn more" id="more" hidden>더 보기</button>
       <div class="foot" id="foot">행정안전부 인허가 자료 기준 · 광고 문자·전화 금지 <button id="infoB" aria-expanded="false" aria-label="자세히 보기">ⓘ</button>
-        <div id="infoBox" hidden>신고가 보통 2일 늦게 들어와 최근 날짜 숫자는 다음 날 더 늘어납니다. 인허가 기준이라 실제 개업·폐업일과 다를 수 있습니다. 행사장 임시영업(한시적)은 기본으로 숨깁니다. '같은 자리(추정)'은 주소와 업종이 같은 곳에서 앞뒤 30일 안에 폐업한 다른 상호가 있을 때 자동으로 붙는 표시라 실제와 다를 수 있습니다. 틀린 곳은 가게 화면의 '더보기'에서 '틀린 정보 알리기'를 누르거나 cs@gotganlink.com으로 알려 주세요. 키워드로 고른 가게는 업종을 보고 추린 것(추정)이라, 그 물건이 필요한지는 자료로 알 수 없습니다. 폐업 예정은 신고된 폐업일이 아직 오지 않은 곳입니다. 수신 동의 없는 광고성 문자·전화는 법으로 제한되니 방문 영업·우편 안내용으로 써 주세요. 방문 리스트와 메모, 고른 업종과 키워드는 이 기기에만 저장됩니다.</div>
+        <div id="infoBox" hidden>신고가 보통 2일 늦게 들어와 최근 날짜 숫자는 다음 날 더 늘어납니다. 인허가 기준이라 실제 개업·폐업일과 다를 수 있습니다.
+행사장 임시영업(한시적)은 기본으로 숨깁니다.
+'같은 자리(추정)'은 주소와 업종이 같은 곳에서 앞뒤 30일 안에 폐업한 다른 상호가 있을 때 자동으로 붙는 표시라 실제와 다를 수 있습니다.
+틀린 곳은 가게 화면의 '더보기'에서 '틀린 정보 알리기'를 누르거나 cs@gotganlink.com으로 알려 주세요.
+키워드로 고른 가게는 업종을 보고 추린 것(추정)이라, 그 물건이 필요한지는 자료로 알 수 없습니다.
+폐업 예정은 신고된 폐업일이 아직 오지 않은 곳입니다.
+수신 동의 없는 광고성 문자·전화는 법으로 제한되니 방문 영업·우편 안내용으로 써 주세요.
+방문 리스트와 메모, 고른 업종과 키워드는 이 기기에만 저장됩니다.</div>
         <div>자료: 행정안전부 인허가 정보(공공데이터포털)</div>
         <div>곳간링크가 만든 민간 서비스이며 정부 기관과 관계없습니다.</div>
       </div>
@@ -421,24 +430,15 @@ const md=d=>{d=n8(d);return d.length===8?`${+d.slice(4,6)}/${+d.slice(6)}`:''};
 const ymdOf=dt=>`${dt.getFullYear()}${String(dt.getMonth()+1).padStart(2,'0')}${String(dt.getDate()).padStart(2,'0')}`;
 const rid=(r,ev)=>(ev||'')+'|'+(r.id||r.name+'|'+r.addr);
 
-// ---------- 예시 자료 (실제 자료가 없을 때만) ----------
-function sampleData(){
-  const T=new Date(),ymd=d=>{const t=new Date(T);t.setDate(t.getDate()-d);return ymdOf(t)};
-  const S=[["서울특별시","서울특별시 마포구","일반음식점","한식",37.556,126.922],["서울특별시","서울특별시 강남구","휴게음식점(카페)","커피숍",37.498,127.028],["경기도","경기도 수원시","일반음식점","분식",37.263,127.028],["충청남도","충청남도 천안시","일반음식점","한식",36.815,127.114],["부산광역시","부산광역시 해운대구","일반음식점","횟집",35.163,129.163],["대전광역시","대전광역시 유성구","휴게음식점(카페)","커피숍",36.362,127.356]];
-  const mk=(n,o)=>Array.from({length:n},(_,i)=>{const s=S[i%S.length],d=ymd(1+(i%6));return{kind:s[2],name:`예시${o?'개업':'폐업'}가게 ${i+1}`,type:s[3],addr:`${s[1]} 예시로 ${10+i}`,sido:s[0],sigungu:s[1],tel:i%4?'':'02-000-0000',open:o?d:'20190101',close:o?'':d,lat:s[4]+(i%5)*.004,lon:s[5]+(i%3)*.004,area:i%2?'':'45',seen:ymd(i%3)}});
-  return{sample:true,today:ymd(0),fetchedAt:new Date().toISOString(),opened:mk(30,true),closed:mk(18,false)};
-}
-
 const NAME_UNTIL='20270110';   // 이름이 바뀐 안내를 보여 주는 마지막 날(배포일 + 14일로 맞출 것)
 const SHOW_TEL=false;   // 전화번호 공개 스위치. 기본 숨김(법무 검토 전). 다시 켜려면 true
 async function getJSON(u){try{const r=await fetch(u,{cache:'no-cache'});if(r.ok){const j=await r.json();if(!SHOW_TEL&&j){for(const k of['opened','closed'])if(Array.isArray(j[k]))j[k].forEach(x=>{x.tel=''})}return j}}catch(e){}return null}
 async function load(){
   DATA=await getJSON('data/latest.json');
-  if(!DATA||!DATA.opened)DATA=sampleData();
+  if(!DATA||!DATA.opened)DATA={loadError:true,sample:true,opened:[],closed:[]};   // 못 받으면 가짜 가게를 보여 주지 않음(sample: 동향·30일 등 건너뜀)
   today=DATA.today||ymdOf(new Date());
-  $('sampleNote').hidden=!DATA.sample;
   const f=DATA.fetchedAt?new Date(DATA.fetchedAt):null;
-  $('stamp').textContent=DATA.sample?'예시 자료':(f?`${f.getMonth()+1}/${f.getDate()} ${f.getHours()}시 갱신`:'');
+  $('stamp').textContent=DATA.sample?'':(f?`${f.getMonth()+1}/${f.getDate()} ${f.getHours()}시 갱신`:'');
   DATA.fetchedYmd=f?ymdOf(f):today;
 
   if(!DATA.sample&&lastSeen!==DATA.fetchedYmd){seenPrev=lastSeen;lastSeen=DATA.fetchedYmd;persist()}
@@ -671,7 +671,7 @@ function render(){
   renderBanner(isV);renderRange();
   renderStat(isV?[]:list);
   const telN=list.filter(r=>r.tel).length;
-  $('cnt').textContent=loading?'30일 자료 불러오는 중…':isV?`담은 ${list.length}곳 · 오늘 방문 ${todayVisits()}${(()=>{const n=Object.values(visits).filter(v=>v.res==='revisit').length;return n?` · 재방문 ${n}`:''})()}`:`${list.length.toLocaleString()}곳${SHOW_TEL&&list.length?` · 전화 ${Math.round(telN/list.length*100)}%`:''}`;
+  $('cnt').textContent=DATA.loadError&&!isV?'자료 없음':loading?'30일 자료 불러오는 중…':isV?`담은 ${list.length}곳 · 오늘 방문 ${todayVisits()}${(()=>{const n=Object.values(visits).filter(v=>v.res==='revisit').length;return n?` · 재방문 ${n}`:''})()}`:`${list.length.toLocaleString()}곳${SHOW_TEL&&list.length?` · 전화 ${Math.round(telN/list.length*100)}%`:''}`;
   $('sortNew').classList.toggle('on',!st.near);
   renderCond(isV);
   setWeek();
@@ -688,6 +688,7 @@ function render(){
 const RES={met:'만남',absent:'부재',revisit:'재방문'};
 function todayVisits(){const d=ymdOf(new Date());return Object.values(visits).filter(v=>v.vat&&ymdOf(new Date(v.vat))===d).length}
 function emptyMsg(isV){
+  if(DATA.loadError&&!isV)return'<div class="empty">자료를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.<br><button type="button" class="btn" onclick="location.reload()">다시 불러오기</button></div>';
   if(isV)return'<div class="empty">아직 담은 곳이 없어요.<br>개업·폐업 목록에서 <b>☆ 담기</b>를 누르면<br>오늘 들를 곳을 여기 모아 동선으로 볼 수 있어요.</div>';
   return`<div class="empty">조건에 맞는 가게가 없어요.${kwSel().length?'<br>위에서 내 조건에서 다른 키워드를 고르거나 빼 보세요. 지역은 내 조건에서 고를 수 있어요.':''}${st.days<7?'<br>기간을 7일로 늘려 보세요.':''}${st.onlyNew?'<br>NEW만 보기를 끄면 전체가 보여요.':''}${st.same&&st.tab==='opened'?'<br>\'같은 자리 새 가게(추정)만\'을 끄면 전체가 보여요.':''}<br><button type="button" class="btn" data-widen>조건 넓히기</button></div>`;
 }
@@ -1030,7 +1031,7 @@ function renderMap(list,isV){
   const sel=detailId?findRec(detailId):null;
   const pins=isV||!!st.sido||!!(st.near&&here)||!!(sel&&sel.lat!=null);
   if(hadPins!==pins){hadPins=pins;if(!detailId)setSnap('mid')}
-  $('mapHint').hidden=pins||!!detailId;
+  $('mapHint').hidden=pins||!!detailId||!!DATA.loadError;
   if(!detailId)applySnap();
   $('map').hidden=!pins;$('mapn').textContent='';
   if(!pins){$('mapFail').hidden=true;$('mapLoad').hidden=true;return}
