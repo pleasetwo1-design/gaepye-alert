@@ -307,9 +307,9 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
 @media (max-width:340px){#mapHint .rgrid{gap:4px}#mapHint .rgrid button{font-size:11.5px}}
 @media (max-height:600px){#mapHint .rgrid{gap:4px}#mapHint .rgrid button{height:38px}}
 @media (max-width:899px){
- body.pick .tabs .in,body.pick #cond{width:100%;max-width:400px;height:34px}
- body.pick .tab,body.pick #cond{font-size:13.5px}
- body.pick .condrow{top:52px}
+ body.rgpick .tabs .in,body.rgpick #cond{width:100%;max-width:400px;height:34px}
+ body.rgpick .tab,body.rgpick #cond{font-size:13.5px}
+ body.rgpick .condrow{top:52px}
 }
 </style>
 </head>
@@ -1123,7 +1123,7 @@ function applySnap(){
   else if(detailId){const d=$('detail');h=Math.min(snapPx('full'),[...d.children].reduce((a,c)=>a+c.offsetHeight,0)+27)}
   // 지역 고르기 전: 목록 판은 지역 단추 바로 아래에서 시작
   const hint=$('mapHint'),pick=!detailId&&!hint.hidden&&!isDesk();
-  document.body.classList.toggle('pick',pick);
+  document.body.classList.toggle('rgpick',pick);
   if(pick&&snap!=='full'){const note=$('nameNote'),H=$('stage').clientHeight,top=note.hidden?96:note.offsetTop+note.offsetHeight+6;
     hint.style.top=top+'px';const room=Math.max(150,H-top-hint.offsetHeight-10);h=snap==='low'?Math.min(h,room):room}
   else if(!pick)hint.style.top='';
