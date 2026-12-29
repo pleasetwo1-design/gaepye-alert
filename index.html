@@ -313,6 +313,7 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
  #nameNote{top:92px}
  #week{top:96px}
 }
+@media (min-width:900px){#mapHint{left:452px}}
 #infoBox,#sheet .menu p.about{white-space:pre-line;word-break:keep-all}
 </style>
 </head>
@@ -548,6 +549,7 @@ function addKw(){
   $('kwIn').focus();
 }
 function fillSelects(){
+  if(DATA.loadError)return;   // 자료가 없을 때 저장해 둔 지역·업태를 비우지 않음
   const all=[...DATA.opened,...DATA.closed];
   const sd=$('sido');sd.length=1;uniq([...(DATA.sidoFiles||[]),...all.map(r=>r.sido)]).forEach(v=>sd.add(new Option(v,v)));sd.value=st.sido;if(sd.value!==st.sido)st.sido='';
   const kd=$('kind');kd.length=1;kd.querySelectorAll('optgroup').forEach(o=>o.remove());
@@ -567,6 +569,7 @@ function fillRegions(){
 }
 function pickSido(v){$('sido').value=v;wantList=false;$('sido').onchange()}
 function fillSub(){
+  if(DATA.loadError)return;
   const all=[...source('opened'),...source('closed')].filter(r=>!st.sido||r.sido===st.sido);
   const s=$('sgg');s.length=1;uniq(all.map(sggOf)).forEach(v=>s.add(new Option(v.replace(st.sido+' ',''),v)));if(![...s.options].some(o=>o.value===st.sgg))st.sgg='';s.value=st.sgg;
   const cnt={};all.filter(r=>!st.kind||r.kind===st.kind).forEach(r=>{if(r.type)cnt[r.type]=(cnt[r.type]||0)+1});
@@ -925,7 +928,7 @@ function visitList(){
 function setWeek(){
   // 개업 탭에서 지역을 골랐으면 첫 화면은 '이번 주 갈 곳'
   if(seenKey!==lastKey&&detailId){seenKey=lastKey;hideDetail()}
-  const on=weekOn(),was=document.body.classList.contains('week');
+  const on=!DATA.loadError&&weekOn(),was=document.body.classList.contains('week');
   document.body.classList.toggle('week',on);
   document.body.style.setProperty('--maph',Math.round(Math.min(158,Math.max(96,innerHeight*.2)))+'px');
   if(on!==was){if(!on&&!detailId)$('listPane').style.display='contents';applySnap()}
