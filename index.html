@@ -978,12 +978,14 @@ function renderStat(list){
   $('stat').innerHTML=Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,9).map(([k,v])=>`<button data-k="${esc(k)}">${esc(st.sido?k.replace(st.sido+' ',''):k)}<b>${v.toLocaleString()}</b></button>`).join('');
   document.querySelectorAll('#stat button').forEach(d=>d.onclick=()=>{if(!st.sido){st.sido=d.dataset.k;$('sido').value=st.sido;if(st.days===30)loadSido(st.sido);fillSub()}else{st.sgg=d.dataset.k;$('sgg').value=st.sgg}st.shown=40;render();renderTrend()});
 }
+// 0곳일 때는 셀 때 쓴 기간(시·도의 마지막 날까지)을 그대로 적음
+function emptySpan(from){const t=new Date(+from.slice(0,4),+from.slice(4,6)-1,+from.slice(6));t.setDate(t.getDate()+st.days-1);return st.days>1?`${md(from)}~${md(ymdOf(t))}`:md(from)}
 function renderRange(){
   if(DATA.sample||st.tab==='visit'){$('range').textContent='';$('rangeD').textContent='';return}
   // 실제로 보이는 날짜. 시작은 받아 둔 자료보다 앞서지 않게, 끝은 고른 지역에 오늘까지 들어온 마지막 날(뒤의 폐업 예정일은 뺌)
   const sd=st.days===30&&SIDO[st.sido],since=n8((sd&&sd!=='loading'?sd:DATA).since),ev=st.tab==='closed'?'closed':'opened',cut=cutoffs(ev),key=ev==='opened'?'open':'close';
   let mx='',mn='';source(ev).forEach(r=>{if(st.sido&&r.sido!==st.sido||st.sgg&&sggOf(r)!==st.sgg||!st.temp&&isTemp(r))return;const d=n8(r[key]);if(d<=today&&d>mx)mx=d;if(d>=cut(r.sido)&&d<=today&&(!mn||d<mn))mn=d});
-  const span=ev==='closed'&&st.soon?'폐업 예정':mn&&mx>mn?`${md(mn)}~${md(mx)}`:md(mn||mx||since);
+  const span=ev==='closed'&&st.soon?'폐업 예정':mn&&mx>mn?`${md(mn)}~${md(mx)}`:mn?md(mn):st.sido?emptySpan(cut(st.sido)):md(mx||since);
   const where=st.sgg?st.sgg.replace(st.sido+' ',''):st.sido||'전국';
   $('range').innerHTML=`<button type="button" class="where" aria-label="지역 ${esc(where)}, 내 조건 열기">${esc(where)}</button> · <span class="nw">${span}</span>`;$('range').firstChild.onclick=openF;
   $('rangeD').textContent=span;
