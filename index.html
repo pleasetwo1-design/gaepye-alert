@@ -54,10 +54,13 @@ h1{font-size:20px;font-weight:800;margin:0;text-align:center;white-space:nowrap}
 .grab::before{content:"";width:48px;height:5px;border-radius:3px;background:var(--k)}
 .ph{flex:none;background:var(--y);padding:0 16px 10px;border-bottom:var(--bw) solid var(--k)}
 .sum{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 8px;font-size:13px;font-weight:700;min-height:28px;margin:0}
-.sum #cnt{font-size:20px;font-weight:800}.cl{min-width:0}.nw{white-space:nowrap}
+.sum #cnt{font-size:20px;font-weight:800}.cl{min-width:0;flex:1 1 0}.nw{white-space:nowrap}
 .where{border:0;background:none;padding:12px 6px;margin:-12px -6px;font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#range:not(:empty)::before{content:" · "}
 #mapn{width:100%;font-size:12px;font-weight:600}
 #mapn:empty{display:none}
+.qbtn{flex:none;width:44px;height:40px;display:flex;align-items:center;justify-content:center;border:var(--bw) solid var(--k);border-radius:999px;background:#fff;color:var(--k);cursor:pointer}.qbtn[hidden]{display:none}
+.qbtn.on{background:var(--pick)}
+.qchip{max-width:100%;min-height:40px;margin-top:6px;padding:0 14px;border:var(--bw) solid var(--k);border-radius:999px;background:var(--pick);color:var(--k);font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.qchip[hidden],.qrow[hidden]{display:none}
 .qrow{margin-top:6px}
 .qrow input{width:100%;min-height:44px;font-size:16px;padding:0 16px;border:var(--bw) solid var(--k);border-radius:999px;background:#fff}
 #scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -246,6 +249,11 @@ body.tight #toast{bottom:calc(var(--sheet) - 42px - var(--tall,0px))}
 #week h2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:17px;font-weight:800;margin:0 2px;min-height:26px;color:var(--k)}
 #week h2 button{border:0;background:none;padding:10px 0 10px 12px;margin:-10px 0;font-size:12px;font-weight:500;color:#4d6b5a;cursor:pointer;white-space:nowrap}
 .wl{font-size:12px;font-weight:700;color:#4d6b5a;margin:5px 2px 4px}
+.mi{border:0;background:none;color:inherit;font:inherit;font-size:15px;min-width:36px;min-height:32px;cursor:pointer}
+.fcrow{display:flex;align-items:center;gap:2px;margin:6px 0 0}.fcrow[hidden]{display:none}#week .fcrow{margin:0 0 6px}
+.fcbtn{min-height:40px;padding:0 14px;border:var(--bw) solid var(--k);border-radius:999px;background:#fff;color:var(--k);font-size:14px;font-weight:700;cursor:pointer}
+.fcbtn.on{background:var(--pick);font-weight:800}
+.fci{min-width:40px;min-height:40px;border:0;background:none;color:var(--k);font-size:16px;cursor:pointer}
 .wc{min-height:68px;border:var(--bw2) solid var(--k);border-radius:14px;background:#fff;display:flex;align-items:center;gap:8px;padding:4px 8px 4px 9px;margin-bottom:5px;cursor:pointer}
 .wn{flex:none;width:24px;height:24px;border-radius:99px;background:var(--k);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800}
 .wt{flex:1;min-width:0;line-height:1.3}
@@ -293,6 +301,7 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
 .ddate .pickday{position:relative;flex:none;min-height:44px;display:grid;place-items:center;padding:0 16px;border:var(--bw2) solid var(--k);border-radius:99px;background:#fff;font-size:12.5px;font-weight:700;color:#111}
 .pickday input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
 .day .memo{margin-top:14px;font-size:14px;border:1.5px solid #9db3a5;resize:none}
+#sheet .day .need{font-size:13px;font-weight:700;color:#b3401b;margin:8px 0 0}
 #sheet .day .note{font-size:10.5px;font-weight:500;color:#55665c;margin:3px 0 0}
 .dsave{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:14px}
 .dsave button{min-height:48px;border:var(--bw) solid var(--k);border-radius:99px;font-size:15px;font-weight:800;background:#fff;color:#111;cursor:pointer}
@@ -355,15 +364,17 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
     <button class="tab" data-t="closed">폐업<b id="nC">0</b></button>
     <button class="tab" data-t="visit">★방문<b id="nV">0</b></button>
   </div></div>
-  <div class="over condrow" id="condrow"><button type="button" id="cond"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h14L10 8v7l-4-2V8z" fill="#12452B"/></svg><span id="condTxt">내 조건</span><svg class="chev" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5" fill="none" stroke="#12452B" stroke-width="2"/></svg></button></div>
+  <div class="over condrow" id="condrow"><button type="button" id="cond"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h14L10 8v7l-4-2V8z" fill="#12452B"/></svg><span id="condTxt">새 거래처 조건</span><svg class="chev" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5" fill="none" stroke="#12452B" stroke-width="2"/></svg></button></div>
   <div id="week" hidden></div>
   </main>
 <section id="panel" aria-label="가게 목록">
   <button type="button" class="grab" id="grab" aria-label="목록 높이 바꾸기"></button>
   <div id="listPane" style="display:contents">
     <div class="ph">
-      <div class="sum"><span class="cl"><b id="cnt"></b><span id="range"></span></span><span id="mapn"></span></div>
-      <div class="qrow" id="qrow"><input id="q" type="search" placeholder="상호·주소 검색" aria-label="검색"></div>
+      <div class="sum"><span class="cl"><b id="cnt"></b><span id="range"></span></span><button type="button" class="qbtn" id="qbtn" aria-label="상호·주소 검색" aria-expanded="false" aria-controls="qrow"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><span id="mapn"></span></div>
+      <button type="button" class="qchip" id="qchip" hidden></button>
+      <div class="qrow" id="qrow" hidden><input id="q" type="search" placeholder="상호·주소 검색" aria-label="검색"></div>
+      <div class="fcrow" id="fcrow"></div>
     </div>
     <div id="scroll">
       <div id="foldBox" class="foldbox" hidden>
@@ -390,8 +401,8 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
   <div id="detail" hidden></div>
   <div id="weekPane" hidden><button type="button" class="grab" id="wgrab" aria-label="지도와 전체 목록 보기"></button><button type="button" class="wopen" id="wopen">지도·전체 목록 올려 보기</button><p class="wfoot">행정안전부 인허가 자료 기준 · 광고 문자·전화 금지 <button type="button" id="winfo" aria-label="자세히 보기">ⓘ</button></p></div>
 </section>
-<div id="fsheet" hidden><div id="fdim"></div><section class="fpanel" role="dialog" aria-modal="true" aria-label="내 조건">
-  <div class="fh"><b>내 조건</b><button id="fclose" type="button">닫기</button></div>
+<div id="fsheet" hidden><div id="fdim"></div><section class="fpanel" role="dialog" aria-modal="true" aria-label="새 거래처 조건">
+  <div class="fh"><b>새 거래처 조건</b><button id="fclose" type="button">닫기</button></div>
   <section id="jobBox" class="jobbox" aria-label="내 업종과 키워드">
     <div class="seg2" id="jobs" role="group" aria-label="내 업종"></div>
     <div class="kws" id="kws"></div>
@@ -425,9 +436,36 @@ let saved={};
 function keepRaw(k,raw){try{if(!raw)return;for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n.startsWith(k)&&localStorage.getItem(n)===raw)return}localStorage.setItem(localStorage.getItem(k)===null?k:k+'.'+Date.now(),raw)}catch(_){}}   // 깨진 원본 보관(같은 내용은 한 번만, 먼저 보관한 것은 덮어쓰지 않음)
 try{const raw=localStorage.getItem(KEY);saved=JSON.parse(raw||'{}');if(!saved||typeof saved!=='object'||Array.isArray(saved))throw 0}
 catch(e){try{keepRaw(KEY+'.broken',localStorage.getItem(KEY))}catch(_){}saved={}}   // 읽기 실패 시 원본을 따로 보관(덮어써도 되살릴 수 있게)
-const st=Object.assign({tab:'opened',days:7,sido:'',sgg:'',kind:'',type:'',q:'',tel:false,near:false,onlyNew:false,same:false,soon:false,temp:false,view:'list',shown:40,job:'all',kw:{},amin:'',floor:''},saved.cond||{});
+const st=Object.assign({tab:'opened',days:7,sido:'',sgg:'',kind:'',type:'',q:'',tel:false,near:false,onlyNew:false,same:false,soon:false,temp:false,view:'list',shown:40,job:'all',kw:{},amin:'',floor:'',nofc:false},saved.cond||{});
+st.nofc=st.nofc===true;
 st.shown=40;st.view='list';st.q='';
 let nameHint=saved.nameHint||(saved.cond||saved.visits?0:1);   // 이름이 바뀐 안내. 예전부터 쓰던 기기에만, 닫을 때까지
+// 방문 기록 log: 하루에 한 줄 {at(때, 모르면 0), res, memo}. 지난 날 줄은 고치지 않음. res·vat·memo 는 '가장 최근 값'으로 그대로 둠(예전 판으로 되돌려도 읽힘)
+const dayKey=t=>{const d=new Date(t);return`${d.getFullYear()}${d.getMonth()+1}.${d.getDate()}`};
+const logOf=v=>Array.isArray(v&&v.log)?v.log:[];
+const todayLog=v=>logOf(v).find(e=>e.at&&dayKey(e.at)===dayKey(Date.now()));
+function syncLog(v){   // 예전 기록(한 칸짜리)을 옮기고, 예전 판에서 새로 적은 것도 빠뜨리지 않음
+  const log=logOf(v).filter(e=>e&&typeof e==='object').map(e=>({at:+e.at||0,res:['met','absent','revisit','building'].includes(e.res)?e.res:'',memo:typeof e.memo==='string'?e.memo:''}));
+  const vat=+v.vat||0,res=v.building?'building':v.res||'',memo=(v.memo||'').trim()?v.memo:'';
+  let day=vat?log.find(e=>e.at&&dayKey(e.at)===dayKey(vat)):null;
+  if(vat&&!day)log.push(day={at:vat,res,memo:''});
+  if(memo&&!log.some(e=>e.memo===memo)){if(day&&!day.memo)day.memo=memo;else log.push({at:0,res:'',memo})}
+  if(res&&!vat&&!log.some(e=>e.res===res))log.push({at:0,res,memo:''});
+  if(log.length)v.log=log.sort((a,b)=>a.at-b.at);else delete v.log;
+}
+// 오늘 줄 쓰기. 결과도 새 메모도 없으면 오늘 줄만 뺌
+function logToday(v,res,memo){
+  const t=todayLog(v),log=logOf(v).filter(e=>e!==t);
+  if(res||memo.trim())log.push({at:Date.now(),res,memo});
+  if(log.length)v.log=log;else delete v.log;
+}
+// 메모만 고칠 때(목록·가게 칸). 지난 날에 적은 글은 log 에 남고, 오늘 줄에 새 글이 들어감
+function writeMemo(v,text){
+  v.memo=text;
+  const today_=v.vat&&dayKey(v.vat)===dayKey(Date.now()),t=todayLog(v);
+  const before=logOf(v).filter(e=>e!==t).some(e=>e.memo===text);
+  logToday(v,today_?(v.building?'building':v.res||''):t?t.res:'',before?'':text);
+}
 let visits={};   // id -> {r, memo, done, at, res, vat, next(다시 갈 날짜 YYYYMMDD), nextAt, building(아직 공사 중)}. 줄마다 따로 검사해 잘못된 줄만 빼고 따로 보관
 {const bad={};const src=saved.visits&&typeof saved.visits==='object'&&!Array.isArray(saved.visits)?saved.visits:{};
  for(const id of Object.keys(src)){const v=src[id];
@@ -435,12 +473,13 @@ let visits={};   // id -> {r, memo, done, at, res, vat, next(다시 갈 날짜 Y
    visits[id]={...v,memo:typeof v.memo==='string'?v.memo:'',done:!!v.done,at:+v.at||0};
    if(!['met','absent','revisit'].includes(v.res))delete visits[id].res;if(!+v.vat)delete visits[id].vat;
    if(!/^\d{8}$/.test(v.next||'')){delete visits[id].next;delete visits[id].nextAt}if(v.building!==true)delete visits[id].building;
+   syncLog(visits[id]);
   }else bad[id]=v}
  if(Object.keys(bad).length){try{const k=KEY+'.broken-lines',raw=localStorage.getItem(k);let o={};try{o=JSON.parse(raw||'{}');if(!o||typeof o!=='object'||Array.isArray(o))throw 0}catch(_){keepRaw(KEY+'.broken-old',raw);o={}}localStorage.setItem(k,JSON.stringify({...o,...bad}))}catch(_){}}
  if(!['opened','closed'].includes(st.tab))st.tab='opened'}             // id -> {r, memo, done, at}
 let iosHint=saved.iosHint||0,lastSeen=saved.lastSeen||'',seenPrev=saved.seenPrev||'';  // 마지막으로 본 자료의 수집일, 그 전 수집일
 let DATA=null,STATS=null,SIDO={},here=null,map=null,layer=null,today='';
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({cond:{tab:st.tab==='visit'?'opened':st.tab,days:st.days,sido:st.sido,sgg:st.sgg,kind:st.kind,type:st.type,tel:st.tel,temp:st.temp,job:st.job,kw:st.kw,amin:st.amin,floor:st.floor},visits,lastSeen,seenPrev,iosHint,nameHint}))}catch(e){}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({cond:{tab:st.tab==='visit'?'opened':st.tab,days:st.days,sido:st.sido,sgg:st.sgg,kind:st.kind,type:st.type,tel:st.tel,temp:st.temp,job:st.job,kw:st.kw,amin:st.amin,floor:st.floor,nofc:st.nofc},visits,lastSeen,seenPrev,iosHint,nameHint}))}catch(e){}}
 function toast(m,undo){
   document.body.classList.toggle('tight',innerHeight-$('panel').offsetHeight<(undo?200:175));document.body.style.setProperty('--tall',undo?'20px':'0px');const t=$('toast');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent='되돌리기';b.onclick=()=>{undo();t.classList.remove('show')};t.appendChild(b)}t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),undo?8000:1800)}
 function ask(msg,yes,no){const w=document.createElement('div');w.id='sheet';w.innerHTML=`<div role="dialog" aria-modal="true"><p>${msg}</p><div class="row"><button class="btn" data-k="n">${no}</button><button class="btn solid" data-k="y">${yes}</button></div></div>`;document.body.appendChild(w);return new Promise(ok=>{w.onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k||e.target===w){w.remove();ok(k==='y')}}})}
@@ -453,6 +492,15 @@ const ymdOf=dt=>`${dt.getFullYear()}${String(dt.getMonth()+1).padStart(2,'0')}${
 const rid=(r,ev)=>(ev||'')+'|'+(r.id||r.name+'|'+r.addr);
 
 const NAME_UNTIL='20270110';   // 이름이 바뀐 안내를 보여 주는 마지막 날(배포일 + 14일로 맞출 것)
+// 널리 알려진 프랜차이즈·체인 이름(직접 적은 목록, 직영 포함). 상호가 이 이름으로 시작하고, 이름 그대로거나 '○○점'일 때만 — 개인 가게를 잘못 숨기지 않게 좁게 잡음
+const FC='씨유,cu,지에스25,gs25,세븐일레븐,이마트24,미니스톱,메가커피,메가엠지씨커피,메가mgc커피,컴포즈커피,이디야,우지커피,빽다방,더벤티,매머드커피,매머드익스프레스,백억커피,텐퍼센트커피,투썸플레이스,스타벅스,할리스,파스쿠찌,커피빈,폴바셋,공차,감성커피,하삼동커피,더리터,카페봄봄,설빙,파리바게뜨,파리바게트,뚜레쥬르,던킨,배스킨라빈스,베스킨라빈스,디저트39,요아정,비비큐,bbq,bhc,비에이치씨,교촌치킨,굽네치킨,네네치킨,처갓집양념치킨,페리카나,멕시카나,푸라닭,노랑통닭,자담치킨,60계,가마치통닭,호식이두마리치킨,지코바,또래오래,도미노피자,피자헛,미스터피자,피자스쿨,피자마루,빽보이피자,반올림피자,피자나라치킨공주,7번가피자,파파존스,청년피자,맘스터치,버거킹,맥도날드,롯데리아,kfc,프랭크버거,노브랜드버거,써브웨이,서브웨이,본죽,한솥,두찜,신전떡볶이,동대문엽기떡볶이,청년다방,원할머니보쌈,홍콩반점0410,새마을식당,한신포차,역전우동,역전할머니맥주,투다리,생활맥주,탕화쿵푸마라탕,올리브영,씨제이올리브영,다이소,아성다이소,크린토피아,블루샥,하이오커피,바나프레소,엔제리너스,죽이야기,바르다김선생,다비치안경,쿠우쿠우,텐퍼센트,카페051,만랩커피,커피에반하다,토프레소,삼첩분식,배떡,응급실국물떡볶이,명랑핫도그,이삭토스트,에그드랍,죠스떡볶이,땅스부대찌개,오봉집,크리스피크림,준오헤어,리안헤어,박승철헤어,블루클럽,네이처리퍼블릭,이니스프리,봉수아피자,명륜진사갈비,신일통큰보쌈,육회바른연어,스쿨푸드,채선당,요거프레소,벌툰,코코이찌방야,롯데슈퍼,아웃백스테이크,이마트에브리데이,지에스더프레시,워시엔조이,큰맘할매순대국,만월경,오레시피,커피어때,백채김치찌개'.split(',');
+const fcMemo=new Map();
+function isFc(r){
+  const raw=String(r.name||'');let v=fcMemo.get(raw);
+  if(v===undefined){const n=raw.replace(/\([^)]*\)|주식회사|㈜|\s/g,'').toLowerCase();
+    v=FC.some(b=>n.startsWith(b)&&(n===b||n.endsWith('점'))&&!(/[a-z]$/.test(b)&&/^[a-z]/.test(n.slice(b.length))));fcMemo.set(raw,v)}
+  return v;
+}
 const SHOW_TEL=false;   // 전화번호 공개 스위치. 기본 숨김(법무 검토 전). 다시 켜려면 true
 async function getJSON(u){try{const r=await fetch(u,{cache:'no-cache'});if(r.ok){const j=await r.json();if(!SHOW_TEL&&j){for(const k of['opened','closed'])if(Array.isArray(j[k]))j[k].forEach(x=>{x.tel=''})}return j}}catch(e){}return null}
 async function load(){
@@ -494,6 +542,7 @@ function rowsOf(ev,opt={}){
     if(st.sido&&r.sido!==st.sido)return false;
     if(st.sgg&&sggOf(r)!==st.sgg)return false;
     if(!st.temp&&isTemp(r))return false;
+    if(st.nofc&&!opt.withFc&&isFc(r))return false;
     if(st.kind&&r.kind!==st.kind)return false;
     if(st.type&&r.type!==st.type)return false;
     if(!opt.noJob&&!jobHit(r))return false;
@@ -603,12 +652,17 @@ function fillSub(){
   const t=$('type');t.length=1;Object.entries(cnt).sort((a,b)=>b[1]-a[1]).forEach(([v,n])=>t.add(new Option(`${v} (${n})`,v)));if(![...t.options].some(o=>o.value===st.type))st.type='';t.value=st.type;
 }
 // 같은 날짜 안에서 지역이 한쪽으로 몰리지 않게 번갈아 놓음(전국은 시·도, 시·도를 고르면 시·군·구). 날짜 순서는 그대로
+// 같은 날짜 안에서 업종이 한쪽으로 몰리지 않게 비율대로 고르게 섞음(받은 자료가 업종별로 묶여 있어 음식점만 위에 보이던 것)
+function spreadKinds(a,f=x=>x){
+  const n={},i={};a.forEach(x=>{const k=f(x).kind;n[k]=(n[k]||0)+1});
+  return a.map((x,o)=>{const k=f(x).kind;i[k]=(i[k]||0)+1;return[(i[k]-.5)/n[k],o,x]}).sort((p,q)=>p[0]-q[0]||p[1]-q[1]).map(p=>p[2]);
+}
 function mixRegions(list,key){
   const alt=(rows,f)=>{const g=new Map();rows.forEach(r=>{const k=f(r)||'';if(!g.has(k))g.set(k,[]);g.get(k).push(r)});
     const q=[...g.values()].sort((a,b)=>b.length-a.length),out=[];for(let i=0;out.length<rows.length;i++)q.forEach(a=>{if(i<a.length)out.push(a[i])});return out};
   const days=new Map();list.forEach(r=>{const d=n8(r[key]);if(!days.has(d))days.set(d,[]);days.get(d).push(r)});
   return[...days.keys()].sort((a,b)=>b.localeCompare(a)).flatMap(d=>{
-    const by=alt(days.get(d),sggOf);return st.sido?by:alt(by,r=>r.sido)});
+    const by=alt(days.get(d),sggOf);return spreadKinds(st.sido?by:alt(by,r=>r.sido))});
 }
 function setDays(d){
   if(d===30&&!st.sido){toast('30일은 시도를 먼저 고르면 볼 수 있어요');return}
@@ -626,6 +680,8 @@ function bind(){
   let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=$('q').value;st.shown=40;render()},150)};
   const tg=(id,k)=>{const el=$(id);el.classList.toggle('on',!!st[k]);el.onclick=()=>{st[k]=!st[k];el.classList.toggle('on',st[k]);st.shown=40;render()}};
   tg('telC','tel');tg('newC','onlyNew');tg('sameC','same');tg('soonC','soon');tg('tempC','temp');
+  $('qbtn').onclick=()=>{qOpen=!qOpen;st.q=$('q').value;render();if(qOpen)$('q').focus({preventScroll:true});else $('q').blur()};
+  $('qchip').onclick=clearSearch;
   $('cond').onclick=openF;$('fdim').onclick=closeF;$('fgo').onclick=closeF;$('fclose').onclick=closeF;$('freset').onclick=resetF;$('sortNew').onclick=()=>{if(st.near)locate()};
   window.ggCloseTop=()=>{if(!$('fsheet').hidden){closeF();return true}const sh=$('sheet');if(sh){sh.remove();return true}if(detailId&&!auto){closeDetail();return true}return false};
   $('mb').onclick=moreMenu;
@@ -638,11 +694,19 @@ function bind(){
   $('more').onclick=()=>{st.shown+=40;render()};
   $('infoB').onclick=()=>{const o=$('infoBox').hidden;$('infoBox').hidden=!o;$('infoB').setAttribute('aria-expanded',o)};
 }
+let qOpen=false;
+// 검색칸은 돋보기를 눌렀을 때만. 닫혀 있어도 검색어가 있으면 보이고, 눌러서 바로 지움
+function renderSearch(isV){
+  $('qbtn').hidden=isV;$('qbtn').classList.toggle('on',qOpen||!!st.q);$('qbtn').setAttribute('aria-expanded',qOpen);
+  $('qrow').hidden=isV||!qOpen;$('qchip').hidden=isV||qOpen||!st.q;
+  $('qchip').textContent=`'${st.q.trim().slice(0,14)}${st.q.trim().length>14?'…':''}' 검색 중 · 지우기 ✕`;
+}
+function clearSearch(){st.q='';$('q').value='';st.shown=40;render()}
 function openF(){$('fsheet').hidden=false;document.body.style.overflow='hidden'}
 function closeF(){$('fsheet').hidden=true;document.body.style.overflow=''}
 function resetF(){
-  Object.assign(st,{sido:'',sgg:'',kind:'',type:'',amin:'',floor:'',days:7,near:false,onlyNew:false,same:false,soon:false,temp:false,tel:false,shown:40,job:'all',q:''});
-  for(const j in st.kw)st.kw[j]=[];$('q').value='';
+  Object.assign(st,{sido:'',sgg:'',kind:'',type:'',amin:'',floor:'',days:7,near:false,onlyNew:false,same:false,soon:false,temp:false,tel:false,nofc:false,shown:40,job:'all',q:''});
+  for(const j in st.kw)st.kw[j]=[];$('q').value='';qOpen=false;
   ['sido','sgg','kind','type','amin','floor'].forEach(k=>$(k).value='');fillSub();
   document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('on',+x.dataset.d===7));
   [['newC','onlyNew'],['sameC','same'],['tempC','temp'],['nearC','near'],['telC','tel'],['soonC','soon']].forEach(([i,k])=>$(i).classList.toggle('on',!!st[k]));
@@ -661,7 +725,7 @@ function sheetMenu(inner,onPick){
 function moreMenu(){
   const isV=st.tab==='visit',csvN=isV?visitList().length:rowsOf(st.tab).length,fy=DATA.fetchedYmd||today,csvD=`${+fy.slice(4,6)}/${+fy.slice(6)}`;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-  sheetMenu(`${isDesk()?'':`<button class="m" data-k="list">목록 보기 · ${curList.length.toLocaleString()}곳</button>`}<button class="m" data-k="near">${st.near?'내 주변 보기 끄기':'내 주변 보기'}</button>${isV?'':'<button class="m" data-k="trend">지역 동향·지역별 숫자</button>'}<button class="m" data-k="csv">엑셀로 받기 · 지금 조건 ${csvN.toLocaleString()}곳 · 기준일 ${csvD}</button>${deferred?'<button class="m" data-k="install" id="install">홈 화면에 추가</button>':''}${ios&&!standalone?'<p class="about">아이폰은 아래 <b>공유 버튼 → 홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요.</p>':''}<button class="m" data-k="check">거래 전 확인</button><a href="privacy.html">개인정보 처리방침</a><p class="about">영업하는 사람을 위한 새 가게 소식<br>자료: 행정안전부 인허가 정보(공공데이터포털). 정부 기관과 관계없는 민간 서비스입니다. 실제 개업·폐업일과 다를 수 있습니다.</p>`,k=>{
+  sheetMenu(`${isDesk()?'':`<button class="m" data-k="list">목록 보기 · ${curList.length.toLocaleString()}곳</button>`}<button class="m" data-k="near">${st.near?'내 주변 보기 끄기':'내 주변 보기'}</button>${isV?'':'<button class="m" data-k="trend">지역 동향·지역별 숫자</button>'}<button class="m" data-k="csv">엑셀로 받기 · ${isV?`방문 리스트 ${csvN.toLocaleString()}곳 · 메모 포함`:`지금 조건 ${csvN.toLocaleString()}곳`} · 기준일 ${csvD}</button>${deferred?'<button class="m" data-k="install" id="install">홈 화면에 추가</button>':''}${ios&&!standalone?'<p class="about">아이폰은 아래 <b>공유 버튼 → 홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요.</p>':''}<button class="m" data-k="check">거래 전 확인</button><a href="privacy.html">개인정보 처리방침</a><p class="about">영업하는 사람을 위한 새 가게 소식<br>자료: 행정안전부 인허가 정보(공공데이터포털). 정부 기관과 관계없는 민간 서비스입니다. 실제 개업·폐업일과 다를 수 있습니다.</p>`,k=>{
     if(k==='list')showList('full');
     if(k==='near')locate();
     if(k==='check')sheetMenu('<p>거래 전에 사업자번호로 홈택스에서 휴·폐업 상태를 확인하고, 연체는 신용평가사 조회로 확인하세요.</p><a href="https://www.hometax.go.kr" target="_blank" rel="noopener">홈택스 열기</a>',()=>{});
@@ -688,8 +752,8 @@ function locate(){
 function render(){
   const isV=st.tab==='visit';persist();renderJob(isV);
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===st.tab));
-  $('qrow').hidden=isV;if(isV)$('foldBox').hidden=true;
-  const key=JSON.stringify([st.tab,st.days,st.sido,st.sgg,st.kind,st.type,st.q,st.job,st.kw[st.job],st.onlyNew,st.same,st.soon,st.temp,st.near]);
+  renderSearch(isV);$('fcrow').hidden=isV||!!DATA.loadError;if(isV)$('foldBox').hidden=true;
+  const key=JSON.stringify([st.tab,st.days,st.sido,st.sgg,st.kind,st.type,st.q,st.job,st.kw[st.job],st.onlyNew,st.same,st.soon,st.temp,st.near,st.nofc]);
   if(key!==lastKey){lastKey=key;if($('scroll').scrollTop)$('scroll').scrollTop=0}
   $('soonC').hidden=st.tab!=='closed';$('sameC').hidden=st.tab!=='opened';
   $('nO').textContent=rowsOf('opened',{count:1}).filter(r=>true).length.toLocaleString();
@@ -702,9 +766,10 @@ function render(){
   renderBanner(isV);renderRange();
   renderStat(isV?[]:list);
   const telN=list.filter(r=>r.tel).length;
-  $('cnt').textContent=DATA.loadError&&!isV?'자료 없음':loading?'30일 자료 불러오는 중…':isV?`담은 ${list.length}곳 · 오늘 방문 ${todayVisits()}${(()=>{const n=Object.values(visits).filter(v=>v.res==='revisit').length;return n?` · 재방문 ${n}`:''})()}`:`${list.length.toLocaleString()}곳${SHOW_TEL&&list.length?` · 전화 ${Math.round(telN/list.length*100)}%`:''}`;
+  $('cnt').textContent=DATA.loadError&&!isV?'자료 없음':loading?'30일 자료 불러오는 중…':isV?visitCountText():`${list.length.toLocaleString()}곳${SHOW_TEL&&list.length?` · 전화 ${Math.round(telN/list.length*100)}%`:''}`;
   $('sortNew').classList.toggle('on',!st.near);
   renderCond(isV);
+  if(!isV){$('fcrow').innerHTML=fcBtn(st.tab);bindFc($('fcrow'))}
   setWeek();
   $('foot').hidden=isV&&!Object.keys(visits).length;
   $('list').innerHTML=list.length?list.slice(0,st.shown).map(r=>card(r,isV)).join(''):emptyMsg(isV);
@@ -716,12 +781,25 @@ function render(){
   if(detailId)renderDetail();
   if(DATA)setTimeout(loadFont,300);
 }
+// 메모 안내(법무 12/29 답 그대로, 담당자 칸은 없어 '담당자 정보' 말은 뺌)
+const MEMO_NOTE='이 기기에만 저장돼요 <button type="button" class="mi" aria-label="메모 안내" aria-expanded="false" onclick="const t=this.nextElementSibling;t.hidden=!t.hidden;this.setAttribute(\'aria-expanded\',!t.hidden)">ⓘ</button><span hidden><br>담당자 이름과 전화번호는 상대가 알려 준 것만 적어 주세요. 주민등록번호와 계좌번호는 적지 마세요. 브라우저 기록을 지우거나 휴대폰을 바꾸면 사라집니다. 엑셀로 받은 파일에는 메모가 들어갑니다.</span>';
 const RES={met:'만남',absent:'부재',revisit:'재방문'};
-function todayVisits(){const d=ymdOf(new Date());return Object.values(visits).filter(v=>v.vat&&ymdOf(new Date(v.vat))===d).length}
+function visitCountText(){const n=Object.values(visits).filter(v=>v.res==='revisit').length;return`담은 ${Object.keys(visits).length}곳 · 오늘 방문 ${todayVisits()}${n?` · 재방문 ${n}`:''}`}
+function visitCount(){if(st.tab==='visit')$('cnt').textContent=visitCountText()}
+function todayVisits(){return Object.values(visits).filter(todayLog).length}
+// '프랜차이즈 매장 제외' 단추. 켜져 있으면 지금 조건에서 숨긴 곳 수를 함께 보임
+function fcBtn(tab){
+  const soon=r=>tab==='closed'&&!st.soon&&isSoon(r),n=st.nofc?rowsOf(tab,{withFc:1}).filter(r=>!soon(r)&&isFc(r)).length:0;
+  return`<button type="button" class="fcbtn${st.nofc?' on':''}" data-fc aria-pressed="${st.nofc}">${st.nofc?'✓ ':''}프랜차이즈 매장 제외${st.nofc?` · ${n.toLocaleString()}곳 숨김`:''}</button><button type="button" class="fci" data-fci aria-label="프랜차이즈를 가려내는 방법">ⓘ</button>`;
+}
+function bindFc(el){
+  const b=el.querySelector('[data-fc]');if(b)b.onclick=()=>{st.nofc=!st.nofc;st.shown=40;render()};
+  const i=el.querySelector('[data-fci]');if(i)i.onclick=()=>sheetMenu('<p>널리 알려진 브랜드 이름으로 가려낸 것(추정)이에요. 본사 직영 매장도 함께 숨겨요. 목록에 없는 브랜드는 남아 있을 수 있어요.</p>',()=>{});
+}
 function emptyMsg(isV){
   if(DATA.loadError&&!isV)return'<div class="empty">자료를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.<br><button type="button" class="btn" onclick="location.reload()">다시 불러오기</button></div>';
   if(isV)return'<div class="empty">아직 담은 곳이 없어요.<br>개업·폐업 목록에서 <b>☆ 담기</b>를 누르면<br>오늘 들를 곳을 여기 모아 동선으로 볼 수 있어요.</div>';
-  return`<div class="empty">조건에 맞는 가게가 없어요.${kwSel().length?'<br>위에서 내 조건에서 다른 키워드를 고르거나 빼 보세요. 지역은 내 조건에서 고를 수 있어요.':''}${st.days<7?'<br>기간을 7일로 늘려 보세요.':''}${st.onlyNew?'<br>NEW만 보기를 끄면 전체가 보여요.':''}${st.same&&st.tab==='opened'?'<br>\'같은 자리 새 가게(추정)만\'을 끄면 전체가 보여요.':''}<br><button type="button" class="btn" data-widen>조건 넓히기</button></div>`;
+  return`<div class="empty">조건에 맞는 가게가 없어요.${kwSel().length?'<br>위에서 새 거래처 조건에서 다른 키워드를 고르거나 빼 보세요. 지역은 새 거래처 조건에서 고를 수 있어요.':''}${st.days<7?'<br>기간을 7일로 늘려 보세요.':''}${st.onlyNew?'<br>NEW만 보기를 끄면 전체가 보여요.':''}${st.nofc?'<br>\'프랜차이즈 매장 제외\'를 끄면 숨긴 곳이 보여요.':''}${st.same&&st.tab==='opened'?'<br>\'같은 자리 새 가게(추정)만\'을 끄면 전체가 보여요.':''}<br><button type="button" class="btn" data-widen>조건 넓히기</button></div>`;
 }
 // '같은 자리' 표시는 늘 방금 받은 자료 기준(담은 가게에는 저장하지 않음 → 자료에서 빼면 모든 기기에서 빠짐)
 function prevOf(r,ev){
@@ -743,7 +821,7 @@ function card(r,isV){
    <div class="addr">${esc(r.addr)}${d!=null?`<span class="dist">${kmTxt(d)}</span>`:''}</div>
    ${!isV&&kwSel().length>1?`<div class="same">${esc(kwLine(r))}</div>`:''}
    ${pv?`<div class="same"><b>같은 자리(추정)</b> · 전 상호 ${esc(pv.name)} (폐업일 ${md(pv.close)})</div>`:''}
-   ${isV?`<div class="vact" role="group" aria-label="방문 결과">${Object.entries(RES).map(([k,n])=>`<button data-act="res" data-r="${k}" class="${v.res===k?'on':''}" aria-pressed="${v.res===k}">${n}</button>`).join('')}</div>${v.next||v.building?`<div class="vnote">${v.building?'아직 공사 중':''}${v.building&&v.next?' · ':''}${v.next?'다시 갈 날 '+mdw(v.next):''}</div>`:''}<textarea class="memo" data-act="memo" maxlength="200" placeholder="메모 (예: 다음 주 재방문)">${esc(v.memo||'')}</textarea><div class="vnote">개인 이름·전화번호는 적지 마세요. 이 기기에만 저장돼요.</div>`:''}
+   ${isV?`<div class="vact" role="group" aria-label="방문 결과">${Object.entries(RES).map(([k,n])=>`<button data-act="res" data-r="${k}" class="${v.res===k?'on':''}" aria-pressed="${v.res===k}">${n}</button>`).join('')}</div>${v.next||v.building?`<div class="vnote">${v.building?'아직 공사 중':''}${v.building&&v.next?' · ':''}${v.next?'다시 갈 날 '+mdw(v.next):''}</div>`:''}<textarea class="memo" data-act="memo" maxlength="200" placeholder="메모 (예: 다음 주 재방문)">${esc(v.memo||'')}</textarea><div class="vnote">${MEMO_NOTE}</div>`:''}
    </div>
    <div><button class="pick${v?' on':''}" data-act="pick" aria-label="${v?'방문 리스트에서 빼기':'방문 담기'}">${v?'★':'☆'}</button></div>
   </div>`;
@@ -758,7 +836,7 @@ function bindCards(){
     const id=c.dataset.id;
     c.querySelectorAll('[data-act]').forEach(b=>{
       const a=b.dataset.act;
-      if(a==='memo'){b.oninput=()=>{if(visits[id]){visits[id].memo=b.value;persist()}};return}
+      if(a==='memo'){b.oninput=()=>{if(visits[id]){writeMemo(visits[id],b.value);persist();visitCount()}};return}
       b.onclick=()=>{
         const r=findRec(id);if(!r)return;
         if(a==='pick')togglePick(id,r);
@@ -771,7 +849,7 @@ function bindCards(){
 async function togglePick(id,r){
   if(visits[id]){
     const old=visits[id];
-    if(old.memo&&old.memo.trim()&&!(await ask('적어 둔 메모도 함께 지워져요. 방문 리스트에서 뺄까요?','빼기','그대로 두기')))return;
+    if((old.memo&&old.memo.trim()||logOf(old).length)&&!(await ask('적어 둔 방문 기록·메모도 함께 지워져요. 방문 리스트에서 뺄까요?','빼기','그대로 두기')))return;
     delete visits[id];persist();render();
     toast('방문 리스트에서 뺐어요',()=>{visits[id]=old;persist();render()});
     return;
@@ -801,8 +879,8 @@ function setPlan(id,r,patch){
   persist();return v;
 }
 const planDone=v=>!!(v.next&&v.vat&&v.vat>(v.nextAt||0)&&ymdOf(new Date(v.vat))>=v.next);   // 날짜를 정한 뒤, 그 날 이후에 방문 결과를 남김
-function shopHit(r){   // 내 조건 중 지역·기간을 뺀 것
-  return !(!st.temp&&isTemp(r))&&!(st.kind&&r.kind!==st.kind)&&!(st.type&&r.type!==st.type)&&jobHit(r)&&!(st.amin&&!(+r.area>=+st.amin))&&!(st.floor&&!floorsOf(r.addr).some(f=>st.floor==='1'?f===1:st.floor==='up'?f>=2:f<0));
+function shopHit(r){   // 조건 중 지역·기간을 뺀 것
+  return !(!st.temp&&isTemp(r))&&!(st.nofc&&isFc(r))&&!(st.kind&&r.kind!==st.kind)&&!(st.type&&r.type!==st.type)&&jobHit(r)&&!(st.amin&&!(+r.area>=+st.amin))&&!(st.floor&&!floorsOf(r.addr).some(f=>st.floor==='1'?f===1:st.floor==='up'?f>=2:f<0));
 }
 function sggCenters(){   // 시군구별 가게 좌표의 가운데 값
   if(sggCenters.d===DATA)return sggCenters.c;
@@ -824,11 +902,12 @@ function weekPlan(){
   const fresh=source('opened').filter(r=>{const d=dayNo(r.open);return d!=null&&n8(r.open)>=cut(r.sido)&&d<=t&&shopHit(r)&&!skip(r)});
   const item=(r,extra)=>({id:rid(r,'opened'),r,days:daysSince(r.open),...extra});
   const newest=(a,b)=>n8(b.r.open).localeCompare(n8(a.r.open));
-  const mine=fresh.filter(r=>(!st.sido||r.sido===st.sido)&&(!st.sgg||sggOf(r)===st.sgg)).map(r=>item(r,{near:false})).sort(newest);
+  const mixed=a=>{const g=new Map();a.sort(newest).forEach(x=>{const d=n8(x.r.open);if(!g.has(d))g.set(d,[]);g.get(d).push(x)});return[...g.values()].flatMap(v=>spreadKinds(v,x=>x.r))};
+  const mine=mixed(fresh.filter(r=>(!st.sido||r.sido===st.sido)&&(!st.sgg||sggOf(r)===st.sgg)).map(r=>item(r,{near:false})));
   // 5곳이 안 되면 먼저 고른 동네의 지난 30일을 보태고, 그래도 모자라면 옆 동네
   let old=[];const sd=st.sido&&SIDO[st.sido];
   if(st.days===7&&mine.length<WEEK_MIN&&sd&&sd!=='loading'){const seen=new Set(mine.map(x=>x.id));
-    old=(sd.opened||[]).filter(r=>{const d=dayNo(r.open);return d!=null&&d>=t-32&&d<=t&&r.sido===st.sido&&(!st.sgg||sggOf(r)===st.sgg)&&!seen.has(rid(r,'opened'))&&shopHit(r)&&!skip(r)}).map(r=>item(r,{near:false,old:true})).sort(newest)}
+    old=(sd.opened||[]).filter(r=>{const d=dayNo(r.open);return d!=null&&d>=t-32&&d<=t&&r.sido===st.sido&&(!st.sgg||sggOf(r)===st.sgg)&&!seen.has(rid(r,'opened'))&&shopHit(r)&&!skip(r)}).map(r=>item(r,{near:false,old:true}));old=mixed(old)}
   const near=[],c=st.sgg?sggCenters():null,here0=c&&c[st.sgg];
   if(here0&&mine.length+old.length<WEEK_MIN){
     const by={};for(const r of fresh){const k=sggOf(r);if(k!==st.sgg)(by[k]=by[k]||[]).push(r)}
@@ -857,7 +936,7 @@ function renderWeek(){
   el.hidden=$('weekPane').hidden=!on;
   if(!on){if(note.parentNode===el)$('stage').insertBefore(note,$('mapHint'));return}
   $('listPane').style.display='none';
-  const k=JSON.stringify([st.sido,st.sgg,st.kind,st.type,st.job,st.kw[st.job],st.temp,st.amin,st.floor]);
+  const k=JSON.stringify([st.sido,st.sgg,st.kind,st.type,st.job,st.kw[st.job],st.temp,st.amin,st.floor,st.nofc]);
   if(k!==weekKey){weekKey=k;weekAll=weekLater=false;weekOnly='';el.scrollTop=0}
   let w=weekPlan();
   if(w.mine<WEEK_MIN&&!(st.sido in SIDO)){loadSido(st.sido);w=weekPlan()}
@@ -881,16 +960,17 @@ function renderWeek(){
     const nb=[...new Set(w.fresh.filter(x=>x.near).map(x=>x.from.replace(st.sido+' ','')))];
     const btns=(w.old?`<button type="button" data-w="old" class="${weekOnly==='old'?'on':''}" aria-pressed="${weekOnly==='old'}">30일만 · ${esc(gu)}</button>`:'')+(w.near?`<button type="button" data-w="near" class="${weekOnly==='near'?'on':''}" aria-pressed="${weekOnly==='near'}">옆 동네 · ${esc(nb[0])}${nb.length>1?` 외 ${nb.length-1}`:''}</button>`:'');
     const more=w.old&&w.near?'지난 30일과 옆 동네까지 넓혀 보여 드려요.':w.old?'지난 30일까지 넓혀 보여 드려요.':w.near?'옆 동네까지 넓혀 보여 드려요.':SIDO[st.sido]==='loading'?'지난 30일 자료를 불러오는 중이에요.':st.sgg?'지난 30일과 옆 동네에도 없어요.':'지난 30일에도 없어요.';
-    empty=st.days!==7?`<div class="wempty"><b>${esc(gu)}에 고른 기간의 새 가게가 없어요</b><p>내 조건에서 기간을 바꿔 보세요.</p></div>`:`<div class="wempty"><b>${esc(gu)}에 이번 주 새 가게가 없어요</b><p>${more}</p>${btns?`<div class="wtwo">${btns}</div>`:''}</div>`;
+    empty=st.days!==7?`<div class="wempty"><b>${esc(gu)}에 고른 기간의 새 가게가 없어요</b><p>새 거래처 조건에서 기간을 바꿔 보세요.</p></div>`:`<div class="wempty"><b>${esc(gu)}에 이번 주 새 가게가 없어요</b><p>${more}</p>${btns?`<div class="wtwo">${btns}</div>`:''}</div>`;
   }
   const noDate=Object.values(visits).filter(v=>v.res==='revisit'&&!v.next).length;
   const noDateHtml=noDate?`<button type="button" class="wmore" data-w="nodate"><span>날짜를 정하지 않은 재방문 ${noDate}곳</span><span>보기 ›</span></button>`:'';
   const total=all.length+w.due.length,canAll=all.length>show||later.length;
   const top=el.scrollTop;
-  el.innerHTML=`<h2>${st.days===7?'이번 주 갈 곳':'갈 곳'}<button type="button" data-w="all"${canAll?'':' hidden'}>${total.toLocaleString()}곳 · ${weekAll?'접기':'전체 보기'} ›</button>${canAll?'':`<button type="button" disabled>${total}곳</button>`}</h2><div class="wl">새로 인허가 난 가게</div>${empty}${newHtml||(zero?'':'<p class="wl">새 가게는 모두 다녀왔어요.</p>')}${w.due.length||noDate?`<div class="wl">다시 갈 곳</div>${dueHtml}${laterHtml}${noDateHtml}`:''}`;
+  el.innerHTML=`<h2>${st.days===7?'이번 주 갈 곳':'갈 곳'}<button type="button" data-w="all"${canAll?'':' hidden'}>${total.toLocaleString()}곳 · ${weekAll?'접기':'전체 보기'} ›</button>${canAll?'':`<button type="button" disabled>${total}곳</button>`}</h2><div class="wl">새로 인허가 난 가게</div><div class="fcrow">${fcBtn('opened')}</div>${empty}${newHtml||(zero?'':'<p class="wl">새 가게는 모두 다녀왔어요.</p>')}${w.due.length||noDate?`<div class="wl">다시 갈 곳</div>${dueHtml}${laterHtml}${noDateHtml}`:''}`;
   if(!note.hidden)el.prepend(note);
   el.scrollTop=top;
   el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const a=b.dataset.w;if(a==='nodate'){st.tab='visit';st.shown=40}else if(a==='all')weekAll=!weekAll;else if(a==='later')weekLater=true;else weekOnly=weekOnly===a?'':a;render()});
+  bindFc(el);
   el.querySelectorAll('.wc').forEach(c=>{const id=c.dataset.id;
     c.onclick=e=>{if(e.target.closest('a'))return;if(e.target.closest('[data-day]'))daySheet(id);else openDetail(id)}});
 }
@@ -915,7 +995,7 @@ function daySheet(id,preset){
   const sub=[ev==='opened'?(n>0?`인허가 ${n}일째`:`인허가 ${md(r.open)}`):`폐업 ${md(r.close)}`,r.type||r.kind,shortAddr(r)].filter(Boolean).join(' · ');
   const old=$('sheet');if(old)old.remove();
   const w=document.createElement('div');w.id='sheet';
-  w.innerHTML=`<div class="day" role="dialog" aria-modal="true" aria-label="다녀온 결과"><h3>${esc(r.name)}</h3><p class="sub">${esc(sub)}</p><h4>가 보니 어땠나요${stale&&was?` <span class="was">지난번 ${was==='building'?'공사 중':RES[was]}</span>`:''}</h4><div class="dchips">${DAY_RES.map(([k,t])=>`<button type="button" data-r="${k}">${t}</button>`).join('')}</div><div class="ddate"><div><small>다시 갈 날</small><b id="dayTxt"></b></div><label class="pickday">날짜 바꾸기<input type="date" id="dayIn" aria-label="다시 갈 날짜 바꾸기"></label></div><textarea class="memo" rows="1" maxlength="200" placeholder="메모 (예: 간판 달면 다시)" aria-label="메모">${esc(v&&v.memo||'')}</textarea><p class="note">개인 이름·전화번호는 적지 마세요. 이 기기에만 저장돼요.</p><div class="dsave"><button type="button" data-k="x">닫기</button><button type="button" data-k="ok">저장</button></div></div>`;
+  w.innerHTML=`<div class="day" role="dialog" aria-modal="true" aria-label="다녀온 결과"><h3>${esc(r.name)}</h3><p class="sub">${esc(sub)}</p><h4>가 보니 어땠나요${stale&&was?` <span class="was">지난번 ${was==='building'?'공사 중':RES[was]}</span>`:''}</h4><div class="dchips">${DAY_RES.map(([k,t])=>`<button type="button" data-r="${k}">${t}</button>`).join('')}</div><div class="ddate"><div><small>다시 갈 날</small><b id="dayTxt"></b></div><label class="pickday">날짜 바꾸기<input type="date" id="dayIn" aria-label="다시 갈 날짜 바꾸기"></label></div><textarea class="memo" rows="1" maxlength="200" placeholder="메모 (예: 간판 달면 다시)" aria-label="메모">${esc(v&&v.memo||'')}</textarea><div class="note">${MEMO_NOTE}</div><p class="need" role="alert" hidden>만남·부재 같은 결과를 고르거나 메모를 적어 주세요.</p><div class="dsave"><button type="button" data-k="x">닫기</button><button type="button" data-k="ok">저장</button></div></div>`;
   document.body.appendChild(w);
   const inp=w.querySelector('#dayIn'),iso=d=>d?`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6)}`:'';
   const ready=()=>{w.querySelector('[data-k=ok]').disabled=stale&&!touched&&next===next0&&w.querySelector('.memo').value===memo0};
@@ -930,7 +1010,8 @@ function daySheet(id,preset){
     if(e.target===w||(k&&k.dataset.k==='x')){w.remove();return}
     if(!k)return;
     const memo=w.querySelector('.memo').value;w.remove();
-    if(!v&&!res&&!next&&!memo.trim())return;
+    const had=!!todayLog(v),nothing=!touched&&next===next0&&memo===memo0;
+    if(!had&&(nothing||!v&&!res&&!next&&!memo.trim())){w.querySelector('.need').hidden=false;document.body.appendChild(w);return}
     const before=v?{...v}:null;
     keepVisit(id,r);const y=visits[id];
     if(touched){
@@ -938,6 +1019,11 @@ function daySheet(id,preset){
       else{y.res=res;y.done=!!res&&res!=='revisit';y.vat=res?Date.now():0}
     }
     y.memo=memo;
+    {const t=todayLog(y),now_=y.vat&&dayKey(y.vat)===dayKey(Date.now());
+     const result=touched?res:t?t.res:now_?(y.building?'building':y.res||''):'';
+     // 지난 날 메모가 그대로 남아 있는 것은 오늘 줄에 다시 적지 않음
+     const fresh=logOf(y).some(e=>e!==t&&e.memo===memo)?'':memo;
+     if(result||fresh.trim()||t||memo!==memo0)logToday(y,result,fresh)}
     if(touched)setPlan(id,r,{next,building:res==='building'});else if(next!==next0)setPlan(id,r,{next});
     persist();render();
     toast(stale&&!touched&&next===next0?'메모를 저장했어요':y.next?`저장했어요. 다시 갈 날 ${md(y.next)}`:'저장했어요',()=>{if(before)visits[id]=before;else delete visits[id];persist();render()});
@@ -987,7 +1073,7 @@ function renderRange(){
   let mx='',mn='';source(ev).forEach(r=>{if(st.sido&&r.sido!==st.sido||st.sgg&&sggOf(r)!==st.sgg||!st.temp&&isTemp(r))return;const d=n8(r[key]);if(d<=today&&d>mx)mx=d;if(d>=cut(r.sido)&&d<=today&&(!mn||d<mn))mn=d});
   const span=ev==='closed'&&st.soon?'폐업 예정':mn&&mx>mn?`${md(mn)}~${md(mx)}`:mn?md(mn):st.sido?emptySpan(cut(st.sido)):md(mx||since);
   const where=st.sgg?st.sgg.replace(st.sido+' ',''):st.sido||'전국';
-  $('range').innerHTML=`<button type="button" class="where" aria-label="지역 ${esc(where)}, 내 조건 열기">${esc(where)}</button> · <span class="nw">${span}</span>`;$('range').firstChild.onclick=openF;
+  $('range').innerHTML=`<button type="button" class="where" aria-label="지역 ${esc(where)}, 새 거래처 조건 열기">${esc(where)}</button> · <span class="nw">${span}</span>`;$('range').firstChild.onclick=openF;
   $('rangeD').textContent=span;
 }
 function renderTrend(){
@@ -1141,8 +1227,8 @@ function loadFont(){if(loadFont.done)return;loadFont.done=1;const l=document.cre
 // ---------- 조건 줄 ----------
 function renderCond(isV){
   $('condrow').hidden=isV;
-  const kw=kwSel(),parts=[st.sgg?st.sgg.replace(st.sido+' ',''):st.sido||'전국',st.job!=='all'?JOBS[st.job][0]:'',kw.slice(0,2).join(', ')+(kw.length>2?` 외 ${kw.length-2}`:''),st.kind,st.type,st.amin?st.amin+'㎡ 이상':'',{'1':'1층',up:'2층 이상',down:'지하'}[st.floor]||'',st.days!==7?`${st.days}일`:'',st.onlyNew?'NEW만':'',st.same&&st.tab==='opened'?'같은 자리':'',st.soon&&st.tab==='closed'?'폐업 예정':'',st.temp?'임시 포함':''].filter(Boolean);
-  $('condTxt').textContent='내 조건: '+parts.join(' · ');
+  const kw=kwSel(),parts=[st.sgg?st.sgg.replace(st.sido+' ',''):st.sido||'전국',st.job!=='all'?JOBS[st.job][0]:'',kw.slice(0,2).join(', ')+(kw.length>2?` 외 ${kw.length-2}`:''),st.kind,st.type,st.amin?st.amin+'㎡ 이상':'',{'1':'1층',up:'2층 이상',down:'지하'}[st.floor]||'',st.days!==7?`${st.days}일`:'',st.onlyNew?'NEW만':'',st.same&&st.tab==='opened'?'같은 자리':'',st.soon&&st.tab==='closed'?'폐업 예정':'',st.temp?'임시 포함':'',st.nofc?'프랜차이즈 제외':''].filter(Boolean);
+  $('condTxt').textContent='새 거래처 조건: '+parts.join(' · ');
 }
 // ---------- 아래 시트 (낮게·중간·전체) ----------
 let snap='mid',hadPins=null,lastKey='',detailId=null,auto=false,wantList=false,seenKey='',curList=[];
@@ -1227,7 +1313,7 @@ function renderDetail(){
   ${pv?`<button type="button" class="drow sm" data-a="same"><span class="ic">${IC_I}</span><span><b>같은 자리(추정)</b><span class="i2" aria-hidden="true">ⓘ</span></span></button>`:''}
   ${line?`<button type="button" class="drow sm" data-a="info"><span class="ic"></span><span>${esc(line)}</span></button>`:''}
   <div class="dbtns"><button type="button" class="btn${v?' on':''}" data-a="pick" aria-pressed="${!!v}">${v?'★ 담음':'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#12452B" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg> 담기'}</button><button type="button" class="btn solid" data-a="went"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#12452B" stroke-width="3.5"><path d="M3 13l6 6L21 6"/></svg> ${v&&v.building?'공사 중':v&&v.res?RES[v.res]:'다녀옴'}</button></div>
-  ${show?`<div class="dvisit">${v.next?`<div class="vnote">다시 갈 날 ${mdw(v.next)}</div>`:''}<textarea class="memo" maxlength="200" placeholder="메모 (예: 다음 주 재방문)" aria-label="메모">${esc(v.memo||'')}</textarea><div class="vnote">개인 이름·전화번호는 적지 마세요. 이 기기에만 저장돼요.</div></div>`:''}
+  ${show?`<div class="dvisit">${v.next?`<div class="vnote">다시 갈 날 ${mdw(v.next)}</div>`:''}<textarea class="memo" maxlength="200" placeholder="메모 (예: 다음 주 재방문)" aria-label="메모">${esc(v.memo||'')}</textarea><div class="vnote">${MEMO_NOTE}</div></div>`:''}
   <div class="foot">행정안전부 인허가 자료 기준 · 광고 문자·전화 금지 <button type="button" data-a="info" aria-label="자세히 보기">ⓘ</button></div>`;
   if(isDesk())nextRows(el,id);
   const keep=()=>keepVisit(id,r);
@@ -1240,7 +1326,7 @@ function renderDetail(){
     if(a==='ins')sheetMenu('<p>업종·층·면적으로 짐작한 것입니다. 다른 의무보험 대상이면 해당하지 않을 수 있습니다.</p>',()=>{});
     if(a==='info')sheetMenu(`<p class="about">${$('infoBox').textContent}<br>자료: 행정안전부 인허가 정보(공공데이터포털). 곳간링크가 만든 민간 서비스이며 정부 기관과 관계없습니다.</p>`,()=>{});
   });
-  const m=el.querySelector('.memo');if(m)m.oninput=()=>{if(keep()){const p=el.querySelector('[data-a=pick]');p.textContent='★ 담음';p.classList.add('on');$('nV').textContent=Object.keys(visits).length;toast('담았습니다')}visits[id].memo=m.value;persist()};
+  const m=el.querySelector('.memo');if(m)m.oninput=()=>{if(keep()){const p=el.querySelector('[data-a=pick]');p.textContent='★ 담음';p.classList.add('on');$('nV').textContent=Object.keys(visits).length;toast('담았습니다')}writeMemo(visits[id],m.value);persist()};
   applySnap();
 }
 // PC: 지금 가게 다음 차례를 아래에 이어 보여 줌
@@ -1257,9 +1343,13 @@ function nextRows(el,id){
 function exportCsv(){
   const isV=st.tab==='visit',L=isV?visitList():rowsOf(st.tab);
   const fy=DATA.fetchedYmd||today,base=`${fy.slice(0,4)}-${fy.slice(4,6)}-${fy.slice(6)}`;
-  const h=['구분','상호','업종','업태','시도','시군구','주소',...(SHOW_TEL?['전화']:[]),'인허가일','폐업일','면적(㎡)','자료기준일',...(isV?['방문결과','메모']:[])];
+  const h=['구분','상호','업종','업태','시도','시군구','주소',...(SHOW_TEL?['전화']:[]),'인허가일','폐업일','면적(㎡)','자료기준일',...(isV?['방문날짜','방문결과','메모']:[])];
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const lines=L.map(r=>{const ev=isV?r._ev:st.tab;const v=isV?visits[r._id]:null;return[ev==='opened'?'개업':isSoon(r)?'폐업예정':'폐업',r.name,r.kind,r.type,r.sido,(sggOf(r)||'').replace((r.sido||'')+' ',''),r.addr,...(SHOW_TEL?[r.tel]:[]),r.open,r.close,r.area,base,...(isV?[RES[v.res]||(v.done?'완료':''),v.memo]:[])].map(q).join(',')});
+  const day=t=>{if(!t)return'날짜 모름';const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+  // 방문 리스트는 방문 한 번이 한 줄(기록이 없는 곳도 한 줄)
+  const lines=L.flatMap(r=>{const ev=isV?r._ev:st.tab;const v=isV?visits[r._id]:null;const base_=[ev==='opened'?'개업':isSoon(r)?'폐업예정':'폐업',r.name,r.kind,r.type,r.sido,(sggOf(r)||'').replace((r.sido||'')+' ',''),r.addr,...(SHOW_TEL?[r.tel]:[]),r.open,r.close,r.area,base];
+    const more=!isV?[[]]:logOf(v).length?logOf(v).map(e=>[day(e.at),e.res==='building'?'아직 공사 중':RES[e.res]||'',e.memo]):[['',RES[v.res]||(v.done?'완료':''),v.memo]];
+    return more.map(m=>[...base_,...m].map(q).join(','))});
   const csv='\ufeff'+[h.join(','),...lines].join('\r\n');
   const name=`${isV?'방문리스트':st.tab==='opened'?'개업':'폐업'}_${st.sgg||st.sido||'전국'}_${fy}.csv`;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
