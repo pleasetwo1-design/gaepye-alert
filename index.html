@@ -649,7 +649,7 @@ const rgShort=n=>n==='전남광주통합특별시'?'전남광주':/^(충청|전�
 function fillRegions(){
   const at=n=>{const i=RG.indexOf(rgShort(n));return i<0?RG.length:i};
   [...$('sido').options].slice(1).map(o=>o.value).sort((a,b)=>at(a)-at(b)).forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=rgShort(v);b.setAttribute('aria-label',v);b.onclick=()=>pickSido(v);$('rgrid').appendChild(b)});
-  $('rgOpen').onclick=()=>{const o=$('rgrid').hidden;$('rgrid').hidden=!o;$('rgOpen').setAttribute('aria-expanded',o);$('rgOpen').textContent=o?'지역 접기 ▴':'지역 고르기 ▾';applySnap()};
+  $('rgOpen').onclick=()=>{const o=$('rgrid').hidden;$('rgrid').hidden=!o;$('rgOpen').setAttribute('aria-expanded',o);$('rgOpen').textContent=o?'지역 접기 ▴':'지역 고르기 ▾'};
 }
 function pickSido(v){$('sido').value=v;wantList=false;$('sido').onchange()}
 function fillSub(){
