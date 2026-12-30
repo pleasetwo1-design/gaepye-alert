@@ -484,6 +484,11 @@ function toast(m,undo){
   document.body.classList.toggle('tight',innerHeight-$('panel').offsetHeight<(undo?200:175));document.body.style.setProperty('--tall',undo?'20px':'0px');const t=$('toast');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent='되돌리기';b.onclick=()=>{undo();t.classList.remove('show')};t.appendChild(b)}t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),undo?8000:1800)}
 function ask(msg,yes,no){const w=document.createElement('div');w.id='sheet';w.innerHTML=`<div role="dialog" aria-modal="true"><p>${msg}</p><div class="row"><button class="btn" data-k="n">${no}</button><button class="btn solid" data-k="y">${yes}</button></div></div>`;document.body.appendChild(w);return new Promise(ok=>{w.onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k||e.target===w){w.remove();ok(k==='y')}}})}
 const isTemp=r=>/한시적|임시/.test(r.name||'');
+// 받은 자료에서 도로 이름·번호까지 별표로 가려진 주소(호수만 가려진 곳은 찾아갈 수 있어 뺌): 지우지 않고 목록 뒤로, 지도에서는 뺌
+const noAddr=r=>String(r.addr||'').split(/[,(]/)[0].includes('*');
+const lastNoAddr=(a,f=x=>x)=>[...a.filter(x=>!noAddr(f(x))),...a.filter(x=>noAddr(f(x)))];
+// 업태가 '기타'뿐이면 무슨 가게인지 알 수 없어 업종 이름을 보여 줌
+const typeOf=r=>r.type&&r.type!==r.kind&&!/기타/.test(r.type)?r.type:'';
 const sggOf=r=>(r.sido||'').startsWith('세종')?r.sido:r.sigungu;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n8=s=>String(s||'').replace(/\D/g,'').slice(0,8);
@@ -763,6 +768,7 @@ function render(){
   let list=isV?visitList():rowsOf(st.tab);
   if(st.near&&here&&!isV)list=list.map(r=>[km(here,r)??1e9,r]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
   else if(!isV&&!(st.tab==='closed'&&st.soon))list=mixRegions(list,st.tab==='closed'?'close':'open');
+  if(!isV)list=lastNoAddr(list);
   renderBanner(isV);renderRange();
   renderStat(isV?[]:list);
   const telN=list.filter(r=>r.tel).length;
@@ -825,8 +831,9 @@ function card(r,isV){
   const label=ev==='opened'?`인허가 ${md(r.open)}${ago(r.open)}`:soon?`폐업 예정 ${md(r.close)}`:`폐업 ${md(r.close)}${ago(r.close)}`;
   return`<div class="card${v&&v.done?' done':''}" data-id="${esc(id)}">
    <div><div class="name">${esc(r.name)}${isNew(r)?'<span class="new">NEW</span>':''}</div>
-   <div class="meta"><span class="d ${soon?'soon':ev}">${label}</span>${esc(r.kind)}${r.type&&r.type!==r.kind?' · '+esc(r.type):''}${r.area&&+r.area>0?' · '+esc(r.area)+'㎡':''}</div>
+   <div class="meta"><span class="d ${soon?'soon':ev}">${label}</span>${esc(r.kind)}${typeOf(r)?' · '+esc(typeOf(r)):''}${r.area&&+r.area>0?' · '+esc(r.area)+'㎡':''}</div>
    <div class="addr">${esc(r.addr)}${d!=null?`<span class="dist">${kmTxt(d)}</span>`:''}</div>
+   ${!isV&&noAddr(r)?'<div class="same">주소가 가려져 지도에서 뺐어요</div>':''}
    ${!isV&&kwSel().length>1?`<div class="same">${esc(kwLine(r))}</div>`:''}
    ${pv?`<div class="same"><b>같은 자리(추정)</b> · 전 상호 ${esc(pv.name)} (폐업일 ${md(pv.close)})</div>`:''}
    ${isV?`<div class="vact" role="group" aria-label="방문 결과">${Object.entries(RES).map(([k,n])=>`<button data-act="res" data-r="${k}" class="${v.res===k?'on':''}" aria-pressed="${v.res===k}">${n}</button>`).join('')}</div>${v.next||v.building?`<div class="vnote">${v.building?'아직 공사 중':''}${v.building&&v.next?' · ':''}${v.next?'다시 갈 날 '+mdw(v.next):''}</div>`:''}<textarea class="memo" data-act="memo" maxlength="200" placeholder="메모 (예: 다음 주 재방문)">${esc(v.memo||'')}</textarea><div class="vnote">${MEMO_NOTE}</div>`:''}
@@ -867,7 +874,7 @@ async function togglePick(id,r){
   persist();render();
 }
 async function share(r,ev){
-  const t=`[${ev==='opened'?'인허가 '+md(r.open):'폐업 '+md(r.close)}] ${r.name}\n${r.kind}${r.type&&r.type!==r.kind?' · '+r.type:''}\n${r.addr}${r.tel?'\n☎ '+r.tel:''}\nhttps://map.naver.com/p/search/${encodeURIComponent(r.addr)}`;
+  const t=`[${ev==='opened'?'인허가 '+md(r.open):'폐업 '+md(r.close)}] ${r.name}\n${r.kind}${typeOf(r)?' · '+typeOf(r):''}\n${r.addr}${r.tel?'\n☎ '+r.tel:''}\nhttps://map.naver.com/p/search/${encodeURIComponent(r.addr)}`;
   try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(t);toast('복사했어요. 카톡에 붙여 넣으세요')}catch(e){toast('공유를 지원하지 않는 기기예요')}
 }
@@ -922,7 +929,7 @@ function weekPlan(){
     const order=Object.keys(by).filter(k=>c[k]).map(k=>[k,km(here0,c[k])]).filter(([,d])=>d<=NEAR_KM).sort((a,b)=>a[1]-b[1]);
     for(const[k,d]of order.slice(0,NEAR_MAX)){if(mine.length+old.length+near.length>=WEEK_MIN)break;near.push(...by[k].map(r=>item(r,{near:true,from:k,km:d})).sort(newest))}
   }
-  return {due,fresh:[...mine,...old,...near],building,mine:mine.length,old:old.length,near:near.length};
+  return {due,fresh:lastNoAddr([...mine,...old,...near],x=>x.r),building,mine:mine.length,old:old.length,near:near.length};
 }
 // ---------- 이번 주 갈 곳 화면 ----------
 let weekAll=false,weekLater=false,weekOnly='',weekKey='',weekNo={},weekPts=[];
@@ -953,12 +960,13 @@ function renderWeek(){
   const all=w.fresh.filter(x=>!weekOnly||(weekOnly==='old'?x.old:x.near));
   const todayDue=w.due.filter(x=>x.left<=0),later=w.due.filter(x=>x.left>0);
   const show=Math.max(2,4-todayDue.length);   // 그림처럼 첫 화면에 네 장 안팎, 새 가게는 적어도 두 곳
-  const fresh=nnOrder(weekAll?all:all.slice(0,show),here);
-  const lastNew=[...fresh].reverse().find(x=>x.r.lat!=null);
+  const pick=weekAll?all:all.slice(0,show);
+  const fresh=[...nnOrder(pick.filter(x=>!noAddr(x.r)),here),...pick.filter(x=>noAddr(x.r))];
+  const lastNew=[...fresh].reverse().find(x=>x.r.lat!=null&&!noAddr(x.r));
   const due=nnOrder(todayDue,lastNew?lastNew.r:here);
   let n=0;weekNo={};weekPts=[];
   const num=x=>{weekNo[x.id]=++n;if(x.r.lat!=null&&x.r.lon!=null)weekPts.push({id:x.id,no:n,r:x.r});return n};
-  const newHtml=fresh.map(x=>weekCard(x,num(x),x.days>0?`인허가 ${x.days}일째`:'오늘 인허가','',`${esc(x.r.type||x.r.kind||'')}${x.r.area&&+x.r.area>0?' · '+(+x.r.area)+'㎡':''}`)).join('');
+  const newHtml=fresh.map(x=>weekCard(x,noAddr(x.r)?0:num(x),x.days>0?`인허가 ${x.days}일째`:'오늘 인허가','',`${esc(typeOf(x.r)||x.r.kind||'')}${noAddr(x.r)?' · 주소 가려짐':''}${x.r.area&&+x.r.area>0?' · '+(+x.r.area)+'㎡':''}`)).join('');
   const last=v=>v.building?'지난번 공사 중':v.res?`지난번 ${RES[v.res]}`:'날짜 정한 곳';
   const dueHtml=due.map(x=>weekCard(x,num(x),x.left<0?`${-x.left}일 지남`:'오늘',x.left<0?'late':'',last(visits[x.id]))).join('');
   const laterHtml=!later.length?'':weekLater||weekAll?later.map(x=>weekCard(x,0,mdw(x.next),'',last(visits[x.id]))).join(''):`<button type="button" class="wmore" data-w="later"><span><em>이번 주</em>${later.length}곳 · ${mdw(later[0].next)}</span><span>보기 ›</span></button>`;
@@ -1000,7 +1008,7 @@ function daySheet(id,preset){
   const pickRes=k=>{if(stale&&!k){res='';next=next0;touched=false;return}res=k;next=DAY_PLUS[k]?addDays(DAY_PLUS[k]):'';touched=true};
   if(preset&&preset!==res)pickRes(preset);
   const n=ev==='opened'?daysSince(r.open):null;
-  const sub=[ev==='opened'?(n>0?`인허가 ${n}일째`:`인허가 ${md(r.open)}`):`폐업 ${md(r.close)}`,r.type||r.kind,shortAddr(r)].filter(Boolean).join(' · ');
+  const sub=[ev==='opened'?(n>0?`인허가 ${n}일째`:`인허가 ${md(r.open)}`):`폐업 ${md(r.close)}`,typeOf(r)||r.kind,shortAddr(r)].filter(Boolean).join(' · ');
   const old=$('sheet');if(old)old.remove();
   const w=document.createElement('div');w.id='sheet';
   w.innerHTML=`<div class="day" role="dialog" aria-modal="true" aria-label="다녀온 결과"><h3>${esc(r.name)}</h3><p class="sub">${esc(sub)}</p><h4>가 보니 어땠나요${stale&&was?` <span class="was">지난번 ${was==='building'?'공사 중':RES[was]}</span>`:''}</h4><div class="dchips">${DAY_RES.map(([k,t])=>`<button type="button" data-r="${k}">${t}</button>`).join('')}</div><div class="ddate"><div><small>다시 갈 날</small><b id="dayTxt"></b></div><label class="pickday">날짜 바꾸기<input type="date" id="dayIn" aria-label="다시 갈 날짜 바꾸기"></label></div><textarea class="memo" rows="1" maxlength="200" placeholder="메모 (예: 간판 달면 다시)" aria-label="메모">${esc(v&&v.memo||'')}</textarea><div class="note">${MEMO_NOTE}</div><p class="need" role="alert" hidden>만남·부재 같은 결과를 고르거나 메모를 적어 주세요.</p><div class="dsave"><button type="button" data-k="x">닫기</button><button type="button" data-k="ok">저장</button></div></div>`;
@@ -1164,8 +1172,8 @@ function renderMap(list,isV){
   $('map').hidden=!pins;$('mapn').textContent='';
   if(!pins){$('mapFail').hidden=true;$('mapLoad').hidden=true;return}
   if(!map){$('mapLoad').hidden=false}
-  const n=list.filter(r=>r.lat!=null).length;
-  $('mapn').textContent=n<list.length?`지도 표시 ${n.toLocaleString()}곳(좌표 없는 곳 제외)`:'';
+  const masked=isV?0:list.filter(noAddr).length,n=list.filter(r=>r.lat!=null&&(isV||!noAddr(r))).length,rest=list.length-n-masked;
+  $('mapn').textContent=n<list.length?`지도 표시 ${n.toLocaleString()}곳(${[masked?`주소 가려진 ${masked.toLocaleString()}곳`:'',rest?'좌표 없는 곳':''].filter(Boolean).join('·')} 제외)`:'';
   drawMap(isV||st.sido||(st.near&&here)?list:[],isV,++drawSeq);
 }
 async function drawMap(list,isV,seq){
@@ -1188,7 +1196,9 @@ async function drawMap(list,isV,seq){
   map.invalidateSize();
   if(layer)map.removeLayer(layer);
   let topPins=null;
-  const pts=list.filter(r=>r.lat!=null),sel=detailId?findRec(detailId):null;
+  const onMap=r=>r.lat!=null&&(isV||!noAddr(r));
+  let sel=detailId?findRec(detailId):null;if(sel&&!isV&&noAddr(sel))sel=null;
+  const pts=list.filter(onMap);
   if(isV){
     layer=L.layerGroup();
     const todo=pts.filter(r=>!r._done);
@@ -1199,8 +1209,8 @@ async function drawMap(list,isV,seq){
   }else{
     layer=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:36,showCoverageOnHover:false,disableClusteringAtZoom:16});
     // 첫 화면의 1·2·3번은 묶지 않고 그대로 보임(원본)
-    const top=auto?list.filter(r=>r.lat!=null).slice(0,3):[];
-    layer.addLayers(list.map((r,i)=>r.lat==null||rid(r,st.tab)===detailId||top.includes(r)||(wk&&weekPts.some(p=>p.id===rid(r,st.tab)))?null:L.marker([r.lat,r.lon],{icon:pinIcon(i+1),zIndexOffset:list.length-i}).on('click',()=>openDetail(rid(r,st.tab)))).filter(Boolean));
+    const top=auto?pts.slice(0,3):[];
+    layer.addLayers(list.map((r,i)=>!onMap(r)||rid(r,st.tab)===detailId||top.includes(r)||(wk&&weekPts.some(p=>p.id===rid(r,st.tab)))?null:L.marker([r.lat,r.lon],{icon:pinIcon(i+1),zIndexOffset:list.length-i}).on('click',()=>openDetail(rid(r,st.tab)))).filter(Boolean));
     topPins=L.layerGroup(top.filter(r=>rid(r,st.tab)!==detailId).map(r=>{const i=list.indexOf(r);return L.marker([r.lat,r.lon],{icon:pinIcon(i+1),zIndexOffset:900-i}).on('click',()=>openDetail(rid(r,st.tab)))}));
   }
   if(wk){   // 번호 1→2→3과 곧은 점선
@@ -1317,8 +1327,9 @@ function renderDetail(){
   const show=!!(v&&(v.res||v.memo||v.next||v.building));
   const IC_PIN='<svg width="17" height="23" viewBox="0 0 18 22" aria-hidden="true"><path d="M9 0a9 9 0 0 0-9 9c0 6 9 13 9 13s9-7 9-13a9 9 0 0 0-9-9zm0 12.5a3.500 3.500 0 1 1 0-7 3.500 3.500 0 0 1 0 7z"/></svg>';
   const IC_I='<svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#12452B" stroke-width="2.2"><circle cx="12" cy="12" r="10.5"/><path d="M12 11v7M12 6.2v2" stroke-width="2.8"/></svg>';
-  el.innerHTML=`<div class="dh"><div class="dt">${no>0?`<span class="num">${no}</span>`:''}<div class="name${r.name.length>10?' long':''}">${esc(r.name)}${isNew(r)?'<span class="new">NEW</span>':''}</div></div><div class="dsub"${no>0?'':' style="margin-left:0"'}><span class="${soon?'soon':ev}">${when}</span> · ${esc(r.type||r.kind)}${r.area&&+r.area>0?' · '+esc(r.area)+'㎡':''}</div>${st.job==='ins'&&ev==='opened'&&mayNeedDisasterIns(r)?`<button type="button" class="insnote" data-a="ins">재난배상책임보험 의무 대상일 수 있음(추정) · 가입 여부는 알 수 없음 <span aria-hidden="true">ⓘ</span></button>`:''}</div>
+  el.innerHTML=`<div class="dh"><div class="dt">${no>0?`<span class="num">${no}</span>`:''}<div class="name${r.name.length>10?' long':''}">${esc(r.name)}${isNew(r)?'<span class="new">NEW</span>':''}</div></div><div class="dsub"${no>0?'':' style="margin-left:0"'}><span class="${soon?'soon':ev}">${when}</span> · ${esc(typeOf(r)||r.kind)}${r.area&&+r.area>0?' · '+esc(r.area)+'㎡':''}</div>${st.job==='ins'&&ev==='opened'&&mayNeedDisasterIns(r)?`<button type="button" class="insnote" data-a="ins">재난배상책임보험 의무 대상일 수 있음(추정) · 가입 여부는 알 수 없음 <span aria-hidden="true">ⓘ</span></button>`:''}</div>
   <button type="button" class="drow" data-a="more" aria-label="${esc(r.addr)} 지도·길찾기·공유"><span class="ic">${IC_PIN}</span><span class="${addr.length>24?'long':''}">${esc(addr)}${d!=null?`<b class="dist">${kmTxt(d)}</b>`:''}</span><svg class="go-arrow" width="9" height="15" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5" fill="none" stroke="#12452B" stroke-width="2"/></svg></button>
+  ${st.tab!=='visit'&&noAddr(r)?'<div class="vnote">주소가 가려져 지도에는 표시하지 않아요</div>':''}
   ${pv?`<button type="button" class="drow sm" data-a="same"><span class="ic">${IC_I}</span><span><b>같은 자리(추정)</b><span class="i2" aria-hidden="true">ⓘ</span></span></button>`:''}
   ${line?`<button type="button" class="drow sm" data-a="info"><span class="ic"></span><span>${esc(line)}</span></button>`:''}
   <div class="dbtns"><button type="button" class="btn${v?' on':''}" data-a="pick" aria-pressed="${!!v}">${v?'★ 담음':'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#12452B" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg> 담기'}</button><button type="button" class="btn solid" data-a="went"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#12452B" stroke-width="3.5"><path d="M3 13l6 6L21 6"/></svg> ${v&&v.building?'공사 중':v&&v.res?RES[v.res]:'다녀옴'}</button></div>
