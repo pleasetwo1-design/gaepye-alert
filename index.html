@@ -449,7 +449,7 @@ let saved={};
 function keepRaw(k,raw){try{if(!raw)return;for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n.startsWith(k)&&localStorage.getItem(n)===raw)return}localStorage.setItem(localStorage.getItem(k)===null?k:k+'.'+Date.now(),raw)}catch(_){}}   // 깨진 원본 보관(같은 내용은 한 번만, 먼저 보관한 것은 덮어쓰지 않음)
 try{const raw=localStorage.getItem(KEY);saved=JSON.parse(raw||'{}');if(!saved||typeof saved!=='object'||Array.isArray(saved))throw 0}
 catch(e){try{keepRaw(KEY+'.broken',localStorage.getItem(KEY))}catch(_){}saved={}}   // 읽기 실패 시 원본을 따로 보관(덮어써도 되살릴 수 있게)
-const st=Object.assign({tab:'opened',days:7,sido:'',sgg:'',kind:'',type:'',q:'',tel:false,near:false,onlyNew:false,same:false,soon:false,temp:false,view:'list',shown:40,job:'all',kw:{},amin:'',floor:'',nofc:false},saved.cond||{});
+const st=Object.assign({tab:'opened',days:7,sido:'',sgg:'',grp:'',kind:'',type:'',q:'',tel:false,near:false,onlyNew:false,same:false,soon:false,temp:false,view:'list',shown:40,job:'all',kw:{},amin:'',floor:'',nofc:false},saved.cond||{});
 st.nofc=st.nofc===true;
 st.shown=40;st.view='list';st.q='';
 let nameHint=saved.nameHint||(saved.cond||saved.visits?0:1);   // 이름이 바뀐 안내. 예전부터 쓰던 기기에만, 닫을 때까지
@@ -492,7 +492,7 @@ let visits={};   // id -> {r, memo, done, at, res, vat, next(다시 갈 날짜 Y
  if(!['opened','closed'].includes(st.tab))st.tab='opened'}             // id -> {r, memo, done, at}
 let iosHint=saved.iosHint||0,lastSeen=saved.lastSeen||'',seenPrev=saved.seenPrev||'';  // 마지막으로 본 자료의 수집일, 그 전 수집일
 let DATA=null,STATS=null,SIDO={},here=null,map=null,layer=null,today='';
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({cond:{tab:st.tab==='visit'?'opened':st.tab,days:st.days,sido:st.sido,sgg:st.sgg,kind:st.kind,type:st.type,tel:st.tel,temp:st.temp,job:st.job,kw:st.kw,amin:st.amin,floor:st.floor,nofc:st.nofc},visits,lastSeen,seenPrev,iosHint,nameHint}))}catch(e){}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({cond:{tab:st.tab==='visit'?'opened':st.tab,days:st.days,sido:st.sido,sgg:st.sgg,grp:st.grp,kind:st.kind,type:st.type,tel:st.tel,temp:st.temp,job:st.job,kw:st.kw,amin:st.amin,floor:st.floor,nofc:st.nofc},visits,lastSeen,seenPrev,iosHint,nameHint}))}catch(e){}}
 function toast(m,undo){
   document.body.classList.toggle('tight',innerHeight-$('panel').offsetHeight<(undo?200:175));document.body.style.setProperty('--tall',undo?'20px':'0px');const t=$('toast');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent='되돌리기';b.onclick=()=>{undo();t.classList.remove('show')};t.appendChild(b)}t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),undo?8000:1800)}
 function ask(msg,yes,no){const w=document.createElement('div');w.id='sheet';w.innerHTML=`<div role="dialog" aria-modal="true"><p>${msg}</p><div class="row"><button class="btn" data-k="n">${no}</button><button class="btn solid" data-k="y">${yes}</button></div></div>`;document.body.appendChild(w);return new Promise(ok=>{w.onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k||e.target===w){w.remove();ok(k==='y')}}})}
@@ -566,6 +566,7 @@ function rowsOf(ev,opt={}){
     if(st.sgg&&sggOf(r)!==st.sgg)return false;
     if(!st.temp&&isTemp(r))return false;
     if(st.nofc&&!opt.withFc&&isFc(r))return false;
+    if(st.grp&&groupOf(r)!==st.grp)return false;
     if(st.kind&&r.kind!==st.kind)return false;
     if(st.type&&!opt.noType&&r.type!==st.type)return false;
     if(!opt.noJob&&!jobHit(r))return false;
@@ -593,6 +594,25 @@ const R=6371;function km(a,b){if(!a||!b||b.lat==null)return null;const t=x=>x*Ma
 const kmTxt=k=>k==null?'':k<1?`${Math.round(k*1000)}m`:`${k<10?k.toFixed(1):Math.round(k)}km`;
 function uniq(a){return[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y,'ko'))}
 const KG=[['음식·식품',['일반음식점','휴게음식점(카페)','제과점','집단급식소','위탁급식영업','집단급식소식품판매업','즉석판매제조가공업','관광식당','단란주점','유흥주점','식품제조가공업','건강기능식품판매업']],['생활·뷰티·건강',['미용업','이용업','세탁업','목욕장업','안경업','동물병원','동물미용업','산후조리업']],['운동·여가',['체력단련장(헬스)','종합체육시설','체육도장','골프연습장','수영장','노래연습장','PC방','청소년게임제공업']],['숙박',['숙박업','관광숙박업','농어촌민박업','외국인관광도시민박업','관광펜션업']]];
+// 가게 종류 큰 묶음 15개(12/31 목록안의 추천안). 위에서부터 먼저 맞는 묶음에 한 번만 들어감. k=업종, t=업태
+const F1='일반음식점',C1='휴게음식점(카페)',food=(k,t,ks,ts)=>ks.includes(k)&&ts.includes(t);
+const GROUPS=[
+  ['한식·고깃집',(k,t)=>food(k,t,[F1,'관광식당'],['한식','식육(숯불구이)','냉면집','탕류(보신용)','복어취급'])],
+  ['치킨·호프·술집',(k,t)=>food(k,t,[F1,C1],['호프/통닭','통닭(치킨)','정종/대포집/소주방','감성주점','라이브카페'])],
+  ['분식·김밥·패스트푸드',(k,t)=>food(k,t,[F1,C1],['분식','김밥(도시락)','패스트푸드'])],
+  ['중식·일식·양식',(k,t)=>food(k,t,[F1],['중국식','일식','횟집','경양식','외국음식전문점(인도,태국등)','뷔페식','패밀리레스트랑'])],
+  ['카페·빵집·간식',(k,t)=>k==='제과점'||['커피숍','다방','까페','전통찻집','떡카페','키즈카페','아이스크림','과자점'].includes(t)||(k===C1&&t==='기타 휴게음식점')],
+  ['편의점·매점·푸드트럭',(k,t)=>k===C1||t==='푸드트럭'],
+  ['반찬·식품 만드는 곳',k=>['즉석판매제조가공업','식품제조가공업'].includes(k)],
+  ['건강식품 판매',k=>k==='건강기능식품판매업'],
+  ['급식',k=>['집단급식소','위탁급식영업','집단급식소식품판매업'].includes(k)],
+  ['유흥·노래',k=>['유흥주점','단란주점','노래연습장'].includes(k)],
+  ['미용·이발',k=>['미용업','이용업'].includes(k)],
+  ['생활·반려·안경',k=>['세탁업','목욕장업','안경업','동물미용업','동물병원','산후조리업'].includes(k)],
+  ['숙박',k=>['숙박업','관광숙박업','농어촌민박업','외국인관광도시민박업','관광펜션업'].includes(k)],
+  ['운동·PC방·게임',k=>['체력단련장(헬스)','체육도장','골프연습장','수영장','종합체육시설','PC방','청소년게임제공업'].includes(k)],
+  ['그 밖의 음식점',k=>k===F1||k==='관광식당']];
+const groupOf=r=>{const g=GROUPS.find(([,f])=>f(r.kind||'',r.type||''));return g?g[0]:''};
 // ---------- 내 업종과 키워드 ----------
 // 자료에는 가게 종류만 있음. 물건 이름은 '맞을 수 있는 업종'(추정)으로 이어 주고, 화면에서 단정하지 않음
 const FOOD='일반음식점',CAFE='휴게음식점(카페)',MEAL=['집단급식소','위탁급식영업'],GYM=['체력단련장(헬스)','체육도장','종합체육시설'],STAY=['숙박업','관광숙박업','농어촌민박업','외국인관광도시민박업','관광펜션업'],HAIR=['미용업','이용업'];
@@ -653,9 +673,11 @@ function fillSelects(){
   const sd=$('sido');sd.length=1;uniq([...(DATA.sidoFiles||[]),...all.map(r=>r.sido)]).forEach(v=>sd.add(new Option(v,v)));sd.value=st.sido;if(sd.value!==st.sido)st.sido='';
   const kd=$('kind');kd.length=1;kd.querySelectorAll('optgroup').forEach(o=>o.remove());
   const have=new Set(all.map(r=>r.kind).filter(Boolean)),used=new Set();
+  if(st.grp&&!GROUPS.some(([n])=>n===st.grp))st.grp='';
+  const hg=new Set(all.map(groupOf));const bg=document.createElement('optgroup');bg.label='큰 묶음';GROUPS.forEach(([n])=>{if(hg.has(n)||st.grp===n)bg.appendChild(new Option(n,'g:'+n))});if(bg.children.length)kd.appendChild(bg);
   KG.forEach(([g,list])=>{const ks=list.filter(k=>have.has(k));if(!ks.length)return;const og=document.createElement('optgroup');og.label=g;ks.forEach(k=>{used.add(k);og.appendChild(new Option(kn(k),k))});kd.appendChild(og)});
   const rest=[...have].filter(k=>!used.has(k));if(rest.length){const og=document.createElement('optgroup');og.label='기타';rest.sort().forEach(k=>og.appendChild(new Option(kn(k),k)));kd.appendChild(og)}
-  kd.value=st.kind;
+  kd.value=st.grp?'g:'+st.grp:st.kind;
   fillSub();
   fillRegions();
 }
@@ -708,7 +730,7 @@ function bind(){
   document.querySelectorAll('[data-d]').forEach(c=>{c.classList.toggle('on',+c.dataset.d===st.days);c.onclick=()=>setDays(+c.dataset.d)});
   $('sido').onchange=()=>{st.sido=$('sido').value;st.sgg='';if(st.days===30){if(st.sido)loadSido(st.sido);else setDays(7)}fillSub();render();renderTrend()};
   $('sgg').onchange=()=>{st.sgg=$('sgg').value;render();renderTrend()};
-  $('kind').onchange=()=>{st.kind=$('kind').value;fillSub();render()};
+  $('kind').onchange=()=>{const v=$('kind').value,g=v.startsWith('g:');st.grp=g?v.slice(2):'';st.kind=g?'':v;if(g)st.type='';fillSub();render()};
   $('type').onchange=()=>{st.type=$('type').value;render()};
   ['amin','floor'].forEach(k=>{$(k).value=st[k];if($(k).value!==st[k])st[k]='';$(k).onchange=()=>{st[k]=$(k).value;st.shown=40;render()}});
   let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=$('q').value;st.shown=40;render()},150)};
@@ -731,7 +753,7 @@ let qOpen=false;
 function openF(){$('fsheet').hidden=false;document.body.style.overflow='hidden'}
 function closeF(){$('fsheet').hidden=true;document.body.style.overflow=''}
 function resetF(){
-  Object.assign(st,{sido:'',sgg:'',kind:'',type:'',amin:'',floor:'',days:7,near:false,onlyNew:false,same:false,soon:false,temp:false,tel:false,nofc:false,shown:40,job:'all',q:''});
+  Object.assign(st,{sido:'',sgg:'',grp:'',kind:'',type:'',amin:'',floor:'',days:7,near:false,onlyNew:false,same:false,soon:false,temp:false,tel:false,nofc:false,shown:40,job:'all',q:''});
   for(const j in st.kw)st.kw[j]=[];$('q').value='';
   ['sido','sgg','kind','type','amin','floor'].forEach(k=>$(k).value='');fillSub();
   document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('on',+x.dataset.d===7));
@@ -785,7 +807,7 @@ function render(){
   const isV=st.tab==='visit';persist();renderJob(isV);fillTypes();
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===st.tab));
   $('qrow').hidden=isV;$('fcrow').hidden=isV||!!DATA.loadError;if(isV)$('foldBox').hidden=true;
-  const key=JSON.stringify([st.tab,st.days,st.sido,st.sgg,st.kind,st.type,st.q,st.job,st.kw[st.job],st.onlyNew,st.same,st.soon,st.temp,st.near,st.nofc]);
+  const key=JSON.stringify([st.tab,st.days,st.sido,st.sgg,st.grp,st.kind,st.type,st.q,st.job,st.kw[st.job],st.onlyNew,st.same,st.soon,st.temp,st.near,st.nofc]);
   if(key!==lastKey){lastKey=key;if($('scroll').scrollTop)$('scroll').scrollTop=0}
   $('soonC').hidden=st.tab!=='closed';$('sameC').hidden=st.tab!=='opened';
   $('nO').textContent=rowsOf('opened',{count:1}).filter(r=>true).length.toLocaleString();
@@ -926,7 +948,7 @@ function setPlan(id,r,patch){
 }
 const planDone=v=>!!(v.next&&v.vat&&v.vat>(v.nextAt||0)&&ymdOf(new Date(v.vat))>=v.next);   // 날짜를 정한 뒤, 그 날 이후에 방문 결과를 남김
 function shopHit(r){   // 조건 중 지역·기간을 뺀 것
-  return !(!st.temp&&isTemp(r))&&!(st.nofc&&isFc(r))&&!(st.kind&&r.kind!==st.kind)&&!(st.type&&r.type!==st.type)&&jobHit(r)&&!(st.amin&&!(+r.area>=+st.amin))&&!(st.floor&&!floorsOf(r.addr).some(f=>st.floor==='1'?f===1:st.floor==='up'?f>=2:f<0));
+  return !(!st.temp&&isTemp(r))&&!(st.nofc&&isFc(r))&&!(st.grp&&groupOf(r)!==st.grp)&&!(st.kind&&r.kind!==st.kind)&&!(st.type&&r.type!==st.type)&&jobHit(r)&&!(st.amin&&!(+r.area>=+st.amin))&&!(st.floor&&!floorsOf(r.addr).some(f=>st.floor==='1'?f===1:st.floor==='up'?f>=2:f<0));
 }
 function sggCenters(){   // 시군구별 가게 좌표의 가운데 값
   if(sggCenters.d===DATA)return sggCenters.c;
@@ -988,7 +1010,7 @@ function renderWeek(){
   el.hidden=$('weekPane').hidden=!on;
   if(!on){if(note.parentNode===el)$('stage').insertBefore(note,$('mapHint'));return}
   $('listPane').style.display='none';
-  const k=JSON.stringify([st.sido,st.sgg,st.kind,st.type,st.job,st.kw[st.job],st.temp,st.amin,st.floor,st.nofc]);
+  const k=JSON.stringify([st.sido,st.sgg,st.grp,st.kind,st.type,st.job,st.kw[st.job],st.temp,st.amin,st.floor,st.nofc]);
   if(k!==weekKey){weekKey=k;weekAll=weekLater=false;weekOnly='';el.scrollTop=0}
   let w=weekPlan();
   if(w.mine<WEEK_MIN&&!(st.sido in SIDO)){loadSido(st.sido);w=weekPlan()}
@@ -1108,7 +1130,7 @@ function setWeek(){
 function renderBanner(isV){
   const el=$('banner');
   if(isV||DATA.sample){el.innerHTML='';return}
-  const where=[st.sgg?st.sgg.replace(st.sido+' ',''):st.sido||'전국',st.kind,st.type].filter(Boolean).join(' · ');
+  const where=[st.sgg?st.sgg.replace(st.sido+' ',''):st.sido||'전국',st.grp,st.kind,st.type].filter(Boolean).join(' · ');
   if(!DATA.prevSeen){el.innerHTML=`<button type="button" class="bi" aria-expanded="false" aria-label="저장·알림·기간 안내">ⓘ</button><span hidden>고른 조건은 이 기기에 저장돼요. 내일부터 조건에 맞는 새 가게가 들어오면 여기서 알려 드려요. 기간은 지역마다 신고가 들어온 마지막 날부터 거꾸로 세요.</span>`;const i=el.querySelector('.bi');i.onclick=()=>{const t=i.nextElementSibling;t.hidden=!t.hidden;i.setAttribute('aria-expanded',!t.hidden)};return}
   const sv=[st.onlyNew,st.soon,st.same];st.onlyNew=true;st.soon=false;st.same=false;const o=rowsOf('opened').length,c=rowsOf('closed').length;[st.onlyNew,st.soon,st.same]=sv;
   el.innerHTML=`<span><b>${esc(where)}</b> ${md(DATA.prevSeen)} 이후 새로 들어온 곳<br>개업 <b>${o}</b>곳 · 폐업 <b>${c}</b>곳</span>${o+c?`<button class="btn" id="bnNew">${st.onlyNew?'전체 보기':'새 곳만'}</button>`:''}`;
@@ -1288,7 +1310,7 @@ function loadFont(){if(loadFont.done)return;loadFont.done=1;const l=document.cre
 // ---------- 조건 줄 ----------
 function renderCond(isV){
   $('condrow').hidden=isV;
-  const kw=kwSel(),parts=[st.sgg?st.sgg.replace(st.sido+' ',''):st.sido||'전국',st.job!=='all'?JOBS[st.job][0]:'',kw.slice(0,2).join(', ')+(kw.length>2?` 외 ${kw.length-2}`:''),st.kind,st.type,st.amin?st.amin+'㎡ 이상':'',{'1':'1층',up:'2층 이상',down:'지하'}[st.floor]||'',st.days!==7?`${st.days}일`:'',st.onlyNew?'NEW만':'',st.same&&st.tab==='opened'?'같은 자리':'',st.soon&&st.tab==='closed'?'폐업 예정':'',st.temp?'임시 포함':'',st.nofc?'프랜차이즈 제외':''].filter(Boolean);
+  const kw=kwSel(),parts=[st.sgg?st.sgg.replace(st.sido+' ',''):st.sido||'전국',st.job!=='all'?JOBS[st.job][0]:'',kw.slice(0,2).join(', ')+(kw.length>2?` 외 ${kw.length-2}`:''),st.grp,st.kind,st.type,st.amin?st.amin+'㎡ 이상':'',{'1':'1층',up:'2층 이상',down:'지하'}[st.floor]||'',st.days!==7?`${st.days}일`:'',st.onlyNew?'NEW만':'',st.same&&st.tab==='opened'?'같은 자리':'',st.soon&&st.tab==='closed'?'폐업 예정':'',st.temp?'임시 포함':'',st.nofc?'프랜차이즈 제외':''].filter(Boolean);
   $('condTxt').textContent='내 조건: '+parts.join(' · ');
 }
 // ---------- 아래 시트 (낮게·중간·전체) ----------
