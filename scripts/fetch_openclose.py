@@ -16,7 +16,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-BASES = ["http://apis.data.go.kr/1741000/", "https://apis.data.go.kr/1741000/"]
+BASES = ["https://apis.data.go.kr/1741000/", "http://apis.data.go.kr/1741000/"]   # 열쇠가 주소에 실리므로 https 먼저, 안 될 때만 http
 KINDS = {
     # 음식·식품
     "general_restaurants": "일반음식점",
