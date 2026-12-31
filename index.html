@@ -1302,8 +1302,14 @@ function setSnap(k){snap=k;applySnap()}
 let wasDesk=null;
 function layout(){
   const d=isDesk(),turned=wasDesk!==null&&d!==wasDesk;wasDesk=d;
-  if(turned){if(detailId)hideDetail();document.body.style.removeProperty('--maph');fitKey='';render()}
-  applySnap();
+  if(turned){
+    // 폰을 돌려도 열어 둔 가게와 쓰던 메모 칸은 그대로
+    const id=detailId&&!auto?detailId:null,a=document.activeElement,memo=a&&a.matches('textarea.memo'),cid=memo&&a.closest('.card')?.dataset.id,at=memo?a.selectionStart:0;
+    if(detailId)hideDetail();document.body.style.removeProperty('--maph');fitKey='';render();if(id)openDetail(id);
+    const m=memo&&(cid?[...document.querySelectorAll('#list .card')].find(c=>c.dataset.id===cid)?.querySelector('.memo'):$('detail').querySelector('.memo'));
+    applySnap();if(m){m.focus();m.setSelectionRange(at,at)}
+  }
+  else applySnap();
 }
 function bindSheet(){
   const pn=$('panel');let y0=null,h0=0,moved=false,fromGrab=false;
