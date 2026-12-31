@@ -158,13 +158,13 @@ select{width:100%;min-height:48px;font-size:15px;padding:0 10px;border:var(--bw)
 .leaflet-bar a{width:40px!important;height:40px!important;line-height:40px!important;font-size:20px!important}
 .leaflet-bottom{margin-bottom:22px}
 .leaflet-control-attribution{font-size:10.5px}
-@media (min-width:900px){
- #panel{left:16px;right:auto;width:420px;top:calc(var(--top) + 12px);bottom:12px;height:auto;border-bottom:var(--bw) solid var(--k);border-radius:24px}
+@media (min-width:900px), (min-width:600px) and (max-height:500px) and (orientation:landscape){
+ #panel{left:16px;right:auto;width:var(--pw,420px);top:calc(var(--top) + 12px);bottom:12px;height:auto;border-bottom:var(--bw) solid var(--k);border-radius:24px}
  .grab{height:14px;cursor:default}.grab::before{display:none}
  #map{bottom:0}.leaflet-bottom{margin-bottom:0}
- .over,#mapHint,#mapFail{left:452px}
+ .over,#mapHint,#mapFail{left:calc(var(--pw,420px) + 32px)}
  #locate{bottom:128px}
- #toast{bottom:24px;left:calc(50% + 226px)}
+ #toast{bottom:24px;left:calc(50% + var(--pw,420px)/2 + 16px)}
 }
 /* 원본 그림(design/redesign-1227/gpt1.png) 그대로: 1024폭 치수 × 390/1024 */
 :root{--top:40px}
@@ -220,12 +220,12 @@ body:has(#toast.show) .leaflet-bottom{margin-bottom:60px}
 body:has(#toast.show button) .leaflet-bottom{margin-bottom:84px}
 body.tight:has(#toast.show) .leaflet-bottom{margin-bottom:22px}
 body.tight #toast{bottom:calc(var(--sheet) - 42px - var(--tall,0px))}
-@media (min-width:900px){body.tight #toast{bottom:24px}#mapLoad{left:calc(50% + 226px)}body:has(#toast.show) .leaflet-bottom{margin-bottom:0}}
+@media (min-width:900px), (min-width:600px) and (max-height:500px) and (orientation:landscape){body.tight #toast{bottom:24px}#mapLoad{left:calc(50% + var(--pw,420px)/2 + 16px)}body:has(#toast.show) .leaflet-bottom{margin-bottom:0}}
 /* 긴 상호·주소는 한 단계 작게 */
 .dh .name.long{font-size:25px}.drow .long{font-size:16px}
 .dbtns .btn svg{width:28px;height:28px;flex:none}
 .leaflet-control-attribution{font-size:9.5px}
-@media (min-width:900px){header{grid-template-columns:160px 1fr 160px}#map{bottom:0}.grab{height:14px;padding:0}#toast{bottom:24px}}
+@media (min-width:900px), (min-width:600px) and (max-height:500px) and (orientation:landscape){header{grid-template-columns:160px 1fr 160px}#map{bottom:0}.grab{height:14px;padding:0}#toast{bottom:24px}}
 /* 색: 곳간링크 초록(새 홈페이지 #12452B)과 살구빛 주황을 옅게. 넓은 면은 연한 초록·크림, 고른 것·누를 곳만 주황, 글자는 짙은 초록 */
 :root{--k:#12452B;--ink:#12452B;--sub:#4A5C51;--accent:#12452B;--open:#12452B;--y:#D5E9DA;--pick:#F9D2A8;--soft:#FDEBD6;--cream:#FBF8F0;--bg:#FBF8F0;--close:#A83C28}
 #cond{background:var(--cream)}
@@ -315,14 +315,14 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
 #mapHint .rgrid button{min-width:0;height:44px;min-height:0;padding:0;border:var(--bw) solid var(--k);border-radius:13px;background:#fff;font-size:13.5px;letter-spacing:-.6px;white-space:nowrap;cursor:pointer}
 @media (max-height:600px){.rgrid{gap:4px}#mapHint .rgrid button{height:38px}}
 /* 폰: 위 두 단추는 모든 화면에서 같은 너비 */
-@media (max-width:899px){
+@media (max-width:899px) and (min-height:501px), (max-width:899px) and (orientation:portrait), (max-width:599px){
  .tabs .in,#cond{width:100%;max-width:400px;height:34px}
  .tab,#cond{font-size:13.5px}
  .condrow{top:52px}
  #nameNote{top:92px}
  #week{top:96px}
 }
-@media (min-width:900px){#mapHint{left:452px}}
+@media (min-width:900px), (min-width:600px) and (max-height:500px) and (orientation:landscape){#mapHint{left:calc(var(--pw,420px) + 32px)}}
 #infoBox,#sheet .menu p.about{white-space:pre-line;word-break:keep-all}
 /* 작은 폰(320폭) '이번 주 갈 곳': 카드를 줄임 (design/allin-week-pc-1229 '가') */
 @media (max-width:340px){
@@ -335,6 +335,13 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
  .wbs>*{width:48px;border-radius:13px}
  .wl{margin:4px 2px}
 }
+/* 폰 가로: 아래 목록 판이 단추를 가리던 것 → PC처럼 목록은 왼쪽, 단추·지도는 오른쪽 */
+@media (min-width:600px) and (max-height:500px) and (orientation:landscape){
+ :root{--pw:min(420px,50vw)}
+ #panel{left:8px;top:calc(var(--top) + 6px);bottom:6px}
+ #mapHint{left:calc(var(--pw) + 24px);right:8px;max-height:calc(100% - 100px);overflow-y:auto}
+ #mapHint .rgrid button{height:36px}
+}
 /* PC 가게 1곳 아래의 다음 가게 (design/allin-week-pc-1229 '가') */
 .dnext{margin-top:12px;border-top:var(--bw2) solid var(--k);background:#fff}
 .dnext h3{margin:0;padding:12px 18px 6px;font-size:14px;color:var(--k)}
@@ -344,7 +351,7 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
 .dnext b{display:block;font-size:15px}
 .dnext small{display:block;color:#55665c;font-size:12px}
 .dnext em{font-style:normal;font-size:20px;color:var(--k)}
-@media (max-width:899px){.dnext{display:none}}
+@media (max-width:899px) and (min-height:501px), (max-width:899px) and (orientation:portrait), (max-width:599px){.dnext{display:none}}
 /* 글씨 굵기: 보통이 기본, 고른 단추·'이번 주 갈 곳'만 굵게, 앱 이름은 한 단계 얇게 (design/allin-weight-1231) */
 body *{font-weight:500!important}
 h1,h1 *{font-weight:600!important;letter-spacing:0!important}
@@ -1253,12 +1260,12 @@ async function drawMap(list,isV,seq){
   // 조건이 바뀔 때만 화면을 다시 맞춤(담기·메모 때 보던 자리를 지킴)
   const key=lastKey+'|'+(auto?'first':detailId||'')+'|'+isDesk()+'|'+(wk?weekPts.map(p=>p.id).join()+$('map').clientHeight:'');
   if(key===fitKey)return;fitKey=key;
-  const pad={paddingTopLeft:[isDesk()?460:24,124],paddingBottomRight:[24,36],maxZoom:16};
+  const pad={paddingTopLeft:[isDesk()?$('panel').offsetWidth+40:24,124],paddingBottomRight:[24,36],maxZoom:16};
   if(wk&&weekPts.length){map.fitBounds(weekPts.map(p=>[p.r.lat,p.r.lon]),{paddingTopLeft:[30,20],paddingBottomRight:[30,40],maxZoom:15});return}
   if(sel&&sel.lat!=null){
     // 첫 화면은 원본처럼 1·2·3번이 함께 보이게, 가게를 누르면 그 가게를 가운데로
     const three=auto?pts.slice(0,3).map(r=>[r.lat,r.lon]):[];
-    map.fitBounds(three.concat([[sel.lat,sel.lon]]),{...pad,paddingTopLeft:[isDesk()?460:50,150],paddingBottomRight:[50,30],maxZoom:15});return}
+    map.fitBounds(three.concat([[sel.lat,sel.lon]]),{...pad,paddingTopLeft:[isDesk()?$('panel').offsetWidth+40:50,150],paddingBottomRight:[50,30],maxZoom:15});return}
   const near=st.near&&here&&!isV?pts.slice(0,20):pts;
   const b=near.map(r=>[r.lat,r.lon]);if(here&&(st.near||isV))b.push([here.lat,here.lon]);
   if(b.length)map.fitBounds(b,pad);
@@ -1273,7 +1280,7 @@ function renderCond(isV){
 }
 // ---------- 아래 시트 (낮게·중간·전체) ----------
 let snap='mid',hadPins=null,lastKey='',detailId=null,auto=false,wantList=false,seenKey='',curList=[];
-const isDesk=()=>matchMedia('(min-width: 900px)').matches;
+const isDesk=()=>matchMedia('(min-width:900px), (min-width:600px) and (max-height:500px) and (orientation:landscape)').matches;
 function snapPx(k){
   const H=$('stage').clientHeight,full=Math.max(200,H-(st.tab==='visit'?60:98)),low=Math.min(300,full);
   return k==='low'?low:k==='full'?full:Math.min(full,Math.max(low,Math.round(H*.66)));
