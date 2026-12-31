@@ -353,6 +353,7 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
 .dnext em{font-style:normal;font-size:20px;color:var(--k)}
 @media (max-width:899px) and (min-height:501px), (max-width:899px) and (orientation:portrait), (max-width:599px){.dnext{display:none}}
 /* 가게 종류 큰 묶음 (design/allin-kinds-0101 '가') */
+.kn{margin:0 0 8px;font-size:12.5px;line-height:1.5;color:var(--sub);word-break:keep-all}
 .gk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px}
 .gk button{min-height:46px;min-width:0;border:var(--bw) solid var(--k);background:#fff;color:var(--k);font-size:13px;line-height:1.25;border-radius:12px;padding:4px 6px;white-space:nowrap;cursor:pointer}
 .gk button.on{background:var(--k);color:var(--y)}
@@ -430,7 +431,8 @@ h1,h1 *{font-weight:600!important;letter-spacing:0!important}
   <div id="banner" class="banner"></div>
   <label>지역</label>
   <div class="g2"><select id="sido" aria-label="시도"><option value="">전국 (시도 전체)</option></select><select id="sgg" aria-label="시군구"><option value="">시군구 전체</option></select></div>
-  <label>가게 종류</label>
+  <label>가게 종류 <button type="button" class="mi" aria-label="가게 종류 안내" aria-expanded="false" onclick="const t=$('kindNote');t.hidden=!t.hidden;this.setAttribute('aria-expanded',!t.hidden)">ⓘ</button></label>
+  <p class="kn" id="kindNote" hidden>'그 밖의 음식점'은 허가할 때 종류를 '기타'로 적은 음식점이에요. 한식집 같은 곳이 섞여 있을 수 있어요.</p>
   <div class="gk" id="kinds" role="group" aria-label="가게 종류 묶음"></div>
   <div class="g2"><select id="kind" aria-label="자세한 종류"><option value="">자세한 종류 전체</option></select><select id="type" aria-label="세부 종류"><option value="">세부 종류 전체</option></select></div>
   <label>면적·층 <span>모르는 곳은 빠져요</span></label>
@@ -504,8 +506,12 @@ function toast(m,undo){
   document.body.classList.toggle('tight',innerHeight-$('panel').offsetHeight<(undo?200:175));document.body.style.setProperty('--tall',undo?'20px':'0px');const t=$('toast');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent='되돌리기';b.onclick=()=>{undo();t.classList.remove('show')};t.appendChild(b)}t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),undo?8000:1800)}
 function ask(msg,yes,no){const w=document.createElement('div');w.id='sheet';w.innerHTML=`<div role="dialog" aria-modal="true"><p>${msg}</p><div class="row"><button class="btn" data-k="n">${no}</button><button class="btn solid" data-k="y">${yes}</button></div></div>`;document.body.appendChild(w);return new Promise(ok=>{w.onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k||e.target===w){w.remove();ok(k==='y')}}})}
 // 행사·한시 매장: 상호나 주소로 가림. '여행사'·'은행사거리'·'임시정부'는 아님
-const TEMP_RE=/한시적|(?<![여은])행사(\s?(장|매대|구간)|용|\)|$)|팝업|특설|(?<![가-힣])임시(?!정부|수도|방편)|축제장|축제 음식관|\([^)]*축제|축제-|(제\s?\d+회|20\d\d).{0,30}축제|(?<![판구])매대/;
-const isTemp=r=>TEMP_RE.test(r.name||'')||TEMP_RE.test(r.addr||'');
+const TEMP_RE=/한시적|(?<![여은])행사(\s?(장|매대|구간)|용|\)|$)|팝업|특설|(?<![가-힣])임시(?!정부|수도|방편)|축제장|축제 음식관|\([^)]*축제|축제-|(제\s?\d+회|20\d\d).{0,30}(축제|페스타|페스티벌|한마당|박람회(?!길))|(?<![판구])매대|(강변|광장|해변|해수욕장|공원|체육관|주차장)\s*일원|<[^>]*(축제|마켓|페스타|페스티벌|박람회)[^>]*>|먹거리\s?부스|크리스마스\s?마켓|크리스마켓|전시장[^,(]{0,12}(\d[A-Z]?\s?홀|Hall)|코엑스\s*Hall/;
+const isTemp=r=>!!r.tmp||TEMP_RE.test(r.name||'')||TEMP_RE.test(r.addr||'');
+// '○○강변 일원'처럼 행사 터로 적힌 곳과 같은 번지의 작은 가게(20㎡ 이하)는 번지만 적혀 있어도 임시로 봄
+const EVENT_AREA=/(강변|광장|해변|해수욕장|공원|체육관|주차장)\s*일원/;
+const lotOf=a=>String(a||'').replace(/\s*\([^()]*\)\s*$/,'').replace(/\s+\S*(강변|광장|해변|해수욕장|공원|체육관|주차장)?\s*일원.*$/,'').trim();
+function markTemp(rows){const b=new Set(rows.filter(r=>EVENT_AREA.test(r.addr||'')).map(r=>lotOf(r.addr)));rows.forEach(r=>{if(+r.area>0&&+r.area<=20&&b.has(lotOf(r.addr)))r.tmp=1})}
 // 받은 자료에서 도로 이름·번호까지 별표로 가려진 주소(호수만 가려진 곳은 찾아갈 수 있어 뺌): 지우지 않고 목록 뒤로, 지도에서는 뺌
 const noAddr=r=>String(r.addr||'').split(/[,(]/)[0].includes('*');
 const lastNoAddr=(a,f=x=>x)=>[...a.filter(x=>!noAddr(f(x))),...a.filter(x=>noAddr(f(x)))];
@@ -532,7 +538,7 @@ function isFc(r){
   return v;
 }
 const SHOW_TEL=false;   // 전화번호 공개 스위치. 기본 숨김(법무 검토 전). 다시 켜려면 true
-async function getJSON(u){try{const r=await fetch(u,{cache:'no-cache'});if(r.ok){const j=await r.json();if(!SHOW_TEL&&j){for(const k of['opened','closed'])if(Array.isArray(j[k]))j[k].forEach(x=>{x.tel=''})}return j}}catch(e){}return null}
+async function getJSON(u){try{const r=await fetch(u,{cache:'no-cache'});if(r.ok){const j=await r.json();if(j&&j.opened)markTemp([...j.opened,...(j.closed||[])]);if(!SHOW_TEL&&j){for(const k of['opened','closed'])if(Array.isArray(j[k]))j[k].forEach(x=>{x.tel=''})}return j}}catch(e){}return null}
 async function load(){
   DATA=await getJSON('data/latest.json');
   if(!DATA||!DATA.opened)DATA={loadError:true,sample:true,opened:[],closed:[]};   // 못 받으면 가짜 가게를 보여 주지 않음(sample: 동향·30일 등 건너뜀)
