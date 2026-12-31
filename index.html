@@ -685,7 +685,7 @@ function fillTypes(){
 }
 // 같은 날짜 안에서 지역이 한쪽으로 몰리지 않게 번갈아 놓음(전국은 시·도, 시·도를 고르면 시·군·구). 날짜 순서는 그대로
 // 같은 날짜 안에서 업종이 한쪽으로 몰리지 않게 비율대로 고르게 섞음(받은 자료가 업종별로 묶여 있어 음식점만 위에 보이던 것)
-const inMart=r=>/즉석판매제조가공업|휴게음식점|건강기능식품판매업/.test(r.kind||'')&&/백화점|이마트|롯데마트|홈플러스|하나로마트|트레이더스|코스트코|아울렛|아웃렛/.test(`${r.name} ${r.addr}`);
+const inMart=r=>/즉석판매제조가공업|휴게음식점|건강기능식품판매업/.test(r.kind||'')&&/백화점|이마트(?!\s?24)|롯데마트|홈플러스|하나로마트|트레이더스|코스트코|아울렛|아웃렛/.test(`${r.name} ${r.addr}`);
 const martLast=(a,f=x=>x)=>[...a.filter(x=>!inMart(f(x))),...a.filter(x=>inMart(f(x)))];
 function spreadKinds(a,f=x=>x){
   const n={},i={};a.forEach(x=>{const k=f(x).kind;n[k]=(n[k]||0)+1});
