@@ -1347,7 +1347,7 @@ function applySnap(){
   const hint=$('mapHint'),pick=!detailId&&!hint.hidden&&!isDesk();
   document.body.classList.toggle('rgpick',pick);
   if(pick&&snap!=='full'){const note=$('nameNote'),H=$('stage').clientHeight,top=note.hidden?96:note.offsetTop+note.offsetHeight+6;
-    hint.style.top=top+'px';const room=Math.max(150,H-top-hint.offsetHeight-10);h=snap==='low'?Math.min(h,room):room}
+    hint.style.top=top+'px';const room=Math.max(90,H-top-hint.offsetHeight-10);h=snap==='low'?Math.min(h,room):room}
   else if(!pick)hint.style.top='';
   document.documentElement.style.setProperty('--sheet',h+'px');
   if(map&&!$('map').hidden)setTimeout(()=>map.invalidateSize(),230);
