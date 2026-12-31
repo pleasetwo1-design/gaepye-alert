@@ -65,7 +65,7 @@ SHOW_TEL = os.environ.get("SHOW_TEL", "0") == "1"
 TEL_KEYS = ("TELNO", "SITETEL", "LOCPLC_TELNO")
 
 
-_PREF = [1]
+_PREF = [0]   # BASES의 처음(https)부터. 안 되면 http로 넘어가고, 성공한 쪽을 이어서 씀
 
 # 다른 컴퓨터로 바꿔 다시 부르면 안 되는 답: 횟수 초과(22), 차단된 IP(29), 인증키 문제(30·31), 권한 없음(20)
 STOP_CODES = {"20", "22", "29", "30", "31"}
