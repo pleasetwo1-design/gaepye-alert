@@ -1226,10 +1226,11 @@ async function drawMap(list,isV,seq){
     map=L.map('map',{zoomControl:false,preferCanvas:true,maxZoom:19,minZoom:6,zoomSnap:.5}).setView([36.4,127.8],7);
     if(fine)L.control.zoom({position:'bottomright'}).addTo(map);
     // 곳간링크 공통 지도 기준: 바탕 지도 OpenFreeMap(무료·키 없음). 출처(OpenFreeMap·OpenMapTiles·OpenStreetMap)는
-    // 바탕 지도 자료에 적힌 것이 자동으로 붙음. 가리거나 지우지 말 것
+    // 지도 서버가 보낸 글은 쓰지 않고 여기 적은 글만 붙임(maplibre-gl CVE-2026-85061). 가리거나 지우지 말 것
+    const MAP_CREDIT='<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
     map.attributionControl.setPrefix(false).setPosition('bottomleft');
     const fail=()=>{$('mapFail').hidden=false;$('mapLoad').hidden=true};
-    loadBase().then(()=>{const g=L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty'}).addTo(map),m=g.getMaplibreMap();
+    loadBase().then(()=>{const g=L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',attributionControl:{customAttribution:MAP_CREDIT}}).addTo(map),m=g.getMaplibreMap();
       const ko=()=>{if(m._ko||!m.isStyleLoaded())return;m._ko=1;paleMap(m)};m.on('styledata',ko);m.on('load',()=>{ko();$('mapLoad').hidden=true;$('mapFail').hidden=true});m.on('error',()=>{if(!m._ko)fail()})}).catch(fail);
     map.on('moveend zoomend',tidySoon);$('panel').addEventListener('transitionend',tidySoon);
   }
