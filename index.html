@@ -507,11 +507,13 @@ function toast(m,undo){
 function ask(msg,yes,no){const w=document.createElement('div');w.id='sheet';w.innerHTML=`<div role="dialog" aria-modal="true"><p>${msg}</p><div class="row"><button class="btn" data-k="n">${no}</button><button class="btn solid" data-k="y">${yes}</button></div></div>`;document.body.appendChild(w);return new Promise(ok=>{w.onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k||e.target===w){w.remove();ok(k==='y')}}})}
 // 행사·한시 매장: 상호나 주소로 가림. '여행사'·'은행사거리'·'임시정부'는 아님
 const TEMP_RE=/한시적|(?<![여은])행사(\s?(장|매대|구간)|용|\)|$)|팝업|특설|(?<![가-힣])임시(?!정부|수도|방편)|축제장|축제 음식관|\([^)]*축제|축제-|(제\s?\d+회|20\d\d).{0,30}(축제|페스타|페스티벌|한마당|박람회(?!길))|(?<![판구])매대|(강변|광장|해변|해수욕장|공원|체육관|주차장)\s*일원|<[^>]*(축제|마켓|페스타|페스티벌|박람회)[^>]*>|먹거리\s?부스|크리스마스\s?마켓|크리스마켓|전시장[^,(]{0,12}(\d[A-Z]?\s?홀|Hall)|코엑스\s*Hall/;
-const isTemp=r=>!!r.tmp||TEMP_RE.test(r.name||'')||TEMP_RE.test(r.addr||'');
+const isTemp=r=>!!r.tmp||TEMP_RE.test(r.name||'')||TEMP_RE.test(longRun(r)?String(r.addr||'').replace(EVENT_AREA,''):r.addr||'');
 // '○○강변 일원'처럼 행사 터로 적힌 곳과 같은 번지의 작은 가게(20㎡ 이하)는 번지만 적혀 있어도 임시로 봄
 const EVENT_AREA=/(강변|광장|해변|해수욕장|공원|체육관|주차장)\s*일원/;
+// 허가에서 폐업까지 6개월 넘게 영업한 곳은 '○○공원 일원'이어도 상설로 봄
+function longRun(r){const t=d=>Date.UTC(d.slice(0,4),d.slice(4,6)-1,d.slice(6,8));return !!(r.open&&r.close)&&t(r.close)-t(r.open)>183*864e5}
 const lotOf=a=>String(a||'').replace(/\s*\([^()]*\)\s*$/,'').replace(/\s+\S*(강변|광장|해변|해수욕장|공원|체육관|주차장)?\s*일원.*$/,'').trim();
-function markTemp(rows){const b=new Set(rows.filter(r=>EVENT_AREA.test(r.addr||'')).map(r=>lotOf(r.addr)));rows.forEach(r=>{if(+r.area>0&&+r.area<=20&&b.has(lotOf(r.addr)))r.tmp=1})}
+function markTemp(rows){const b=new Set(rows.filter(r=>EVENT_AREA.test(r.addr||'')).map(r=>lotOf(r.addr)));rows.forEach(r=>{if(!longRun(r)&&+r.area>0&&+r.area<=20&&b.has(lotOf(r.addr)))r.tmp=1})}
 // 받은 자료에서 도로 이름·번호까지 별표로 가려진 주소(호수만 가려진 곳은 찾아갈 수 있어 뺌): 지우지 않고 목록 뒤로, 지도에서는 뺌
 const noAddr=r=>String(r.addr||'').split(/[,(]/)[0].includes('*');
 const lastNoAddr=(a,f=x=>x)=>[...a.filter(x=>!noAddr(f(x))),...a.filter(x=>noAddr(f(x)))];
