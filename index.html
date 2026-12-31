@@ -370,7 +370,7 @@ h1,h1 *{font-weight:600!important;letter-spacing:0!important}
 <main id="stage">
   <div id="map" hidden></div>
   <div id="mapLoad" role="status" hidden>가게 위치를 불러오는 중</div>
-  <div id="nameNote"><span id="nameTxt"><b>'개업·폐업 소식'</b>이 <b>'올인영업'</b>으로 이름을 바꿨어요. 저장한 기록은 그대로입니다.</span><button type="button" id="nameX">닫기</button></div>
+  <div id="nameNote" hidden><span id="nameTxt"><b>'개업·폐업 소식'</b>이 <b>'올인영업'</b>으로 이름을 바꿨어요. 저장한 기록은 그대로입니다.</span><button type="button" id="nameX">닫기</button></div>
   <div id="mapHint" hidden><p class="what">새로 허가 난 가게를 먼저 찾아가는 영업 앱</p><div class="rline"><button type="button" id="rgOpen" aria-expanded="false" aria-controls="rgrid">지역 고르기 ⌄</button><button type="button" id="nearHint">내 주변 보기</button></div><div class="rgrid" id="rgrid" hidden></div></div>
   <div id="mapFail" hidden>바탕 지도를 불러오지 못했어요</div>
   <div class="over tabs"><div class="in">
@@ -398,7 +398,7 @@ h1,h1 *{font-weight:600!important;letter-spacing:0!important}
       <div id="list"></div>
       <button class="btn more" id="more" hidden>더 보기</button>
       <div class="foot" id="foot">행정안전부 인허가 자료 기준 · 광고 문자·전화 금지 <button id="infoB" aria-expanded="false" aria-label="자세히 보기">ⓘ</button>
-        <div id="infoBox" hidden>신고가 보통 2일 늦게 들어와 최근 날짜 숫자는 다음 날 더 늘어납니다. 인허가 기준이라 실제 개업·폐업일과 다를 수 있습니다.
+        <div id="infoBox" hidden>자료가 보통 2일 늦게 들어와 최근 날짜 숫자는 다음 날 더 늘어납니다. 인허가 기준이라 실제 개업·폐업일과 다를 수 있습니다.
 행사장 임시영업(한시적)은 기본으로 숨깁니다.
 '같은 자리(추정)'은 주소와 업종이 같은 곳에서 앞뒤 30일 안에 폐업한 다른 상호가 있을 때 자동으로 붙는 표시라 실제와 다를 수 있습니다.
 틀린 곳은 가게 화면에서 주소를 눌러 '틀린 정보 알리기'를 누르거나 cs@gotganlink.com으로 알려 주세요.
@@ -428,7 +428,7 @@ h1,h1 *{font-weight:600!important;letter-spacing:0!important}
   <div class="g2"><select id="kind" aria-label="가게 종류"><option value="">종류 전체</option></select><select id="type" aria-label="세부 종류"><option value="">세부 종류 전체</option></select></div>
   <label>면적·층 <span>모르는 곳은 빠져요</span></label>
   <div class="g2"><select id="amin" aria-label="면적"><option value="">면적 전체</option><option value="33">33㎡ 이상</option><option value="66">66㎡ 이상</option><option value="100">100㎡ 이상</option><option value="330">330㎡ 이상</option></select><select id="floor" aria-label="층"><option value="">층 전체</option><option value="1">1층</option><option value="up">2층 이상</option><option value="down">지하</option></select></div>
-  <label>신고 기간 <span id="rangeD"></span></label>
+  <label>허가·폐업 기간 <span id="rangeD"></span></label>
   <div class="seg2"><button class="chip" data-d="1">1일</button><button class="chip" data-d="3">3일</button><button class="chip on" data-d="7">7일</button><button class="chip" data-d="30" title="시도를 고르면 볼 수 있어요">30일</button></div>
   <label>정렬</label>
   <div class="seg2"><button class="chip on" id="sortNew">최신순</button><button class="chip" id="nearC">내 주변순</button></div>
@@ -653,8 +653,8 @@ function fillSelects(){
   const sd=$('sido');sd.length=1;uniq([...(DATA.sidoFiles||[]),...all.map(r=>r.sido)]).forEach(v=>sd.add(new Option(v,v)));sd.value=st.sido;if(sd.value!==st.sido)st.sido='';
   const kd=$('kind');kd.length=1;kd.querySelectorAll('optgroup').forEach(o=>o.remove());
   const have=new Set(all.map(r=>r.kind).filter(Boolean)),used=new Set();
-  KG.forEach(([g,list])=>{const ks=list.filter(k=>have.has(k));if(!ks.length)return;const og=document.createElement('optgroup');og.label=g;ks.forEach(k=>{used.add(k);og.appendChild(new Option(k,k))});kd.appendChild(og)});
-  const rest=[...have].filter(k=>!used.has(k));if(rest.length){const og=document.createElement('optgroup');og.label='기타';rest.sort().forEach(k=>og.appendChild(new Option(k,k)));kd.appendChild(og)}
+  KG.forEach(([g,list])=>{const ks=list.filter(k=>have.has(k));if(!ks.length)return;const og=document.createElement('optgroup');og.label=g;ks.forEach(k=>{used.add(k);og.appendChild(new Option(kn(k),k))});kd.appendChild(og)});
+  const rest=[...have].filter(k=>!used.has(k));if(rest.length){const og=document.createElement('optgroup');og.label='기타';rest.sort().forEach(k=>og.appendChild(new Option(kn(k),k)));kd.appendChild(og)}
   kd.value=st.kind;
   fillSub();
   fillRegions();
@@ -685,6 +685,8 @@ function fillTypes(){
 }
 // 같은 날짜 안에서 지역이 한쪽으로 몰리지 않게 번갈아 놓음(전국은 시·도, 시·도를 고르면 시·군·구). 날짜 순서는 그대로
 // 같은 날짜 안에서 업종이 한쪽으로 몰리지 않게 비율대로 고르게 섞음(받은 자료가 업종별로 묶여 있어 음식점만 위에 보이던 것)
+const inMart=r=>/즉석판매제조가공업|휴게음식점|건강기능식품판매업/.test(r.kind||'')&&/백화점|이마트|롯데마트|홈플러스|하나로마트|트레이더스|코스트코|아울렛|아웃렛/.test(`${r.name} ${r.addr}`);
+const martLast=(a,f=x=>x)=>[...a.filter(x=>!inMart(f(x))),...a.filter(x=>inMart(f(x)))];
 function spreadKinds(a,f=x=>x){
   const n={},i={};a.forEach(x=>{const k=f(x).kind;n[k]=(n[k]||0)+1});
   return a.map((x,o)=>{const k=f(x).kind;i[k]=(i[k]||0)+1;return[(i[k]-.5)/n[k],o,x]}).sort((p,q)=>p[0]-q[0]||p[1]-q[1]).map(p=>p[2]);
@@ -694,7 +696,7 @@ function mixRegions(list,key){
     const q=[...g.values()].sort((a,b)=>b.length-a.length),out=[];for(let i=0;out.length<rows.length;i++)q.forEach(a=>{if(i<a.length)out.push(a[i])});return out};
   const days=new Map();list.forEach(r=>{const d=n8(r[key]);if(!days.has(d))days.set(d,[]);days.get(d).push(r)});
   return[...days.keys()].sort((a,b)=>b.localeCompare(a)).flatMap(d=>{
-    const by=alt(days.get(d),sggOf);return spreadKinds(st.sido?by:alt(by,r=>r.sido))});
+    const by=alt(days.get(d),sggOf);return martLast(spreadKinds(st.sido?by:alt(by,r=>r.sido)))});
 }
 function setDays(d){
   if(d===30&&!st.sido){toast('30일은 시도를 먼저 고르면 볼 수 있어요');return}
@@ -716,6 +718,7 @@ function bind(){
   window.ggCloseTop=()=>{if(!$('fsheet').hidden){closeF();return true}const sh=$('sheet');if(sh){sh.remove();return true}if(detailId&&!auto){closeDetail();return true}return false};
   $('mb').onclick=moreMenu;
   $('nameNote').hidden=!!nameHint||today>NAME_UNTIL;
+  if(!$('nameNote').hidden){nameHint=1;persist()}
   $('nameX').onclick=()=>{$('nameNote').hidden=true;nameHint=1;persist();applySnap()};
   $('nearC').onclick=locate;$('nearHint').onclick=locate;$('reload').onclick=()=>location.reload();
   $('foldX').onclick=()=>{$('foldBox').hidden=true};
@@ -757,7 +760,7 @@ function moreMenu(){
     if(k==='wide'){weekAll=true;render()}
     if(k==='near')locate();
     if(k==='check')sheetMenu('<p>사장님께 사업자번호를 여쭤본 뒤, 거래 전에 홈택스에서 휴·폐업 상태를 확인하고, 연체는 신용평가사 조회로 확인하세요.</p><a href="https://www.hometax.go.kr" target="_blank" rel="noopener">홈택스 열기</a>',()=>{});
-    if(k==='help')sheetMenu('<p><b>사용법</b></p><p>1. 지역을 고르면 새로 허가 난 가게가 나와요.<br>2. 가게 옆 ☆를 누르면 내 목록에 모여요.<br>3. 다녀온 뒤 ‘다녀옴’을 눌러 결과와 메모를 남기세요.</p>',()=>{});
+    if(k==='help')sheetMenu('<p><b>사용법</b></p><p>1. 지역을 고르면 새로 허가 난 가게가 나와요.<br>2. 가게를 눌러 ‘☆ 내 목록’을 누르면 모여요. 전체 목록에서는 가게 옆 ☆를 눌러도 돼요.<br>3. 다녀온 뒤 ‘다녀옴’을 눌러 결과와 메모를 남기세요.</p>',()=>{});
     if(k==='csv')exportCsv();
     if(k==='install')install();
     if(k==='trend'){wantList=true;hideDetail();render();$('foldBox').hidden=false;renderTrend();setSnap('full');$('scroll').scrollTop=0}
@@ -957,7 +960,8 @@ function weekPlan(){
     const order=Object.keys(by).filter(k=>c[k]).map(k=>[k,km(here0,c[k])]).filter(([,d])=>d<=NEAR_KM).sort((a,b)=>a[1]-b[1]);
     for(const[k,d]of order.slice(0,NEAR_MAX)){if(mine.length+old.length+near.length>=WEEK_MIN)break;near.push(...by[k].map(r=>item(r,{near:true,from:k,km:d})).sort(newest))}
   }
-  return {due,fresh:lastNoAddr([...mine,...old,...near],x=>x.r),building,mine:mine.length,old:old.length,near:near.length};
+  const last=a=>martLast(a,x=>x.r);
+  return {due,fresh:lastNoAddr([...last(mine),...last(old),...last(near)],x=>x.r),building,mine:mine.length,old:old.length,near:near.length};
 }
 // ---------- 이번 주 갈 곳 화면 ----------
 let weekAll=false,weekLater=false,weekOnly='',weekKey='',weekNo={},weekPts=[];
@@ -974,6 +978,11 @@ function weekCard(x,no,pill,cls,sub){
   const r=x.r;
   return`<div class="wc" data-id="${esc(x.id)}">${no?`<span class="wn">${no}</span>`:''}<div class="wt"><b>${esc(r.name)}</b><p><em class="${cls}">${pill}</em><span>${sub}</span></p><i>${esc(shortAddr(r))}</i></div><div class="wbs">${noAddr(r)?'':`<a href="${navUrl(r)}" target="_blank" rel="noopener">길찾기</a>`}<button type="button" data-day>다녀옴</button></div></div>`;
 }
+// '7일'은 자료가 들어온 마지막 날까지 셈(허가 뒤 2일쯤 늦게 들어옴) → 날짜를 그대로 보여 줌
+function weekSpan(){
+  const cut=cutoffs('opened'),d=source('opened').filter(r=>(!st.sido||r.sido===st.sido)&&n8(r.open)<=today&&n8(r.open)>=cut(r.sido)&&(st.temp||!isTemp(r))).map(r=>n8(r.open)).sort();
+  return d.length?`${md(cut(st.sido))}~${md(d[d.length-1])}에 허가 난 가게`:`${md(cut(st.sido))}부터 허가 난 가게`;
+}
 function renderWeek(){
   const el=$('week'),on=document.body.classList.contains('week'),note=$('nameNote');
   el.hidden=$('weekPane').hidden=!on;
@@ -989,14 +998,16 @@ function renderWeek(){
   const todayDue=w.due.filter(x=>x.left<=0),later=w.due.filter(x=>x.left>0);
   const show=Math.max(2,4-todayDue.length);   // 그림처럼 첫 화면에 네 장 안팎, 새 가게는 적어도 두 곳
   const pick=weekAll?all:all.slice(0,show);
-  const fresh=[...nnOrder(pick.filter(x=>!noAddr(x.r)),here),...pick.filter(x=>noAddr(x.r))];
+  const head=nnOrder(all.slice(0,show).filter(x=>!noAddr(x.r)),here),hl=[...head].reverse().find(x=>x.r.lat!=null);
+  const fresh=[...head,...nnOrder(pick.slice(show).filter(x=>!noAddr(x.r)),hl?hl.r:here),...pick.filter(x=>noAddr(x.r))];
   const lastNew=[...fresh].reverse().find(x=>x.r.lat!=null&&!noAddr(x.r));
   const due=nnOrder(todayDue,lastNew?lastNew.r:here);
   let n=0;weekNo={};weekPts=[];
   const num=x=>{weekNo[x.id]=++n;if(x.r.lat!=null&&x.r.lon!=null)weekPts.push({id:x.id,no:n,r:x.r});return n};
   const newHtml=fresh.map(x=>weekCard(x,noAddr(x.r)?0:num(x),x.days>0?`허가 ${x.days}일째`:'오늘 허가','',`${esc(kn(typeOf(x.r)||x.r.kind))}${noAddr(x.r)?' · 주소 가려짐':''}${x.r.area&&+x.r.area>0?' · '+(+x.r.area)+'㎡':''}`)).join('');
   const last=v=>v.building?'지난번 공사 중':v.res?`지난번 ${RES[v.res]}`:'날짜 정한 곳';
-  const dueHtml=due.map(x=>weekCard(x,num(x),x.left<0?`${-x.left}일 지남`:'오늘',x.left<0?'late':'',last(visits[x.id]))).join('');
+  const here1=r=>(!st.sido||r.sido===st.sido)&&(!st.sgg||sggOf(r)===st.sgg);   // 다른 지역의 다시 갈 곳은 지도·번호에서 뺌
+  const dueHtml=due.map(x=>weekCard(x,here1(x.r)?num(x):0,x.left<0?`${-x.left}일 지남`:'오늘',x.left<0?'late':'',last(visits[x.id]))).join('');
   const laterHtml=!later.length?'':weekLater||weekAll?later.map(x=>weekCard(x,0,mdw(x.next),'',last(visits[x.id]))).join(''):`<button type="button" class="wmore" data-w="later"><span><em>이번 주</em>${later.length}곳 · ${mdw(later[0].next)}</span><span>보기 ›</span></button>`;
   const gu=st.sgg?st.sgg.replace(st.sido+' ',''):st.sido;
   let empty='';
@@ -1008,9 +1019,9 @@ function renderWeek(){
   }
   const noDate=Object.values(visits).filter(v=>v.res==='revisit'&&!v.next).length;
   const noDateHtml=noDate?`<button type="button" class="wmore" data-w="nodate"><span>날짜를 정하지 않은 재방문 ${noDate}곳</span><span>보기 ›</span></button>`:'';
-  const total=all.length+w.due.length,canAll=all.length>show||later.length;
+  const total=all.length,canAll=all.length>show||later.length;
   const top=el.scrollTop,wide=st.days===7&&!zero&&(w.old||w.near)>0;
-  el.innerHTML=`<h2>${st.days===7&&!wide?'이번 주 갈 곳':'갈 곳'}<button type="button" data-w="all"${canAll?'':' hidden'}>${total.toLocaleString()}곳 · ${weekAll?'접기':'전체 보기'} ›</button>${canAll?'':`<button type="button" disabled>${total}곳</button>`}</h2><div class="wl">${wide?`7일 안에 새 가게 ${w.mine}곳 · ${[w.old&&'30일',w.near&&'옆 동네'].filter(Boolean).join('·')}까지 넓혀 ${all.length}곳`:'새로 허가 난 가게'}</div><div class="fcrow">${fcBtn('opened')}</div>${empty}${newHtml||(zero?'':'<p class="wl">새 가게는 모두 다녀왔어요.</p>')}${canAll&&!weekAll&&all.length>show?`<button type="button" class="wmore" data-w="all"><span>${all.length.toLocaleString()}곳 모두 보기</span><span>›</span></button>`:''}${w.due.length||noDate?`<div class="wl">다시 갈 곳</div>${dueHtml}${laterHtml}${noDateHtml}`:''}`;
+  el.innerHTML=`<h2>${st.days===7&&!wide?'이번 주 갈 곳':'갈 곳'}<button type="button" data-w="all"${canAll?'':' hidden'}>${total.toLocaleString()}곳 · ${weekAll?'접기':'전체 보기'} ›</button>${canAll?'':`<button type="button" disabled>${total}곳</button>`}</h2><div class="wl">${wide?`${weekSpan().replace(/(에|부터) 허가 난 가게$/,'')} 새 가게 ${w.mine}곳 · ${[w.old&&'30일',w.near&&'옆 동네'].filter(Boolean).join('·')}까지 넓혀 ${all.length}곳`:weekSpan()}</div><div class="fcrow">${fcBtn('opened')}</div>${empty}${newHtml||(zero?'':'<p class="wl">새 가게는 모두 다녀왔어요.</p>')}${canAll&&!weekAll&&all.length>show?`<button type="button" class="wmore" data-w="all"><span>${all.length.toLocaleString()}곳 모두 보기</span><span>›</span></button>`:''}${w.due.length||noDate?`<div class="wl">다시 갈 곳${w.due.length?` ${w.due.length}곳`:''}</div>${dueHtml}${laterHtml}${noDateHtml}`:''}`;
   if(!note.hidden)el.prepend(note);
   el.scrollTop=top;
   el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const a=b.dataset.w;if(a==='nodate'){st.tab='visit';st.shown=40}else if(a==='all')weekAll=!weekAll;else if(a==='later')weekLater=true;else weekOnly=weekOnly===a?'':a;render()});
@@ -1136,7 +1147,7 @@ function renderTrend(){
   el.innerHTML=`<h2>${esc(nm)} 30일 동향 ${partial}</h2>
    <div class="tnum"><div class="o">개업<b>${so.toLocaleString()}</b></div><div class="c">폐업<b>${sc.toLocaleString()}</b></div><div>순증<b>${net>0?'+':''}${net.toLocaleString()}</b></div></div>
    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="일별 개업(위)·폐업(아래) 건수">${bars}<line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="var(--line)"/></svg>
-   <div class="legend"><span><i style="background:var(--open)"></i>개업(위)</span><span><i style="background:var(--close)"></i>폐업(아래)</span><span>주말은 신고가 적어요</span></div>`;
+   <div class="legend"><span><i style="background:var(--open)"></i>개업(위)</span><span><i style="background:var(--close)"></i>폐업(아래)</span><span>주말은 새 자료가 적어요</span></div>`;
   el.hidden=st.tab==='visit';
 }
 // ---------- 지도 ----------
@@ -1224,6 +1235,7 @@ async function drawMap(list,isV,seq){
   }
   map.invalidateSize();
   if(layer)map.removeLayer(layer);
+  map.eachLayer(l=>{if(l instanceof L.Marker||l instanceof L.Path||(L.MarkerClusterGroup&&l instanceof L.MarkerClusterGroup))map.removeLayer(l)});
   let topPins=null;
   const onMap=r=>r.lat!=null&&(isV||!noAddr(r));
   let sel=detailId?findRec(detailId):null;if(sel&&!isV&&noAddr(sel))sel=null;
@@ -1299,8 +1311,10 @@ function applySnap(){
   if(map&&!$('map').hidden)setTimeout(()=>map.invalidateSize(),230);
 }
 function setSnap(k){snap=k;applySnap()}
-let wasDesk=null;
+let wasDesk=null,wasW=0,redrawT;
 function layout(){
+  if(wasW&&innerWidth!==wasW){clearTimeout(redrawT);redrawT=setTimeout(()=>{if(map&&!$('map').hidden){map.invalidateSize();fitKey='';renderMap(curList,st.tab==='visit')}},350)}
+  wasW=innerWidth;
   const d=isDesk(),turned=wasDesk!==null&&d!==wasDesk;wasDesk=d;
   if(turned){
     // 폰을 돌려도 열어 둔 가게와 쓰던 메모 칸은 그대로
