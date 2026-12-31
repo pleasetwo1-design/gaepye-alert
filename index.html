@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
-<script>addEventListener('load',function(){var s=document.createElement('script');s.src='https://gotganlink.com/count.js';s.setAttribute('data-app','radar');s.setAttribute('data-use','#mapHint button,[data-act=pick],[data-a=pick],[data-a=more],.wc a,.day [data-k=ok]');document.head.appendChild(s)})</script>
+<script>addEventListener('load',function(){var s=document.createElement('script');s.src='https://gotganlink.com/count.js';s.setAttribute('data-app','radar');s.setAttribute('data-use','#rgrid button,#nearHint,[data-act=pick],[data-a=pick],[data-a=more],.wc a,.day [data-k=ok]');document.head.appendChild(s)})</script>
 <style>
 /* 테두리·구분선 굵기는 여기 한 곳. --bw 굵은 선, --bw2 가는 선 */
 :root{--bw:1.5px;--bw2:1px}
@@ -58,9 +58,6 @@ h1{font-size:20px;font-weight:800;margin:0;text-align:center;white-space:nowrap}
 .where{border:0;background:none;padding:12px 6px;margin:-12px -6px;font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#range:not(:empty)::before{content:" · "}
 #mapn{width:100%;font-size:12px;font-weight:600}
 #mapn:empty{display:none}
-.qbtn{flex:none;width:44px;height:40px;display:flex;align-items:center;justify-content:center;border:var(--bw) solid var(--k);border-radius:999px;background:#fff;color:var(--k);cursor:pointer}.qbtn[hidden]{display:none}
-.qbtn.on{background:var(--pick)}
-.qchip{max-width:100%;min-height:40px;margin-top:6px;padding:0 14px;border:var(--bw) solid var(--k);border-radius:999px;background:var(--pick);color:var(--k);font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.qchip[hidden],.qrow[hidden]{display:none}
 .qrow{margin-top:6px}
 .qrow input{width:100%;min-height:44px;font-size:16px;padding:0 16px;border:var(--bw) solid var(--k);border-radius:999px;background:#fff}
 #scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -217,7 +214,7 @@ h1{font-size:24px;font-weight:900;letter-spacing:-.3px}
 .grab,.dh,.ph{touch-action:none;user-select:none;-webkit-user-select:none}
 .ph input{touch-action:auto;user-select:text;-webkit-user-select:text}
 #mapLoad{position:absolute;left:50%;top:78px;transform:translateX(-50%);z-index:4;width:max-content;max-width:90vw;background:var(--k);color:var(--y);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800;pointer-events:none}
-/* "담았습니다"가 뜬 동안에는 지도 출처를 그 위로 올려 가리지 않게 */
+/* "내 목록에 넣었어요"가 뜬 동안에는 지도 출처를 그 위로 올려 가리지 않게 */
 body:has(#toast.show) .leaflet-bottom{margin-bottom:60px}
 body:has(#toast.show button) .leaflet-bottom{margin-bottom:84px}
 body.tight:has(#toast.show) .leaflet-bottom{margin-bottom:22px}
@@ -308,12 +305,14 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
 .dsave button+button{background:var(--pick)}
 /* 지역 고르기 전 첫 화면: 지역을 바로 누르기 (design/allin-first-1229 '다') */
 #mapHint{left:16px;right:16px;top:96px;margin:0 auto;max-width:400px;background:none;border:0;border-radius:0;padding:0;text-align:left;font-weight:800}
-#mapHint p{margin:0 0 7px 4px;font-size:13.5px}
-.rgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-#mapHint .rgrid button{min-width:0;height:44px;min-height:0;padding:0;border:var(--bw) solid var(--k);border-radius:13px;background:#fff;font-size:13.5px;font-weight:800;letter-spacing:-.6px;white-space:nowrap;cursor:pointer}
-#mapHint .rgrid #nearHint{grid-column:span 2;background:var(--pick)}
-@media (max-width:340px){#mapHint .rgrid{gap:4px}#mapHint .rgrid button{font-size:11.5px}}
-@media (max-height:600px){#mapHint .rgrid{gap:4px}#mapHint .rgrid button{height:38px}}
+#mapHint .what{margin:0 0 7px;font-size:13.5px;text-align:center}
+.rline{display:flex;gap:6px;justify-content:center}
+#mapHint .rline button{flex:1;min-width:0;max-width:200px;height:44px;padding:0;border:var(--bw) solid var(--k);border-radius:999px;background:#fff;color:var(--k);font-size:15px;cursor:pointer}
+#mapHint .rline #nearHint{background:var(--pick)}
+.rgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.rgrid[hidden]{display:none}
+#mapHint .rgrid button{min-width:0;height:44px;min-height:0;padding:0;border:var(--bw) solid var(--k);border-radius:13px;background:#fff;font-size:13.5px;letter-spacing:-.6px;white-space:nowrap;cursor:pointer}
+@media (max-height:600px){.rgrid{gap:4px}#mapHint .rgrid button{height:38px}}
 /* 폰: 위 두 단추는 모든 화면에서 같은 너비 */
 @media (max-width:899px){
  .tabs .in,#cond{width:100%;max-width:400px;height:34px}
@@ -345,6 +344,11 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
 .dnext small{display:block;color:#55665c;font-size:12px}
 .dnext em{font-style:normal;font-size:20px;color:var(--k)}
 @media (max-width:899px){.dnext{display:none}}
+/* 글씨 굵기: 보통이 기본, 고른 단추·'이번 주 갈 곳'만 굵게, 앱 이름은 한 단계 얇게 (design/allin-weight-1231) */
+body *{font-weight:500!important}
+h1,h1 *{font-weight:600!important;letter-spacing:0!important}
+.tab.on,.tab.on *,.kw.on,.chip.on,.vact button.on{font-weight:800!important}
+#week h2,#week h2 span.t{font-weight:700!important}
 </style>
 </head>
 <body>
@@ -357,23 +361,22 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
   <div id="map" hidden></div>
   <div id="mapLoad" role="status" hidden>가게 위치를 불러오는 중</div>
   <div id="nameNote"><span id="nameTxt"><b>'개업·폐업 소식'</b>이 <b>'올인영업'</b>으로 이름을 바꿨어요. 저장한 기록은 그대로입니다.</span><button type="button" id="nameX">닫기</button></div>
-  <div id="mapHint" hidden><p>어느 지역을 보시겠어요?</p><div class="rgrid" id="rgrid"><button type="button" id="nearHint">내 주변 보기</button></div></div>
+  <div id="mapHint" hidden><p class="what">새로 허가 난 가게를 먼저 찾아가는 영업 앱</p><div class="rline"><button type="button" id="rgOpen" aria-expanded="false" aria-controls="rgrid">지역 고르기 ⌄</button><button type="button" id="nearHint">내 주변 보기</button></div><div class="rgrid" id="rgrid" hidden></div></div>
   <div id="mapFail" hidden>바탕 지도를 불러오지 못했어요</div>
   <div class="over tabs"><div class="in">
     <button class="tab on" data-t="opened">개업<b id="nO">0</b></button>
     <button class="tab" data-t="closed">폐업<b id="nC">0</b></button>
-    <button class="tab" data-t="visit">★방문<b id="nV">0</b></button>
+    <button class="tab" data-t="visit">내 목록<b id="nV">0</b></button>
   </div></div>
-  <div class="over condrow" id="condrow"><button type="button" id="cond"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h14L10 8v7l-4-2V8z" fill="#12452B"/></svg><span id="condTxt">새 거래처 조건</span><svg class="chev" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5" fill="none" stroke="#12452B" stroke-width="2"/></svg></button></div>
+  <div class="over condrow" id="condrow"><button type="button" id="cond"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h14L10 8v7l-4-2V8z" fill="#12452B"/></svg><span id="condTxt">내 조건</span><svg class="chev" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5" fill="none" stroke="#12452B" stroke-width="2"/></svg></button></div>
   <div id="week" hidden></div>
   </main>
 <section id="panel" aria-label="가게 목록">
   <button type="button" class="grab" id="grab" aria-label="목록 높이 바꾸기"></button>
   <div id="listPane" style="display:contents">
     <div class="ph">
-      <div class="sum"><span class="cl"><b id="cnt"></b><span id="range"></span></span><button type="button" class="qbtn" id="qbtn" aria-label="상호·주소 검색" aria-expanded="false" aria-controls="qrow"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><span id="mapn"></span></div>
-      <button type="button" class="qchip" id="qchip" hidden></button>
-      <div class="qrow" id="qrow" hidden><input id="q" type="search" placeholder="상호·주소 검색" aria-label="검색"></div>
+      <div class="sum"><span class="cl"><b id="cnt"></b><span id="range"></span></span><span id="mapn"></span></div>
+      <div class="qrow" id="qrow"><input id="q" type="search" placeholder="상호·주소 검색" aria-label="검색"></div>
       <div class="fcrow" id="fcrow"></div>
     </div>
     <div id="scroll">
@@ -392,7 +395,7 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
 키워드로 고른 가게는 업종을 보고 추린 것(추정)이라, 그 물건이 필요한지는 자료로 알 수 없습니다.
 폐업 예정은 신고된 폐업일이 아직 오지 않은 곳입니다.
 수신 동의 없는 광고성 문자·전화는 법으로 제한되니 방문 영업·우편 안내용으로 써 주세요.
-방문 리스트와 메모, 고른 업종과 키워드는 이 기기에만 저장됩니다.</div>
+내 목록과 메모, 고른 업종과 키워드는 이 기기에만 저장됩니다.</div>
         <div>자료: 행정안전부 인허가 정보(공공데이터포털)</div>
         <div>곳간링크가 만든 민간 서비스이며 정부 기관과 관계없습니다.</div>
       </div>
@@ -401,8 +404,8 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
   <div id="detail" hidden></div>
   <div id="weekPane" hidden><button type="button" class="grab" id="wgrab" aria-label="지도와 전체 목록 보기"></button><button type="button" class="wopen" id="wopen">지도·전체 목록 올려 보기</button><p class="wfoot">행정안전부 인허가 자료 기준 · 광고 문자·전화 금지 <button type="button" id="winfo" aria-label="자세히 보기">ⓘ</button></p></div>
 </section>
-<div id="fsheet" hidden><div id="fdim"></div><section class="fpanel" role="dialog" aria-modal="true" aria-label="새 거래처 조건">
-  <div class="fh"><b>새 거래처 조건</b><button id="fclose" type="button">닫기</button></div>
+<div id="fsheet" hidden><div id="fdim"></div><section class="fpanel" role="dialog" aria-modal="true" aria-label="내 조건">
+  <div class="fh"><b>내 조건</b><button id="fclose" type="button">닫기</button></div>
   <section id="jobBox" class="jobbox" aria-label="내 업종과 키워드">
     <div class="seg2" id="jobs" role="group" aria-label="내 업종"></div>
     <div class="kws" id="kws"></div>
@@ -496,7 +499,7 @@ const md=d=>{d=n8(d);return d.length===8?`${+d.slice(4,6)}/${+d.slice(6)}`:''};
 const ymdOf=dt=>`${dt.getFullYear()}${String(dt.getMonth()+1).padStart(2,'0')}${String(dt.getDate()).padStart(2,'0')}`;
 const rid=(r,ev)=>(ev||'')+'|'+(r.id||r.name+'|'+r.addr);
 
-const NAME_UNTIL='20270110';   // 이름이 바뀐 안내를 보여 주는 마지막 날(배포일 + 14일로 맞출 것)
+const NAME_UNTIL='20270114';   // 이름이 바뀐 안내를 보여 주는 마지막 날(배포일 + 14일로 맞출 것)
 // 널리 알려진 프랜차이즈·체인 이름(직접 적은 목록, 직영 포함). 상호가 이 이름으로 시작하고, 이름 그대로거나 '○○점'일 때만 — 개인 가게를 잘못 숨기지 않게 좁게 잡음
 const FC='씨유,cu,지에스25,gs25,세븐일레븐,이마트24,미니스톱,메가커피,메가엠지씨커피,메가mgc커피,컴포즈커피,이디야,우지커피,빽다방,더벤티,매머드커피,매머드익스프레스,백억커피,텐퍼센트커피,투썸플레이스,스타벅스,할리스,파스쿠찌,커피빈,폴바셋,공차,감성커피,하삼동커피,더리터,카페봄봄,설빙,파리바게뜨,파리바게트,뚜레쥬르,던킨,배스킨라빈스,베스킨라빈스,디저트39,요아정,비비큐,bbq,bhc,비에이치씨,교촌치킨,굽네치킨,네네치킨,처갓집양념치킨,페리카나,멕시카나,푸라닭,노랑통닭,자담치킨,60계,가마치통닭,호식이두마리치킨,지코바,또래오래,도미노피자,피자헛,미스터피자,피자스쿨,피자마루,빽보이피자,반올림피자,피자나라치킨공주,7번가피자,파파존스,청년피자,맘스터치,버거킹,맥도날드,롯데리아,kfc,프랭크버거,노브랜드버거,써브웨이,서브웨이,본죽,한솥,두찜,신전떡볶이,동대문엽기떡볶이,청년다방,원할머니보쌈,홍콩반점0410,새마을식당,한신포차,역전우동,역전할머니맥주,투다리,생활맥주,탕화쿵푸마라탕,올리브영,씨제이올리브영,다이소,아성다이소,크린토피아,블루샥,하이오커피,바나프레소,엔제리너스,죽이야기,바르다김선생,다비치안경,쿠우쿠우,텐퍼센트,카페051,만랩커피,커피에반하다,토프레소,삼첩분식,배떡,응급실국물떡볶이,명랑핫도그,이삭토스트,에그드랍,죠스떡볶이,땅스부대찌개,오봉집,크리스피크림,준오헤어,리안헤어,박승철헤어,블루클럽,네이처리퍼블릭,이니스프리,봉수아피자,명륜진사갈비,신일통큰보쌈,육회바른연어,스쿨푸드,채선당,요거프레소,벌툰,코코이찌방야,롯데슈퍼,아웃백스테이크,이마트에브리데이,지에스더프레시,워시엔조이,큰맘할매순대국,만월경,오레시피,커피어때,백채김치찌개'.split(',');
 const fcMemo=new Map();
@@ -645,10 +648,12 @@ function fillSelects(){
 const RG=['서울','경기','인천','강원','대전','세종','충북','충남','전북','전남광주','대구','경북','부산','울산','경남','제주'];
 const rgShort=n=>n==='전남광주통합특별시'?'전남광주':/^(충청|전라|경상)/.test(n)?n[0]+n[2]:n.slice(0,2);
 function fillRegions(){
-  const at=n=>{const i=RG.indexOf(rgShort(n));return i<0?RG.length:i},near=$('nearHint');
-  [...$('sido').options].slice(1).map(o=>o.value).sort((a,b)=>at(a)-at(b)).forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=rgShort(v);b.setAttribute('aria-label',v);b.onclick=()=>pickSido(v);$('rgrid').insertBefore(b,near)});
+  const at=n=>{const i=RG.indexOf(rgShort(n));return i<0?RG.length:i};
+  [...$('sido').options].slice(1).map(o=>o.value).sort((a,b)=>at(a)-at(b)).forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=rgShort(v);b.setAttribute('aria-label',v);b.onclick=()=>pickSido(v);$('rgrid').appendChild(b)});
+  $('rgOpen').onclick=()=>openRegions($('rgrid').hidden);
 }
-function pickSido(v){$('sido').value=v;wantList=false;$('sido').onchange()}
+function openRegions(o){$('rgrid').hidden=!o;$('rgOpen').setAttribute('aria-expanded',o);$('rgOpen').textContent='지역 고르기 '+(o?'⌃':'⌄');applySnap()}
+function pickSido(v){openRegions(false);$('sido').value=v;wantList=false;$('sido').onchange()}
 function fillSub(){
   if(DATA.loadError)return;
   const all=[...source('opened'),...source('closed')].filter(r=>!st.sido||r.sido===st.sido);
@@ -685,8 +690,6 @@ function bind(){
   let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=$('q').value;st.shown=40;render()},150)};
   const tg=(id,k)=>{const el=$(id);el.classList.toggle('on',!!st[k]);el.onclick=()=>{st[k]=!st[k];el.classList.toggle('on',st[k]);st.shown=40;render()}};
   tg('telC','tel');tg('newC','onlyNew');tg('sameC','same');tg('soonC','soon');tg('tempC','temp');
-  $('qbtn').onclick=()=>{qOpen=!qOpen;st.q=$('q').value;render();if(qOpen)$('q').focus({preventScroll:true});else $('q').blur()};
-  $('qchip').onclick=clearSearch;
   $('cond').onclick=openF;$('fdim').onclick=closeF;$('fgo').onclick=closeF;$('fclose').onclick=closeF;$('freset').onclick=resetF;$('sortNew').onclick=()=>{if(st.near)locate()};
   window.ggCloseTop=()=>{if(!$('fsheet').hidden){closeF();return true}const sh=$('sheet');if(sh){sh.remove();return true}if(detailId&&!auto){closeDetail();return true}return false};
   $('mb').onclick=moreMenu;
@@ -700,18 +703,11 @@ function bind(){
   $('infoB').onclick=()=>{const o=$('infoBox').hidden;$('infoBox').hidden=!o;$('infoB').setAttribute('aria-expanded',o)};
 }
 let qOpen=false;
-// 검색칸은 돋보기를 눌렀을 때만. 닫혀 있어도 검색어가 있으면 보이고, 눌러서 바로 지움
-function renderSearch(isV){
-  $('qbtn').hidden=isV;$('qbtn').classList.toggle('on',qOpen||!!st.q);$('qbtn').setAttribute('aria-expanded',qOpen);
-  $('qrow').hidden=isV||!qOpen;$('qchip').hidden=isV||qOpen||!st.q;
-  $('qchip').textContent=`'${st.q.trim().slice(0,14)}${st.q.trim().length>14?'…':''}' 검색 중 · 지우기 ✕`;
-}
-function clearSearch(){st.q='';$('q').value='';st.shown=40;render()}
 function openF(){$('fsheet').hidden=false;document.body.style.overflow='hidden'}
 function closeF(){$('fsheet').hidden=true;document.body.style.overflow=''}
 function resetF(){
   Object.assign(st,{sido:'',sgg:'',kind:'',type:'',amin:'',floor:'',days:7,near:false,onlyNew:false,same:false,soon:false,temp:false,tel:false,nofc:false,shown:40,job:'all',q:''});
-  for(const j in st.kw)st.kw[j]=[];$('q').value='';qOpen=false;
+  for(const j in st.kw)st.kw[j]=[];$('q').value='';
   ['sido','sgg','kind','type','amin','floor'].forEach(k=>$(k).value='');fillSub();
   document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('on',+x.dataset.d===7));
   [['newC','onlyNew'],['sameC','same'],['tempC','temp'],['nearC','near'],['telC','tel'],['soonC','soon']].forEach(([i,k])=>$(i).classList.toggle('on',!!st[k]));
@@ -730,7 +726,7 @@ function sheetMenu(inner,onPick){
 function moreMenu(){
   const isV=st.tab==='visit',csvN=isV?visitList().length:rowsOf(st.tab).length,fy=DATA.fetchedYmd||today,csvD=`${+fy.slice(4,6)}/${+fy.slice(6)}`;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-  sheetMenu(`${isDesk()?'':`<button class="m" data-k="list">목록 보기 · ${curList.length.toLocaleString()}곳</button>`}<button class="m" data-k="near">${st.near?'내 주변 보기 끄기':'내 주변 보기'}</button>${isV?'':'<button class="m" data-k="trend">지역 동향·지역별 숫자</button>'}<button class="m" data-k="csv">엑셀로 받기 · ${isV?`방문 리스트 ${csvN.toLocaleString()}곳 · 메모 포함`:`지금 조건 ${csvN.toLocaleString()}곳`} · 기준일 ${csvD}</button>${deferred?'<button class="m" data-k="install" id="install">홈 화면에 추가</button>':''}${ios&&!standalone?'<p class="about">아이폰은 아래 <b>공유 버튼 → 홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요.</p>':''}<button class="m" data-k="check">거래 전 확인</button><a href="privacy.html">개인정보 처리방침</a><p class="about">영업하는 사람을 위한 새 가게 소식<br>자료: 행정안전부 인허가 정보(공공데이터포털). 정부 기관과 관계없는 민간 서비스입니다. 실제 개업·폐업일과 다를 수 있습니다.</p>`,k=>{
+  sheetMenu(`${isDesk()?'':`<button class="m" data-k="list">목록 보기 · ${curList.length.toLocaleString()}곳</button>`}<button class="m" data-k="near">${st.near?'내 주변 보기 끄기':'내 주변 보기'}</button>${isV?'':'<button class="m" data-k="trend">지역 동향·지역별 숫자</button>'}<button class="m" data-k="csv">엑셀로 받기 · ${isV?`내 목록 ${csvN.toLocaleString()}곳 · 메모 포함`:`지금 조건 ${csvN.toLocaleString()}곳`} · 기준일 ${csvD}</button>${deferred?'<button class="m" data-k="install" id="install">홈 화면에 추가</button>':''}${ios&&!standalone?'<p class="about">아이폰은 아래 <b>공유 버튼 → 홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요.</p>':''}<button class="m" data-k="check">거래 전 확인</button><a href="privacy.html">개인정보 처리방침</a><p class="about">영업하는 사람을 위한 새 가게 소식<br>자료: 행정안전부 인허가 정보(공공데이터포털). 정부 기관과 관계없는 민간 서비스입니다. 실제 개업·폐업일과 다를 수 있습니다.</p>`,k=>{
     if(k==='list')showList('full');
     if(k==='near')locate();
     if(k==='check')sheetMenu('<p>거래 전에 사업자번호로 홈택스에서 휴·폐업 상태를 확인하고, 연체는 신용평가사 조회로 확인하세요.</p><a href="https://www.hometax.go.kr" target="_blank" rel="noopener">홈택스 열기</a>',()=>{});
@@ -757,7 +753,7 @@ function locate(){
 function render(){
   const isV=st.tab==='visit';persist();renderJob(isV);
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===st.tab));
-  renderSearch(isV);$('fcrow').hidden=isV||!!DATA.loadError;if(isV)$('foldBox').hidden=true;
+  $('qrow').hidden=isV;$('fcrow').hidden=isV||!!DATA.loadError;if(isV)$('foldBox').hidden=true;
   const key=JSON.stringify([st.tab,st.days,st.sido,st.sgg,st.kind,st.type,st.q,st.job,st.kw[st.job],st.onlyNew,st.same,st.soon,st.temp,st.near,st.nofc]);
   if(key!==lastKey){lastKey=key;if($('scroll').scrollTop)$('scroll').scrollTop=0}
   $('soonC').hidden=st.tab!=='closed';$('sameC').hidden=st.tab!=='opened';
@@ -798,7 +794,7 @@ async function askOldMemo(id){
   y.log=logOf(y).map(e=>({...e,memo:''}));if(!y.log.length)delete y.log;persist();render();toast('메모를 지웠어요');
 }
 const RES={met:'만남',absent:'부재',revisit:'재방문'};
-function visitCountText(){const n=Object.values(visits).filter(v=>v.res==='revisit').length;return`담은 ${Object.keys(visits).length}곳 · 오늘 방문 ${todayVisits()}${n?` · 재방문 ${n}`:''}`}
+function visitCountText(){const n=Object.values(visits).filter(v=>v.res==='revisit').length;return`내 목록 ${Object.keys(visits).length}곳 · 오늘 방문 ${todayVisits()}${n?` · 재방문 ${n}`:''}`}
 function visitCount(){if(st.tab==='visit')$('cnt').textContent=visitCountText()}
 function todayVisits(){return Object.values(visits).filter(todayLog).length}
 // '프랜차이즈 매장 제외' 단추. 켜져 있으면 지금 조건에서 숨긴 곳 수를 함께 보임
@@ -812,8 +808,8 @@ function bindFc(el){
 }
 function emptyMsg(isV){
   if(DATA.loadError&&!isV)return'<div class="empty">자료를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.<br><button type="button" class="btn" onclick="location.reload()">다시 불러오기</button></div>';
-  if(isV)return'<div class="empty">아직 담은 곳이 없어요.<br>개업·폐업 목록에서 <b>☆ 담기</b>를 누르면<br>오늘 들를 곳을 여기 모아 동선으로 볼 수 있어요.</div>';
-  return`<div class="empty">조건에 맞는 가게가 없어요.${kwSel().length?'<br>위에서 새 거래처 조건에서 다른 키워드를 고르거나 빼 보세요. 지역은 새 거래처 조건에서 고를 수 있어요.':''}${st.days<7?'<br>기간을 7일로 늘려 보세요.':''}${st.onlyNew?'<br>NEW만 보기를 끄면 전체가 보여요.':''}${st.nofc?'<br>\'프랜차이즈 매장 제외\'를 끄면 숨긴 곳이 보여요.':''}${st.same&&st.tab==='opened'?'<br>\'같은 자리 새 가게(추정)만\'을 끄면 전체가 보여요.':''}<br><button type="button" class="btn" data-widen>조건 넓히기</button></div>`;
+  if(isV)return'<div class="empty">내 목록이 비어 있어요.<br>개업·폐업 가게의 <b>☆</b>를 누르면<br>여기에 모여요. 들를 순서대로 볼 수 있어요.</div>';
+  return`<div class="empty">조건에 맞는 가게가 없어요.${kwSel().length?'<br>위에서 내 조건에서 다른 키워드를 고르거나 빼 보세요. 지역은 내 조건에서 고를 수 있어요.':''}${st.days<7?'<br>기간을 7일로 늘려 보세요.':''}${st.onlyNew?'<br>NEW만 보기를 끄면 전체가 보여요.':''}${st.nofc?'<br>\'프랜차이즈 매장 제외\'를 끄면 숨긴 곳이 보여요.':''}${st.same&&st.tab==='opened'?'<br>\'같은 자리 새 가게(추정)만\'을 끄면 전체가 보여요.':''}<br><button type="button" class="btn" data-widen>조건 넓히기</button></div>`;
 }
 // '같은 자리' 표시는 늘 방금 받은 자료 기준(담은 가게에는 저장하지 않음 → 자료에서 빼면 모든 기기에서 빠짐)
 function prevOf(r,ev){
@@ -838,7 +834,7 @@ function card(r,isV){
    ${pv?`<div class="same"><b>같은 자리(추정)</b> · 전 상호 ${esc(pv.name)} (폐업일 ${md(pv.close)})</div>`:''}
    ${isV?`<div class="vact" role="group" aria-label="방문 결과">${Object.entries(RES).map(([k,n])=>`<button data-act="res" data-r="${k}" class="${v.res===k?'on':''}" aria-pressed="${v.res===k}">${n}</button>`).join('')}</div>${v.next||v.building?`<div class="vnote">${v.building?'아직 공사 중':''}${v.building&&v.next?' · ':''}${v.next?'다시 갈 날 '+mdw(v.next):''}</div>`:''}<textarea class="memo" data-act="memo" maxlength="200" placeholder="메모 (예: 다음 주 재방문)">${esc(v.memo||'')}</textarea><div class="vnote">${MEMO_NOTE}</div>`:''}
    </div>
-   <div><button class="pick${v?' on':''}" data-act="pick" aria-label="${v?'방문 리스트에서 빼기':'방문 담기'}">${v?'★':'☆'}</button></div>
+   <div><button class="pick${v?' on':''}" data-act="pick" aria-label="${v?'내 목록에서 빼기':'내 목록에 넣기'}">${v?'★':'☆'}</button></div>
   </div>`;
 }
 function findRec(id){
@@ -864,13 +860,13 @@ function bindCards(){
 async function togglePick(id,r){
   if(visits[id]){
     const old=visits[id];
-    if((old.memo&&old.memo.trim()||logOf(old).length)&&!(await ask('적어 둔 방문 기록·메모도 함께 지워져요. 방문 리스트에서 뺄까요?','빼기','그대로 두기')))return;
+    if((old.memo&&old.memo.trim()||logOf(old).length)&&!(await ask('적어 둔 방문 기록·메모도 함께 지워져요. 내 목록에서 뺄까요?','빼기','그대로 두기')))return;
     delete visits[id];persist();render();
-    toast('방문 리스트에서 뺐어요',()=>{visits[id]=old;persist();render()});
+    toast('내 목록에서 뺐어요',()=>{visits[id]=old;persist();render()});
     return;
   }
   const {prev,...keep}=r;
-  visits[id]={r:{...keep,_ev:id.split('|')[0]},memo:'',done:false,at:Date.now()};toast('담았습니다');
+  visits[id]={r:{...keep,_ev:id.split('|')[0]},memo:'',done:false,at:Date.now()};toast('내 목록에 넣었어요');
   persist();render();
 }
 async function share(r,ev){
@@ -976,7 +972,7 @@ function renderWeek(){
     const nb=[...new Set(w.fresh.filter(x=>x.near).map(x=>x.from.replace(st.sido+' ','')))];
     const btns=(w.old?`<button type="button" data-w="old" class="${weekOnly==='old'?'on':''}" aria-pressed="${weekOnly==='old'}">30일만 · ${esc(gu)}</button>`:'')+(w.near?`<button type="button" data-w="near" class="${weekOnly==='near'?'on':''}" aria-pressed="${weekOnly==='near'}">옆 동네 · ${esc(nb[0])}${nb.length>1?` 외 ${nb.length-1}`:''}</button>`:'');
     const more=w.old&&w.near?'지난 30일과 옆 동네까지 넓혀 보여 드려요.':w.old?'지난 30일까지 넓혀 보여 드려요.':w.near?'옆 동네까지 넓혀 보여 드려요.':SIDO[st.sido]==='loading'?'지난 30일 자료를 불러오는 중이에요.':st.sgg?'지난 30일과 옆 동네에도 없어요.':'지난 30일에도 없어요.';
-    empty=st.days!==7?`<div class="wempty"><b>${esc(gu)}에 고른 기간의 새 가게가 없어요</b><p>새 거래처 조건에서 기간을 바꿔 보세요.</p></div>`:`<div class="wempty"><b>${esc(gu)}에 이번 주 새 가게가 없어요</b><p>${more}</p>${btns?`<div class="wtwo">${btns}</div>`:''}</div>`;
+    empty=st.days!==7?`<div class="wempty"><b>${esc(gu)}에 고른 기간의 새 가게가 없어요</b><p>내 조건에서 기간을 바꿔 보세요.</p></div>`:`<div class="wempty"><b>${esc(gu)}에 이번 주 새 가게가 없어요</b><p>${more}</p>${btns?`<div class="wtwo">${btns}</div>`:''}</div>`;
   }
   const noDate=Object.values(visits).filter(v=>v.res==='revisit'&&!v.next).length;
   const noDateHtml=noDate?`<button type="button" class="wmore" data-w="nodate"><span>날짜를 정하지 않은 재방문 ${noDate}곳</span><span>보기 ›</span></button>`:'';
@@ -1090,7 +1086,7 @@ function renderRange(){
   let mx='',mn='';source(ev).forEach(r=>{if(st.sido&&r.sido!==st.sido||st.sgg&&sggOf(r)!==st.sgg||!st.temp&&isTemp(r))return;const d=n8(r[key]);if(d<=today&&d>mx)mx=d;if(d>=cut(r.sido)&&d<=today&&(!mn||d<mn))mn=d});
   const span=ev==='closed'&&st.soon?'폐업 예정':mn&&mx>mn?`${md(mn)}~${md(mx)}`:mn?md(mn):st.sido?emptySpan(cut(st.sido)):md(mx||since);
   const where=st.sgg?st.sgg.replace(st.sido+' ',''):st.sido||'전국';
-  $('range').innerHTML=`<button type="button" class="where" aria-label="지역 ${esc(where)}, 새 거래처 조건 열기">${esc(where)}</button> · <span class="nw">${span}</span>`;$('range').firstChild.onclick=openF;
+  $('range').innerHTML=`<button type="button" class="where" aria-label="지역 ${esc(where)}, 내 조건 열기">${esc(where)}</button> · <span class="nw">${span}</span>`;$('range').firstChild.onclick=openF;
   $('rangeD').textContent=span;
 }
 function renderTrend(){
@@ -1247,7 +1243,7 @@ function loadFont(){if(loadFont.done)return;loadFont.done=1;const l=document.cre
 function renderCond(isV){
   $('condrow').hidden=isV;
   const kw=kwSel(),parts=[st.sgg?st.sgg.replace(st.sido+' ',''):st.sido||'전국',st.job!=='all'?JOBS[st.job][0]:'',kw.slice(0,2).join(', ')+(kw.length>2?` 외 ${kw.length-2}`:''),st.kind,st.type,st.amin?st.amin+'㎡ 이상':'',{'1':'1층',up:'2층 이상',down:'지하'}[st.floor]||'',st.days!==7?`${st.days}일`:'',st.onlyNew?'NEW만':'',st.same&&st.tab==='opened'?'같은 자리':'',st.soon&&st.tab==='closed'?'폐업 예정':'',st.temp?'임시 포함':'',st.nofc?'프랜차이즈 제외':''].filter(Boolean);
-  $('condTxt').textContent='새 거래처 조건: '+parts.join(' · ');
+  $('condTxt').textContent='내 조건: '+parts.join(' · ');
 }
 // ---------- 아래 시트 (낮게·중간·전체) ----------
 let snap='mid',hadPins=null,lastKey='',detailId=null,auto=false,wantList=false,seenKey='',curList=[];
@@ -1332,7 +1328,7 @@ function renderDetail(){
   ${st.tab!=='visit'&&noAddr(r)?'<div class="vnote" style="padding:6px 20px 0">주소가 가려져 지도에는 표시하지 않아요</div>':''}
   ${pv?`<button type="button" class="drow sm" data-a="same"><span class="ic">${IC_I}</span><span><b>같은 자리(추정)</b><span class="i2" aria-hidden="true">ⓘ</span></span></button>`:''}
   ${line?`<button type="button" class="drow sm" data-a="info"><span class="ic"></span><span>${esc(line)}</span></button>`:''}
-  <div class="dbtns"><button type="button" class="btn${v?' on':''}" data-a="pick" aria-pressed="${!!v}">${v?'★ 담음':'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#12452B" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg> 담기'}</button><button type="button" class="btn solid" data-a="went"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#12452B" stroke-width="3.5"><path d="M3 13l6 6L21 6"/></svg> ${v&&v.building?'공사 중':v&&v.res?RES[v.res]:'다녀옴'}</button></div>
+  <div class="dbtns"><button type="button" class="btn${v?' on':''}" data-a="pick" aria-pressed="${!!v}">${v?'★ 내 목록':'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#12452B" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg> 내 목록'}</button><button type="button" class="btn solid" data-a="went"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#12452B" stroke-width="3.5"><path d="M3 13l6 6L21 6"/></svg> ${v&&v.building?'공사 중':v&&v.res?RES[v.res]:'다녀옴'}</button></div>
   ${show?`<div class="dvisit">${v.next?`<div class="vnote">다시 갈 날 ${mdw(v.next)}</div>`:''}<textarea class="memo" maxlength="200" placeholder="메모 (예: 다음 주 재방문)" aria-label="메모">${esc(v.memo||'')}</textarea><div class="vnote">${MEMO_NOTE}</div></div>`:''}
   <div class="foot">행정안전부 인허가 자료 기준 · 광고 문자·전화 금지 <button type="button" data-a="info" aria-label="자세히 보기">ⓘ</button></div>`;
   if(isDesk())nextRows(el,id);
@@ -1346,7 +1342,7 @@ function renderDetail(){
     if(a==='ins')sheetMenu('<p>업종·층·면적으로 짐작한 것입니다. 다른 의무보험 대상이면 해당하지 않을 수 있습니다.</p>',()=>{});
     if(a==='info')sheetMenu(`<p class="about">${$('infoBox').textContent}<br>자료: 행정안전부 인허가 정보(공공데이터포털). 곳간링크가 만든 민간 서비스이며 정부 기관과 관계없습니다.</p>`,()=>{});
   });
-  const m=el.querySelector('.memo');if(m)m.oninput=()=>{if(keep()){const p=el.querySelector('[data-a=pick]');p.textContent='★ 담음';p.classList.add('on');$('nV').textContent=Object.keys(visits).length;toast('담았습니다')}writeMemo(visits[id],m.value);persist()};if(m)m.onchange=()=>askOldMemo(id);
+  const m=el.querySelector('.memo');if(m)m.oninput=()=>{if(keep()){const p=el.querySelector('[data-a=pick]');p.textContent='★ 내 목록';p.classList.add('on');$('nV').textContent=Object.keys(visits).length;toast('내 목록에 넣었어요')}writeMemo(visits[id],m.value);persist()};if(m)m.onchange=()=>askOldMemo(id);
   applySnap();
 }
 // PC: 지금 가게 다음 차례를 아래에 이어 보여 줌
