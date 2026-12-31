@@ -352,10 +352,16 @@ body.week #map .marker-cluster,body.week #map .pin:not(.wpin){opacity:.45}
 .dnext small{display:block;color:#55665c;font-size:12px}
 .dnext em{font-style:normal;font-size:20px;color:var(--k)}
 @media (max-width:899px) and (min-height:501px), (max-width:899px) and (orientation:portrait), (max-width:599px){.dnext{display:none}}
+/* 가게 종류 큰 묶음 (design/allin-kinds-0101 '가') */
+.gk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px}
+.gk button{min-height:46px;min-width:0;border:var(--bw) solid var(--k);background:#fff;color:var(--k);font-size:13px;line-height:1.25;border-radius:12px;padding:4px 6px;white-space:nowrap;cursor:pointer}
+.gk button.on{background:var(--k);color:var(--y)}
+@media (min-width:900px){.gk{grid-template-columns:repeat(5,1fr)}}
+@media (max-width:340px){.gk button{font-size:11.5px;letter-spacing:-.5px;padding:4px 2px}}
 /* 글씨 굵기: 보통이 기본, 고른 단추·'이번 주 갈 곳'만 굵게, 앱 이름은 한 단계 얇게 (design/allin-weight-1231) */
 body *{font-weight:500!important}
 h1,h1 *{font-weight:600!important;letter-spacing:0!important}
-.tab.on,.tab.on *,.kw.on,.chip.on,.vact button.on{font-weight:800!important}
+.tab.on,.tab.on *,.kw.on,.chip.on,.vact button.on,.gk button.on{font-weight:800!important}
 #week h2,#week h2 span.t{font-weight:700!important}
 .vact button{white-space:nowrap}
 #detail .back{display:block;min-height:44px;margin:4px 16px 10px;padding:0 14px;border:var(--bw) solid var(--k);border-radius:999px;background:#fff;color:var(--k);cursor:pointer}
@@ -425,7 +431,8 @@ h1,h1 *{font-weight:600!important;letter-spacing:0!important}
   <label>지역</label>
   <div class="g2"><select id="sido" aria-label="시도"><option value="">전국 (시도 전체)</option></select><select id="sgg" aria-label="시군구"><option value="">시군구 전체</option></select></div>
   <label>가게 종류</label>
-  <div class="g2"><select id="kind" aria-label="가게 종류"><option value="">종류 전체</option></select><select id="type" aria-label="세부 종류"><option value="">세부 종류 전체</option></select></div>
+  <div class="gk" id="kinds" role="group" aria-label="가게 종류 묶음"></div>
+  <div class="g2"><select id="kind" aria-label="자세한 종류"><option value="">자세한 종류 전체</option></select><select id="type" aria-label="세부 종류"><option value="">세부 종류 전체</option></select></div>
   <label>면적·층 <span>모르는 곳은 빠져요</span></label>
   <div class="g2"><select id="amin" aria-label="면적"><option value="">면적 전체</option><option value="33">33㎡ 이상</option><option value="66">66㎡ 이상</option><option value="100">100㎡ 이상</option><option value="330">330㎡ 이상</option></select><select id="floor" aria-label="층"><option value="">층 전체</option><option value="1">1층</option><option value="up">2층 이상</option><option value="down">지하</option></select></div>
   <label>허가·폐업 기간 <span id="rangeD"></span></label>
@@ -674,10 +681,11 @@ function fillSelects(){
   const kd=$('kind');kd.length=1;kd.querySelectorAll('optgroup').forEach(o=>o.remove());
   const have=new Set(all.map(r=>r.kind).filter(Boolean)),used=new Set();
   if(st.grp&&!GROUPS.some(([n])=>n===st.grp))st.grp='';
-  const hg=new Set(all.map(groupOf));const bg=document.createElement('optgroup');bg.label='큰 묶음';GROUPS.forEach(([n])=>{if(hg.has(n)||st.grp===n)bg.appendChild(new Option(n,'g:'+n))});if(bg.children.length)kd.appendChild(bg);
+  const gk=$('kinds');gk.innerHTML=GROUPS.map(([g])=>`<button type="button" data-g="${g}" aria-pressed="false">${g.replace('분식·김밥·','분식·김밥·<br>').replace('편의점·매점·','편의점·매점·<br>').replace('반찬·식품 ','반찬·식품<br>')}</button>`).join('');
+  gk.querySelectorAll('button').forEach(x=>x.onclick=()=>{st.grp=st.grp===x.dataset.g?'':x.dataset.g;st.kind=st.type='';$('kind').value='';st.shown=40;fillSub();render()});
   KG.forEach(([g,list])=>{const ks=list.filter(k=>have.has(k));if(!ks.length)return;const og=document.createElement('optgroup');og.label=g;ks.forEach(k=>{used.add(k);og.appendChild(new Option(kn(k),k))});kd.appendChild(og)});
   const rest=[...have].filter(k=>!used.has(k));if(rest.length){const og=document.createElement('optgroup');og.label='기타';rest.sort().forEach(k=>og.appendChild(new Option(kn(k),k)));kd.appendChild(og)}
-  kd.value=st.grp?'g:'+st.grp:st.kind;
+  kd.value=st.kind;
   fillSub();
   fillRegions();
 }
@@ -730,7 +738,7 @@ function bind(){
   document.querySelectorAll('[data-d]').forEach(c=>{c.classList.toggle('on',+c.dataset.d===st.days);c.onclick=()=>setDays(+c.dataset.d)});
   $('sido').onchange=()=>{st.sido=$('sido').value;st.sgg='';if(st.days===30){if(st.sido)loadSido(st.sido);else setDays(7)}fillSub();render();renderTrend()};
   $('sgg').onchange=()=>{st.sgg=$('sgg').value;render();renderTrend()};
-  $('kind').onchange=()=>{const v=$('kind').value,g=v.startsWith('g:');st.grp=g?v.slice(2):'';st.kind=g?'':v;if(g)st.type='';fillSub();render()};
+  $('kind').onchange=()=>{st.kind=$('kind').value;if(st.kind)st.grp='';fillSub();render()};
   $('type').onchange=()=>{st.type=$('type').value;render()};
   ['amin','floor'].forEach(k=>{$(k).value=st[k];if($(k).value!==st[k])st[k]='';$(k).onchange=()=>{st[k]=$(k).value;st.shown=40;render()}});
   let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=$('q').value;st.shown=40;render()},150)};
@@ -824,6 +832,7 @@ function render(){
   $('cnt').textContent=DATA.loadError&&!isV?'자료 없음':loading?'30일 자료 불러오는 중…':isV?visitCountText():`${list.length.toLocaleString()}곳${SHOW_TEL&&list.length?` · 전화 ${Math.round(telN/list.length*100)}%`:''}`;
   $('sortNew').classList.toggle('on',!st.near);
   renderCond(isV);
+  document.querySelectorAll('#kinds button').forEach(x=>{const on=x.dataset.g===st.grp;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
   if(!isV){$('fcrow').innerHTML=fcBtn(st.tab);bindFc($('fcrow'))}
   setWeek();
   $('foot').hidden=isV&&!Object.keys(visits).length;
