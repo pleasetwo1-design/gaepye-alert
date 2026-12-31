@@ -487,7 +487,9 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify({cond:{tab:st.tab
 function toast(m,undo){
   document.body.classList.toggle('tight',innerHeight-$('panel').offsetHeight<(undo?200:175));document.body.style.setProperty('--tall',undo?'20px':'0px');const t=$('toast');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent='되돌리기';b.onclick=()=>{undo();t.classList.remove('show')};t.appendChild(b)}t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),undo?8000:1800)}
 function ask(msg,yes,no){const w=document.createElement('div');w.id='sheet';w.innerHTML=`<div role="dialog" aria-modal="true"><p>${msg}</p><div class="row"><button class="btn" data-k="n">${no}</button><button class="btn solid" data-k="y">${yes}</button></div></div>`;document.body.appendChild(w);return new Promise(ok=>{w.onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k||e.target===w){w.remove();ok(k==='y')}}})}
-const isTemp=r=>/한시적|임시/.test(r.name||'');
+// 행사·한시 매장: 상호나 주소로 가림. '여행사'·'은행사거리'·'임시정부'는 아님
+const TEMP_RE=/한시적|(?<![여은])행사(\s?(장|매대|구간)|용|\)|$)|팝업|특설|임시(?!정부)/;
+const isTemp=r=>TEMP_RE.test(r.name||'')||TEMP_RE.test(r.addr||'');
 // 받은 자료에서 도로 이름·번호까지 별표로 가려진 주소(호수만 가려진 곳은 찾아갈 수 있어 뺌): 지우지 않고 목록 뒤로, 지도에서는 뺌
 const noAddr=r=>String(r.addr||'').split(/[,(]/)[0].includes('*');
 const lastNoAddr=(a,f=x=>x)=>[...a.filter(x=>!noAddr(f(x))),...a.filter(x=>noAddr(f(x)))];
