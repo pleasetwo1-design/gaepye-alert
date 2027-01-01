@@ -16,7 +16,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-BASES = ["https://apis.data.go.kr/1741000/", "http://apis.data.go.kr/1741000/"]   # 열쇠가 주소에 실리므로 https 먼저, 안 될 때만 http
+BASES = ["https://apis.data.go.kr/1741000/"]   # 열쇠가 주소에 실리므로 https만 씀(안 되면 다시 시도하고, 작업이 실패하면 다른 컴퓨터에서 받음)
 KINDS = {
     # 음식·식품
     "general_restaurants": "일반음식점",
@@ -65,7 +65,6 @@ SHOW_TEL = os.environ.get("SHOW_TEL", "0") == "1"
 TEL_KEYS = ("TELNO", "SITETEL", "LOCPLC_TELNO")
 
 
-_PREF = [0]   # BASES의 처음(https)부터. 안 되면 http로 넘어가고, 성공한 쪽을 이어서 씀
 
 # 다른 컴퓨터로 바꿔 다시 부르면 안 되는 답: 횟수 초과(22), 차단된 IP(29), 인증키 문제(30·31), 권한 없음(20)
 STOP_CODES = {"20", "22", "29", "30", "31"}
@@ -92,8 +91,7 @@ def call(kind, params, key):
     qs = urllib.parse.urlencode(q)
     err = None
     for attempt in range(6):
-        idx = (_PREF[0] + attempt) % 2  # 마지막으로 성공한 주소부터
-        url = BASES[idx] + kind + "/info?" + qs
+        url = BASES[0] + kind + "/info?" + qs
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=40) as r:
@@ -104,7 +102,6 @@ def call(kind, params, key):
             if code:
                 raise ValueError(f"오류 번호 {code}")
             doc = json.loads(text)
-            _PREF[0] = idx
             return doc
         except Refused:
             raise
